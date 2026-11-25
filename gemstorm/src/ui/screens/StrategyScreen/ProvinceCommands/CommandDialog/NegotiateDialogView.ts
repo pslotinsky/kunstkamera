@@ -66,6 +66,8 @@ export class NegotiateDialogView extends CommandDialogView {
   }
 
   protected override onMount(): void {
+    super.onMount();
+
     this.options.addEventListener('click', (event) => this.onPick(event), {
       signal: this.lifetime.signal,
     });

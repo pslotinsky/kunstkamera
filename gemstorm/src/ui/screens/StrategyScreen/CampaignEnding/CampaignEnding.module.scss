@@ -76,16 +76,18 @@
   font-size: 0.95rem;
 }
 
-.action,
-.reopen {
-  @include kit.button;
+.action {
+  @include kit.dialog-action;
 }
 
 .reopen {
+  @include kit.quiet-button;
+
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
   font-size: 1.15rem;
+  pointer-events: auto;
 }
 
 .hidden {

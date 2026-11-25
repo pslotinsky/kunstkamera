@@ -8,6 +8,7 @@ import type { World } from '@/core/domain/World';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { isDefined } from '@/lib/value/isDefined';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 import type { SoundBoard } from '@/ui/common/sound/SoundBoard';
 
 import { BattleReportDismissedEvent } from './BattleReportDismissedEvent';
@@ -29,9 +30,13 @@ export class BattleReportView extends View<BattleReportContext> {
 
   public get template(): TemplateResult {
     return html`
-      <section class="${styles.root} ${styles.hidden}" data-overlay>
-        <header class=${styles.header}>
-          <h2 class=${styles.title} data-title></h2>
+      <section class="${styles.root} ${styles.hidden}" role="dialog" data-overlay>
+        <h2 class=${styles.title} data-title></h2>
+        <p class=${styles.war} data-war></p>
+        <table class=${styles.sides} data-sides></table>
+        <p class=${styles.verdict} data-verdict></p>
+        <p class="${styles.capture} ${styles.hidden}" data-capture></p>
+        <footer class=${styles.footer}>
           <button
             class=${styles.close}
             type="button"
@@ -39,11 +44,7 @@ export class BattleReportView extends View<BattleReportContext> {
           >
             Close
           </button>
-        </header>
-        <p class=${styles.war} data-war></p>
-        <table class=${styles.sides} data-sides></table>
-        <p class=${styles.verdict} data-verdict></p>
-        <p class="${styles.capture} ${styles.hidden}" data-capture></p>
+        </footer>
       </section>
     `;
   }
@@ -60,6 +61,14 @@ export class BattleReportView extends View<BattleReportContext> {
 
   public hide(): void {
     this.element.classList.add(styles.hidden!);
+  }
+
+  protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => !this.element.classList.contains(styles.hidden!),
+      close: () => this.publish(new BattleReportDismissedEvent()),
+      signal: this.lifetime.signal,
+    });
   }
 
   private renderHeading(report: InvasionReport): string {
@@ -232,7 +241,7 @@ export class BattleReportView extends View<BattleReportContext> {
     const { attacker, defender } = report;
 
     return `
-      <thead><tr><th></th>${this.renderCommander(attacker)}${this.renderCommander(defender)}</tr></thead>
+      <thead><tr><th></th>${this.renderCommander(attacker, styles.attacker!)}${this.renderCommander(defender, styles.defender!)}</tr></thead>
       <tbody>
         ${this.renderRow('troops', [
           attacker.committedTroops,
@@ -250,16 +259,13 @@ export class BattleReportView extends View<BattleReportContext> {
     `;
   }
 
-  private renderCommander(army: Army): string {
+  private renderCommander(army: Army, sideClass: string): string {
     const mine = this.context.world.player.members.some((member) =>
       member.isEqual(army.commander),
     );
-    const style = mine
-      ? `${styles.commander} ${styles.mine}`
-      : styles.commander;
     const suffix = mine ? ' (you)' : '';
 
-    return `<th class="${style}">${army.commander.name}${suffix}</th>`;
+    return `<th class="${styles.commander} ${sideClass}">${army.commander.name}${suffix}</th>`;
   }
 
   private renderRow(

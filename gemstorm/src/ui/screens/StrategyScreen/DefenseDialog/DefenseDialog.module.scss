@@ -9,9 +9,7 @@
 }
 
 .title {
-  margin: 0;
-  font-size: 0.95em;
-  font-weight: 600;
+  @include kit.dialog-title;
 }
 
 .line {
@@ -44,27 +42,16 @@
 
 .answers {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
   justify-content: flex-end;
 }
 
 .answer {
-  padding: 0.35rem 0.9rem;
-  color: inherit;
-  font: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
+  @include kit.quiet-button;
 }
 
-.answer:hover:not(:disabled) {
-  background: var(--button-hover);
-}
-
-.answer:disabled {
-  opacity: 0.4;
-  cursor: default;
+.answer[data-flee] {
+  @include kit.dialog-action;
 }
 
 .hidden {

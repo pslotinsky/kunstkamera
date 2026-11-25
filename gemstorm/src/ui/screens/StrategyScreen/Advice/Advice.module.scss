@@ -60,9 +60,5 @@
 }
 
 .action {
-  @include kit.framed-button;
-
-  min-width: 9rem;
-  min-height: 3.5rem;
-  font-size: 1.3rem;
+  @include kit.dialog-action;
 }

@@ -9,12 +9,16 @@
   --surface-800: #071024;
   --surface-700: #0e182e;
   --surface-600: #152337;
-  --accent: #112f84;
   --accent-bright: #3f74e8;
-  --frame-line: #1f2d4d;
   --trim: #b08d48;
   --trim-dim: #5e4d2e;
   --gold-text: #f8d98e;
+  --highlight: #ffd166;
+  --scrim: #020b1b99;
+  --side-attacker: #ff8a72;
+  --side-defender: #7fa8ff;
+  --side-attacker-fill: #b3261e;
+  --side-defender-fill: #1f47b5;
   --rule-space: 1rem;
   --parchment-ink: #3b2412;
   --parchment-ink-soft: #6a4a2c;
@@ -36,6 +40,16 @@
 
 * {
   box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--surface-900);
+  background: var(--trim);
 }
 
 body {

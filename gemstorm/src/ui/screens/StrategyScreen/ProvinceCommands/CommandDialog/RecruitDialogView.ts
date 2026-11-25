@@ -24,6 +24,7 @@ export class RecruitDialogView extends CommandDialogView<
 
   protected renderBody(): TemplateResult {
     return html`
+      <h2 class=${styles.title}>Recruit</h2>
       <p class=${styles.prompt} data-prompt></p>
       <div class=${styles.section}>${this.views.troops.template}</div>
       <div class="${styles.actions} ${styles.footer}">

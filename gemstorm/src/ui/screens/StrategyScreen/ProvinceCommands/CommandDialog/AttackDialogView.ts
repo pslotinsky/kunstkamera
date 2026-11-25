@@ -31,7 +31,7 @@ export class AttackDialogView extends CommandDialogView<
   }
 
   public setTroopsRange(max: number): void {
-    this.troopsPrompt.textContent = `How many troops (1-${max})?`;
+    this.troopsPrompt.textContent = `How many troops (1–${max})?`;
   }
 
   public showCommander(name: string, remote: boolean): void {

@@ -6,6 +6,7 @@ import type { SearchReportedEvent } from '@/core/events/SearchReportedEvent';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 
 import { SearchReportDismissedEvent } from './SearchReportDismissedEvent';
 
@@ -20,9 +21,10 @@ export class SearchReportView extends View<SearchReportContext> {
 
   public get template(): TemplateResult {
     return html`
-      <section class="${styles.root} ${styles.hidden}" data-overlay>
-        <header class=${styles.header}>
-          <h2 class=${styles.title} data-title></h2>
+      <section class="${styles.root} ${styles.hidden}" role="dialog" data-overlay>
+        <h2 class=${styles.title} data-title></h2>
+        <div class=${styles.body} data-units></div>
+        <footer class=${styles.footer}>
           <button
             class=${styles.close}
             type="button"
@@ -30,8 +32,7 @@ export class SearchReportView extends View<SearchReportContext> {
           >
             Close
           </button>
-        </header>
-        <div class=${styles.body} data-units></div>
+        </footer>
       </section>
     `;
   }
@@ -50,6 +51,14 @@ export class SearchReportView extends View<SearchReportContext> {
 
   public hide(): void {
     this.element.classList.add(styles.hidden!);
+  }
+
+  protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => !this.element.classList.contains(styles.hidden!),
+      close: () => this.publish(new SearchReportDismissedEvent()),
+      signal: this.lifetime.signal,
+    });
   }
 
   private renderUnit(unit: FifthUnit): string {

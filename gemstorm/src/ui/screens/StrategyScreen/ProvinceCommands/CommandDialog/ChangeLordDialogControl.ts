@@ -34,7 +34,7 @@ export class ChangeLordDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Which territory?';
+    return 'Which province?';
   }
 
   public override pickTarget(province: Province): void {

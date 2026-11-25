@@ -5,10 +5,9 @@
 }
 
 .title {
-  margin: 0 0 0.75rem;
-  color: var(--gold-text);
-  font-size: 1.35em;
-  font-weight: 600;
+  @include kit.dialog-title;
+
+  margin-bottom: 0.75rem;
 }
 
 .title:empty {
@@ -31,7 +30,15 @@
 }
 
 .footer {
-  margin-top: 1.25rem;
+  @include kit.dialog-footer;
+}
+
+.button {
+  @include kit.quiet-button;
+}
+
+.button[data-action="confirm"] {
+  @include kit.dialog-action;
 }
 
 .options {
@@ -41,10 +48,10 @@
   gap: 0.35rem;
 }
 
-.options button {
+.options .button {
   flex: 1 1 0;
   min-width: 0;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.6rem;
 }
 
 .lords {
@@ -53,33 +60,14 @@
   gap: 0.35rem;
 }
 
-.lords button {
+.lords .button {
   width: 100%;
+  padding: 0.25rem 0.6rem;
   text-align: left;
-  padding: 0.25rem 0.5rem;
-}
-
-.button {
-  padding: 0.25rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  border-color: var(--edge-bright);
 }
 
 .selected {
   @include kit.selected;
-}
-
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .hidden {

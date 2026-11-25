@@ -87,7 +87,7 @@
   object-fit: cover;
   padding: 2px;
   border: 1px solid var(--trim);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .commander {
@@ -96,11 +96,11 @@
 }
 
 .mine .commander {
-  color: #ff8a72;
+  color: var(--side-attacker);
 }
 
 .theirs .commander {
-  color: #7fa8ff;
+  color: var(--side-defender);
 }
 
 .supply {
@@ -120,7 +120,7 @@
 
 @keyframes supplySpent {
   from {
-    color: #ffd166;
+    color: var(--highlight);
   }
 
   to {
@@ -130,6 +130,10 @@
 
 .changed {
   animation: supplySpent 800ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 .divider {
@@ -259,27 +263,11 @@
   min-width: 12rem;
 }
 
-button {
-  min-width: 6rem;
-  padding: 0.35rem 1rem;
-  color: var(--ink);
-  font: inherit;
-  font-family: var(--font-display);
+.orders button,
+.actions button {
+  @include kit.quiet-button;
+
   font-weight: 600;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-button:hover:not(:disabled) {
-  background: var(--button-hover);
-  border-color: var(--edge-bright);
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .orders,

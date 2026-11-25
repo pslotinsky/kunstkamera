@@ -36,7 +36,7 @@
   font-size: 1.15rem;
   white-space: nowrap;
   background: rgba(16, 22, 44, 0.88);
-  border: 1px solid #4a5990;
+  border: 1px solid var(--edge-bright);
   border-radius: 8px;
   box-shadow: 0 0.4rem 1.6rem rgba(0, 0, 0, 0.45);
   translate: -50% 0;
@@ -55,14 +55,14 @@
 
 .tally {
   min-width: 3.2rem;
-  color: #ffd166;
+  color: var(--highlight);
   font-size: 1.4rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 .versus {
-  color: #9fb0d8;
+  color: var(--ink-cool);
 }
 
 .rank {

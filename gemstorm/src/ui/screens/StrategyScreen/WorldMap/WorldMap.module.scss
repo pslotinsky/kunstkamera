@@ -9,7 +9,7 @@
 }
 
 .root :global(.province.current) {
-  fill: rgba(255, 209, 102, 0.45);
+  fill: rgb(from var(--highlight) r g b / 45%);
 }
 
 .root :global(.province.selectable) {

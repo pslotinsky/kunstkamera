@@ -64,6 +64,8 @@ export class HireMonsterDialogView extends CommandDialogView {
   }
 
   protected override onMount(): void {
+    super.onMount();
+
     this.element.addEventListener('click', (event) => this.onClick(event), {
       signal: this.lifetime.signal,
     });

@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import { View, type ViewRecord } from '@/lib/View';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 
 import { CancelClickedEvent } from './CancelClickedEvent';
 import { ConfirmClickedEvent } from './ConfirmClickedEvent';
@@ -35,6 +36,7 @@ export abstract class CommandDialogView<
     return html`
       <div
         class="${this.rootClass} ${this.hiddenClass}"
+        role="dialog"
         data-dialog=${this.context.name}
         ?data-overlay=${this.isOverlay}
       >
@@ -52,6 +54,14 @@ export abstract class CommandDialogView<
   }
 
   protected abstract renderBody(): TemplateResult;
+
+  protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => !this.element.classList.contains(this.hiddenClass),
+      close: () => this.cancel(),
+      signal: this.lifetime.signal,
+    });
+  }
 
   protected confirm(): void {
     this.publish(new ConfirmClickedEvent());

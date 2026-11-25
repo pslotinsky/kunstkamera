@@ -37,7 +37,7 @@ export class FamilyOverviewControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'View which territory?';
+    return 'View which province?';
   }
 
   public override get inspectsTarget(): boolean {

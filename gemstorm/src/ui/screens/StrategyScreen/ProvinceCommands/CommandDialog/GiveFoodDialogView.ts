@@ -41,6 +41,7 @@ export class GiveFoodDialogView extends CommandDialogView<GiveFoodDialogContext>
 
   protected renderBody(): TemplateResult {
     return html`
+      <h2 class=${styles.title}>Give Food</h2>
       <div data-gift-amounts>
         <p class=${styles.prompt} data-prompt>Give how much food?</p>
         <div class=${styles.options}>
@@ -54,6 +55,16 @@ export class GiveFoodDialogView extends CommandDialogView<GiveFoodDialogContext>
               ${amount}
             </button>`,
           )}
+        </div>
+        <div class=${styles.footer}>
+          <button
+            class=${styles.button}
+            type="button"
+            data-action="cancel"
+            @click=${() => this.cancel()}
+          >
+            Nay
+          </button>
         </div>
       </div>
       <div data-gift-confirmation hidden>

@@ -117,13 +117,13 @@ export class AnnouncementsView extends View<
             ${this.views.recipient.template}
           </div>
           <button
-            class="${styles.action} ${styles.take}"
+            class=${styles.action}
             type="button"
             data-decline
             @click=${() => this.publish(new ChoiceDeclinedEvent())}
           ></button>
           <button
-            class="${styles.action} ${styles.take}"
+            class=${styles.action}
             type="button"
             data-choose
             @click=${() => this.publish(new ChoiceConfirmedEvent())}

@@ -9,7 +9,7 @@
   line-height: 1.45;
 
   &::backdrop {
-    background: #020b1b99;
+    background: var(--scrim);
   }
 }
 

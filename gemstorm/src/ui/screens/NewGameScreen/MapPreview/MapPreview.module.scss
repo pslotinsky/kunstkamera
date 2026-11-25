@@ -8,7 +8,7 @@
 }
 
 .root :global(.province.highlighted) {
-  fill: rgba(216, 181, 106, 0.3);
+  fill: rgb(from var(--trim) r g b / 30%);
   stroke: rgba(248, 217, 142, 0.9);
   stroke-width: 1;
 }

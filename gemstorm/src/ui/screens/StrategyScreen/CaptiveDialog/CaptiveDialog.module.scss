@@ -9,9 +9,7 @@
 }
 
 .title {
-  margin: 0;
-  font-size: 0.95em;
-  font-weight: 600;
+  @include kit.dialog-title;
 }
 
 .portrait {
@@ -35,23 +33,9 @@
 }
 
 .choice {
-  padding: 0.35rem 0.6rem;
-  color: inherit;
-  font: inherit;
+  @include kit.quiet-button;
+
   text-align: left;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.choice:hover:not(:disabled) {
-  background: var(--button-hover);
-}
-
-.choice:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 .hidden {

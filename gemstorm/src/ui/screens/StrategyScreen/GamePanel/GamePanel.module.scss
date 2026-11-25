@@ -56,13 +56,12 @@
   cursor: pointer;
 }
 
-.barButton:hover:not(:disabled),
-.barButton:focus-visible {
+.barButton:hover:not(:disabled) {
   border-color: var(--trim-dim);
 }
 
 .barButton:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: default;
 }
 
