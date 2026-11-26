@@ -23,7 +23,7 @@
 
   > p {
     margin: 0;
-    line-height: 1.15;
+    line-height: var(--leading-tight);
   }
 }
 
@@ -33,7 +33,7 @@
   color: var(--gold-text);
   font-size: var(--type-heading);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-display);
 }
 
 .scenario {
@@ -44,8 +44,7 @@
 
 .moment {
   margin-top: 0.2rem;
-  @include kit.label;
-
+  font-weight: 500;
   font-size: var(--type-label);
   color: var(--ink);
 }

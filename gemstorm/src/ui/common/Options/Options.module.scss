@@ -6,7 +6,7 @@
   margin: 0;
   padding: 2rem 2.5rem;
   font-size: var(--type-body);
-  line-height: 1.45;
+  line-height: var(--leading-text);
 
   &::backdrop {
     background: var(--scrim);

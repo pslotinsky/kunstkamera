@@ -1,4 +1,20 @@
 // biome-ignore-all lint/correctness/noUnknownUnit: Biome 2.6.3 misreads hex colors in SCSS custom properties.
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("@/assets/fonts/EBGaramond-Roman.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("@/assets/fonts/EBGaramond-Italic.woff2") format("woff2");
+}
+
 :root {
   color-scheme: dark;
 
@@ -25,7 +41,12 @@
   --type-heading: 1.75rem;
   --type-body: 1.35rem;
   --type-label: 1.1rem;
-  --type-caption: 0.95rem;
+  --type-caption: 0.9rem;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-text: 1.45;
+  --tracking-display: 0.03em;
+  --tracking-label: 0.05em;
   --parchment-ink: #3b2412;
   --parchment-ink-soft: #6a4a2c;
   --map-dim: saturate(0.6) hue-rotate(-15deg) brightness(0.62);
@@ -61,6 +82,8 @@
 body {
   margin: 0;
   font-family: var(--font-body);
+  font-variant-numeric: lining-nums;
+  text-wrap: pretty;
   background: var(--surface-900);
   color: var(--ink);
 }
@@ -69,7 +92,7 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--tracking-display);
 }
 
 #app {

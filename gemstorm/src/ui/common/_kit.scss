@@ -29,7 +29,7 @@
 @mixin display-type {
   font-family: var(--font-display);
   color: var(--ink);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-display);
 }
 
 @mixin selected {
@@ -163,7 +163,8 @@
   color: var(--gold-text);
   font-size: var(--type-heading);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
 }
 
 @mixin dialog-footer {
@@ -227,7 +228,23 @@
 @mixin label {
   font-variant: small-caps;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
+}
+
+@mixin engraved {
+  text-transform: uppercase;
+  font-feature-settings: "case";
+  letter-spacing: var(--tracking-label);
+}
+
+@mixin meta {
+  font-size: var(--type-label);
+  line-height: var(--leading-snug);
+  color: var(--ink-muted);
+}
+
+@mixin figures {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 @mixin visually-hidden {

@@ -75,7 +75,7 @@ const BOLT: readonly Point[] = [
 
 const FLIGHTS: readonly GemFlight[] = [
   {
-    color: [105, 222, 255],
+    color: [96, 156, 255],
     end: { x: -0.035, y: 0.21 },
     pull: { x: 0.65, y: -0.14 },
     reach: { x: 0.26, y: 0.1 },
@@ -83,7 +83,7 @@ const FLIGHTS: readonly GemFlight[] = [
     duration: 5.8,
   },
   {
-    color: [245, 112, 157],
+    color: [72, 224, 128],
     end: { x: 0.22, y: -0.13 },
     pull: { x: 0.72, y: 0.02 },
     reach: { x: 0.47, y: -0.02 },
@@ -91,15 +91,7 @@ const FLIGHTS: readonly GemFlight[] = [
     duration: 5.5,
   },
   {
-    color: [255, 206, 110],
-    end: { x: 0.56, y: -0.15 },
-    pull: { x: 0.75, y: 0.1 },
-    reach: { x: 0.66, y: -0.09 },
-    delay: 0.28,
-    duration: 5,
-  },
-  {
-    color: [151, 243, 193],
+    color: [255, 204, 84],
     end: { x: 0.93, y: -0.12 },
     pull: { x: 0.77, y: 0.08 },
     reach: { x: 0.85, y: -0.05 },
@@ -107,7 +99,7 @@ const FLIGHTS: readonly GemFlight[] = [
     duration: 5.9,
   },
   {
-    color: [186, 153, 255],
+    color: [176, 112, 255],
     end: { x: 1.08, y: 0.12 },
     pull: { x: 0.78, y: -0.015 },
     reach: { x: 1, y: -0.03 },
@@ -115,7 +107,7 @@ const FLIGHTS: readonly GemFlight[] = [
     duration: 5.4,
   },
   {
-    color: [246, 222, 255],
+    color: [236, 242, 255],
     end: { x: 1.07, y: 0.36 },
     pull: { x: 0.83, y: 0.17 },
     reach: { x: 0.98, y: 0.25 },
@@ -123,7 +115,7 @@ const FLIGHTS: readonly GemFlight[] = [
     duration: 6.1,
   },
   {
-    color: [255, 148, 94],
+    color: [238, 66, 84],
     end: { x: 0.47, y: 0.44 },
     pull: { x: 0.7, y: 0.05 },
     reach: { x: 0.52, y: 0.12 },

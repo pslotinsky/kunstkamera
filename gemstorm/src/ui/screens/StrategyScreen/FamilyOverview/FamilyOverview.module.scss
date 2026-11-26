@@ -52,7 +52,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 1.05em;
+  font-size: var(--type-body);
   border: none;
 }
 
@@ -63,7 +63,7 @@
   text-align: left;
   @include kit.label;
 
-  font-size: 0.95em;
+  font-size: var(--type-label);
   font-weight: 600;
   background: var(--surface-900);
   border-bottom: 1px solid var(--trim-dim);
@@ -98,23 +98,23 @@
 .identity {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  line-height: var(--leading-snug);
 }
 
 .title {
   @include kit.label;
 
-  font-size: 0.9em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 
 .name {
-  font-size: 1.15em;
+  font-size: var(--type-heading);
   font-weight: 600;
 }
 
 .age {
-  font-size: 0.9em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 

@@ -45,7 +45,7 @@
   color: var(--ink);
   font-size: var(--type-title);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 

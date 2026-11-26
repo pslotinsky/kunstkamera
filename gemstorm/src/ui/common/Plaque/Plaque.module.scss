@@ -10,14 +10,13 @@
 
 .title {
   @include kit.display-type;
+  @include kit.engraved;
 
   margin: 0;
   color: var(--parchment-ink);
   font-size: var(--type-heading);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  line-height: var(--leading-tight);
 }
 
 .caption {

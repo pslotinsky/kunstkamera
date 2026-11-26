@@ -25,13 +25,13 @@
 }
 
 .text {
-  font-size: 0.95em;
-  line-height: 1.4;
+  font-size: var(--type-body);
+  line-height: var(--leading-text);
 }
 
 .detail {
   margin: 0.2rem 0 0;
-  font-size: 0.8em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 
@@ -47,7 +47,7 @@
 }
 
 .askLabel {
-  font-size: 0.8em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 
@@ -59,7 +59,7 @@
 }
 
 .pending {
-  font-size: 0.75em;
+  font-size: var(--type-caption);
   color: var(--ink-muted);
 }
 
@@ -84,7 +84,7 @@
 
 .location {
   margin: 0 0 0.75rem;
-  font-size: 0.8em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 
@@ -102,6 +102,6 @@
 
   .detail {
     margin-top: 0.75rem;
-    font-size: 0.9em;
+    font-size: var(--type-label);
   }
 }

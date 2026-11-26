@@ -49,7 +49,7 @@ $portrait-size: 8.5rem;
   color: var(--gold-text);
   font-size: var(--type-heading);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--leading-snug);
   text-align: center;
   text-box: trim-both cap alphabetic;
 }

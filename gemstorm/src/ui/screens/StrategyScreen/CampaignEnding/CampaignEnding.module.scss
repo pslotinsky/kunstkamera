@@ -36,7 +36,7 @@
 
 .account {
   margin: 0 0 2rem;
-  line-height: 1.6;
+  line-height: var(--leading-text);
 }
 
 .farewell {
@@ -68,7 +68,7 @@
   margin: 0;
   color: var(--ink);
   font-style: italic;
-  line-height: 1.5;
+  line-height: var(--leading-text);
 }
 
 .farewellName {

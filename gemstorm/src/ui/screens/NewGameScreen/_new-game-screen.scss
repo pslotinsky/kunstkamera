@@ -45,7 +45,7 @@ $divider-space: $space * 2.5;
   color: var(--gold-text);
   font-size: var(--type-display);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: var(--leading-tight);
 }
 
 @mixin card {
@@ -118,5 +118,5 @@ $divider-space: $space * 2.5;
   color: var(--gold-text);
   font-size: var(--type-title);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: var(--leading-tight);
 }

@@ -47,7 +47,7 @@ export class MoveTroopsDialogView extends CommandDialogView<
 
   public setRange(resource: Resource, max: number): void {
     this.range(resource).textContent =
-      `How ${QUANTIFIERS[resource]} ${resource} (0-${max})?`;
+      `How ${QUANTIFIERS[resource]} ${resource} (0–${max})?`;
   }
 
   public showCarry(visible: boolean): void {

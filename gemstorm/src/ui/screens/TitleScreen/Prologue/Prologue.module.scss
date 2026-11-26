@@ -57,7 +57,7 @@
 .line {
   margin: 0;
   font-size: var(--type-title);
-  line-height: 1.45;
+  line-height: var(--leading-text);
   color: var(--ink);
   text-wrap: pretty;
   transition: opacity 600ms ease-out;
@@ -127,7 +127,7 @@
 }
 
 .gameName {
-  @include lettering.game-title(168px);
+  @include lettering.game-title(148px);
 
   white-space: nowrap;
 }

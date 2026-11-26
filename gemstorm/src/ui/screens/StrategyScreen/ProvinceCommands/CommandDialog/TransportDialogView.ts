@@ -37,7 +37,7 @@ export class TransportDialogView extends CommandDialogView<
   }
 
   public setRange(resource: Resource, max: number): void {
-    this.range(resource).textContent = `How much ${resource} (0-${max})?`;
+    this.range(resource).textContent = `How much ${resource} (0–${max})?`;
   }
 
   public enableConfirm(enabled: boolean): void {

@@ -39,7 +39,7 @@
 }
 
 .title {
-  @include lettering.game-title(168px);
+  @include lettering.game-title(148px);
 }
 
 .nav {
@@ -97,8 +97,7 @@
 }
 
 .continueDetails {
-  @include kit.label;
-
+  font-weight: 500;
   font-size: 0.5em;
   white-space: nowrap;
   color: var(--ink);

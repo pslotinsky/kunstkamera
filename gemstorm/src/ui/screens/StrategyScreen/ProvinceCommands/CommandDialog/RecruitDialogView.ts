@@ -15,7 +15,7 @@ export class RecruitDialogView extends CommandDialogView<
 > {
   public setRange(max: number): void {
     this.prompt.textContent =
-      max > 0 ? `How many troops (0-${max})?` : 'Not enough gold to recruit';
+      max > 0 ? `How many troops (0–${max})?` : 'Not enough gold to recruit';
   }
 
   public enableConfirm(enabled: boolean): void {

@@ -89,7 +89,7 @@
 }
 
 .empty {
-  font-size: 0.85em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 
@@ -140,14 +140,14 @@
 .kind {
   @include kit.label;
 
-  font-size: 0.85em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 
 .facts {
   display: flex;
   gap: 1rem;
-  font-size: 0.9em;
+  font-size: var(--type-label);
 }
 
 .fact {
@@ -196,7 +196,7 @@
 .label {
   @include kit.label;
 
-  font-size: 0.85em;
+  font-size: var(--type-label);
   color: var(--ink-muted);
 }
 

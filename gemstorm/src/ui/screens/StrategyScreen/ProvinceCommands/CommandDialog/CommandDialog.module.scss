@@ -17,7 +17,22 @@
 .prompt {
   margin: 0 0 0.6rem;
   color: var(--heading);
-  font-size: 1.05em;
+  font-size: var(--type-body);
+}
+
+.context {
+  @include kit.meta;
+
+  margin: 0 0 0.6rem;
+}
+
+.figures {
+  @include kit.figures;
+
+  margin: 1rem 0 0;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .actions {

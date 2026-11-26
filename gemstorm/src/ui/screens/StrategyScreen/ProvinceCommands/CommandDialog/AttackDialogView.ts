@@ -41,7 +41,7 @@ export class AttackDialogView extends CommandDialogView<
   }
 
   public setFoodRange(min: number, max: number): void {
-    this.foodPrompt.textContent = `How much food (${min}-${max})?`;
+    this.foodPrompt.textContent = `How much food (${min}–${max})?`;
   }
 
   public showFigures(gold: number, days: number): void {
@@ -56,7 +56,7 @@ export class AttackDialogView extends CommandDialogView<
     return html`
       <h2 class=${styles.title} data-target></h2>
       <div class=${styles.hidden} data-form>
-        <p class="${styles.prompt} ${styles.section}" data-commander></p>
+        <p class="${styles.context} ${styles.section}" data-commander></p>
         <div class=${styles.section}>
           <p class=${styles.prompt} data-troops-prompt></p>
           ${this.views.troops.template}
@@ -69,7 +69,7 @@ export class AttackDialogView extends CommandDialogView<
           <p class=${styles.prompt}>Bring a 5th unit?</p>
           ${this.views.unit.template}
         </div>
-        <p class="${styles.prompt} ${styles.section}" data-figures></p>
+        <p class=${styles.figures} data-figures></p>
         <div class="${styles.actions} ${styles.footer}">
           <button
             class=${styles.button}
