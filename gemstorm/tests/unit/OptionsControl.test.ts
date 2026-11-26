@@ -133,4 +133,17 @@ describe('OptionsControl', () => {
     expect(restored.sfx.isEnabled).toBe(false);
     expect(restored.master.isEnabled).toBe(false);
   });
+
+  it('shows and remembers whether the intro plays', () => {
+    mount();
+    const intro = document.querySelector<HTMLInputElement>(
+      '[data-intro-toggle]',
+    )!;
+
+    expect(intro.checked).toBe(true);
+
+    intro.click();
+
+    expect(localStorage.getItem('gemstorm.intro')).toBe('off');
+  });
 });

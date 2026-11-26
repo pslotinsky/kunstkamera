@@ -7,6 +7,8 @@ import { WorldFactory } from '@/core/WorldFactory';
 import { AppControl } from '@/ui/app/App/AppControl';
 import { CampaignControl } from '@/ui/app/Campaign/CampaignControl';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
+import { STORY } from '@/ui/screens/TitleScreen/Prologue/story';
+import { BURST_AT_MS } from '@/ui/screens/TitleScreen/Scene/GemScattering';
 
 import { blockSaves } from './factories';
 
@@ -21,11 +23,34 @@ function browserSaves(): GameSaves {
   return new GameSaves();
 }
 
-function mount(saves = browserSaves()): void {
+function mountApp(saves = browserSaves()): void {
   const container = document.createElement('div');
   document.body.append(container);
   shell = new AppControl({ sounds: new SoundBoard(), saves });
   shell.mount(container);
+}
+
+function mount(saves = browserSaves()): void {
+  mountApp(saves);
+  pressKey('Enter');
+  pressKey('Enter');
+}
+
+function pressKey(key: string): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+
+  prologue().dispatchEvent(event);
+
+  return event;
+}
+
+function beginStory(): void {
+  mountApp();
+  pressKey('Enter');
 }
 
 function button(
@@ -47,6 +72,29 @@ function scenarioSelect(): HTMLElement {
   return document.querySelector<HTMLElement>(
     '[aria-labelledby="scenario-heading"]',
   )!;
+}
+
+function prologue(): HTMLElement {
+  return document.querySelector<HTMLElement>('[aria-label="Prologue"]')!;
+}
+
+function storyText(): string {
+  return document.querySelector('[data-prologue-spoken]')?.textContent ?? '';
+}
+
+function typedText(): string {
+  const lines = document.querySelectorAll('[data-prologue-story] p');
+  const line = lines[lines.length - 1];
+
+  return line?.firstElementChild?.textContent ?? '';
+}
+
+const LETTER_MS = 38;
+
+function advanceUntil(isDone: () => boolean): void {
+  for (let step = 0; step < 1_000 && !isDone(); step += 1) {
+    vi.advanceTimersToNextTimer();
+  }
 }
 
 function familySelect(): HTMLElement {
@@ -173,13 +221,139 @@ describe('AppControl', () => {
     expect(stage().childElementCount).toBe(0);
   });
 
-  it('moves from the title to the scenario choice on New Game', () => {
-    mount();
+  it('waits on the night scene until a key is pressed', () => {
+    mountApp();
+    const gate = document.querySelector('[data-prologue-gate]')!;
 
-    button('New Game').click();
+    expect(prologue().hidden).toBe(false);
+    expect(gate.textContent).toBe('Press any key');
+    vi.advanceTimersByTime(60_000);
+    expect(typedText()).toBe('');
 
-    expect(title().checkVisibility()).toBe(false);
-    expect(scenarioSelect().checkVisibility()).toBe(true);
+    pressKey('Enter');
+
+    expect(prologue().hidden).toBe(false);
+    expect(typedText()).toBe(STORY[0]!.text.slice(0, 1));
+  });
+
+  it('types the story out one letter at a time before revealing the title menu', () => {
+    beginStory();
+    const story = prologue();
+    const menu = document.querySelector<HTMLElement>('[data-title-menu]')!;
+    const [oath, storm, dawn] = STORY;
+
+    expect(story.hidden).toBe(false);
+    expect(document.activeElement).toBe(story);
+    expect(menu.hidden).toBe(true);
+    expect(storyText()).toBe(oath!.text);
+    expect(typedText()).toBe(oath!.text.slice(0, 1));
+
+    vi.advanceTimersByTime(LETTER_MS * 5);
+    expect(typedText()).toBe(oath!.text.slice(0, 6));
+
+    advanceUntil(() => storyText() === storm!.text);
+    expect(document.querySelectorAll('[data-prologue-story] p')).toHaveLength(
+      2,
+    );
+
+    advanceUntil(() => storyText() === dawn!.text);
+    expect(menu.hidden).toBe(true);
+
+    advanceUntil(() => story.hidden === true);
+    expect(menu.hidden).toBe(false);
+    expect(document.activeElement).toBe(button('New Game'));
+    expect(scenarioSelect().checkVisibility()).toBe(false);
+  });
+
+  it('sounds the thunder and the scattering as the storm breaks', () => {
+    const thunder = vi
+      .spyOn(SoundBoard.prototype, 'playThunder')
+      .mockImplementation(() => {});
+    const scatter = vi
+      .spyOn(SoundBoard.prototype, 'playScatter')
+      .mockImplementation(() => {});
+    beginStory();
+
+    advanceUntil(() => storyText() === STORY[1]!.text);
+    expect(thunder).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(BURST_AT_MS);
+
+    expect(thunder).toHaveBeenCalledOnce();
+    expect(scatter).toHaveBeenCalledOnce();
+  });
+
+  it('plays the intro music from the key press, then the title theme', () => {
+    const playMusic = vi.spyOn(SoundBoard.prototype, 'playMusic');
+    mountApp();
+
+    expect(playMusic).not.toHaveBeenCalled();
+
+    pressKey('Enter');
+
+    expect(playMusic).toHaveBeenLastCalledWith('intro', 'title');
+
+    advanceUntil(() => prologue().hidden === true);
+
+    expect(playMusic).toHaveBeenLastCalledWith('title');
+  });
+
+  it('opens on the title theme when the intro is switched off', () => {
+    window.localStorage.setItem('gemstorm.intro', 'off');
+    const playMusic = vi.spyOn(SoundBoard.prototype, 'playMusic');
+    mountApp();
+
+    expect(playMusic).not.toHaveBeenCalledWith('intro');
+    expect(playMusic).toHaveBeenLastCalledWith('title');
+  });
+
+  it('pauses longer after a full stop than between letters', () => {
+    beginStory();
+    const [oath] = STORY;
+    const stop = oath!.text.indexOf('.') + 1;
+
+    advanceUntil(() => typedText().length === stop);
+    vi.advanceTimersByTime(LETTER_MS * 3);
+
+    expect(typedText()).toBe(oath!.text.slice(0, stop));
+  });
+
+  it('opens straight on the title menu when the intro is switched off', () => {
+    window.localStorage.setItem('gemstorm.intro', 'off');
+    mountApp();
+
+    expect(prologue().hidden).toBe(true);
+    expect(
+      document.querySelector<HTMLElement>('[data-title-menu]')!.hidden,
+    ).toBe(false);
+    expect(document.activeElement).toBe(button('New Game'));
+  });
+
+  it('skips on an ordinary keypress without activating New Game', () => {
+    beginStory();
+    const story = prologue();
+
+    for (const key of ['Tab', 'Control', 'F5']) {
+      pressKey(key);
+      expect(story.hidden).toBe(false);
+    }
+
+    const enter = pressKey('Enter');
+
+    expect(enter.defaultPrevented).toBe(true);
+    expect(story.hidden).toBe(true);
+    expect(document.activeElement).toBe(button('New Game'));
+    expect(scenarioSelect().checkVisibility()).toBe(false);
+  });
+
+  it('skips with a click on the scene and cancels the remaining intro', () => {
+    mountApp();
+    prologue().click();
+    prologue().click();
+    vi.advanceTimersByTime(60_000);
+
+    expect(prologue().hidden).toBe(true);
+    expect(document.activeElement).toBe(button('New Game'));
   });
 
   it('returns to the title on Back', () => {
@@ -190,6 +364,7 @@ describe('AppControl', () => {
 
     expect(scenarioSelect().checkVisibility()).toBe(false);
     expect(title().checkVisibility()).toBe(true);
+    expect(prologue().hidden).toBe(true);
   });
 
   it('moves from the scenario to the house choice on Next, and back', () => {
@@ -405,6 +580,8 @@ describe('AppControl', () => {
     expect(title().querySelector('[role="status"]')?.textContent).toContain(
       'unavailable',
     );
+    button('New Game').click();
+    expect(scenarioSelect().checkVisibility()).toBe(true);
 
     shell?.unmount();
     vi.stubGlobal('localStorage', browserStorage);

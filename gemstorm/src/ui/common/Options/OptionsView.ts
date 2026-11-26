@@ -2,6 +2,7 @@ import { html, type TemplateResult } from 'lit-html';
 
 import { View } from '@/lib/View';
 
+import { IntroToggledEvent } from './events/IntroToggledEvent';
 import { MuteChangedEvent } from './events/MuteChangedEvent';
 import { OptionsClosedEvent } from './events/OptionsClosedEvent';
 import type { OptionsContext, OptionsViews } from './types';
@@ -27,6 +28,11 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
         </label>
         ${views.music.template}
         ${views.sfx.template}
+        <label class=${styles.introToggle}>
+          <span>Play intro</span>
+          <input type="checkbox" class=${styles.checkbox} data-intro-toggle
+            @change=${(event: Event) => this.toggleIntro(event)} />
+        </label>
         <form method="dialog">
           <button class=${styles.back}>Back</button>
         </form>
@@ -34,7 +40,8 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
     `;
   }
 
-  public show(): void {
+  public show(introEnabled: boolean): void {
+    this.introToggle.checked = introEnabled;
     this.dialog.showModal();
   }
 
@@ -44,6 +51,16 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
 
       this.publish(new MuteChangedEvent(muted));
     }
+  }
+
+  private toggleIntro(event: Event): void {
+    if (event.currentTarget instanceof HTMLInputElement) {
+      this.publish(new IntroToggledEvent(event.currentTarget.checked));
+    }
+  }
+
+  private get introToggle(): HTMLInputElement {
+    return this.element.querySelector<HTMLInputElement>('[data-intro-toggle]')!;
   }
 
   private get dialog(): HTMLDialogElement {

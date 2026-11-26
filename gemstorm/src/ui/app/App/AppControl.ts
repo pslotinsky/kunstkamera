@@ -66,7 +66,6 @@ export class AppControl extends Control<AppView, AppControls> {
     this.campaign?.unmount();
     this.campaign = undefined;
     this.view.clearStage();
-    this.context.sounds.playMusic('title');
     this.controls.titleScreen.show();
   }
 }

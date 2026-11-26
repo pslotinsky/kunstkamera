@@ -25,10 +25,10 @@ afterEach(() => {
 });
 
 describe('SoundDirector', () => {
-  it('plays the title music from launch', () => {
+  it('leaves the choice of music to the screens', () => {
     const { music } = setup();
 
-    expect(music).toHaveBeenCalledWith('title');
+    expect(music).not.toHaveBeenCalled();
   });
 
   it('clicks for every button pressed', () => {

@@ -1,4 +1,5 @@
 @use "@/ui/common/kit";
+@use "./lettering";
 
 .root {
   position: absolute;
@@ -18,6 +19,7 @@
 
   position: absolute;
   inset: 1rem;
+  z-index: 1;
   pointer-events: none;
 
   &::after {
@@ -39,21 +41,17 @@
   text-align: center;
   animation: arrive 950ms ease-out both;
 
+  &[hidden] {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 }
 
 .title {
-  margin: 0;
-  font: 600 168px / 1 var(--font-display);
-  font-variant: small-caps;
-  letter-spacing: -0.025em;
-  color: var(--gold-text);
-  background: linear-gradient(#fff1c5 15%, #eec975 50%, #ad7131 90%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(2px 4px 1px #1c2940) drop-shadow(0 0 6px #05142a);
+  @include lettering.game-title(168px);
 }
 
 .nav {
@@ -158,6 +156,27 @@
 
   min-width: 8rem;
   min-height: 4.25rem;
+}
+
+.afterIntro {
+  animation: none;
+
+  .title {
+    animation: arrive 1.8s 1.2s ease-out both;
+  }
+
+  .nav,
+  .status {
+    animation: arrive 1.6s 2.1s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .title,
+    .nav,
+    .status {
+      animation: none;
+    }
+  }
 }
 
 @keyframes arrive {

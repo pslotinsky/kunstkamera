@@ -26,8 +26,6 @@ export class SoundDirector {
     document.addEventListener('click', (event) => this.soundPress(event), {
       signal,
     });
-
-    this.sounds.playMusic('title');
   }
 
   public stop(): void {

@@ -1,14 +1,17 @@
 const LEVEL_SMOOTHING = 0.08;
 
 export class SoundChannel {
-  private volumeShare = 1;
+  private volumeShare: number;
   private enabled = true;
   private node?: GainNode;
 
   public constructor(
     private readonly fullLevel: number,
     private readonly parent?: SoundChannel,
-  ) {}
+    volume = 1,
+  ) {
+    this.volumeShare = volume;
+  }
 
   public get volume(): number {
     return this.volumeShare;

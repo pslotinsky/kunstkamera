@@ -1,13 +1,17 @@
 import { Control } from '@/lib/Control';
+import { IntroSetting } from '@/ui/common/settings/IntroSetting';
 import { SoundSettings } from '@/ui/common/sound/SoundSettings';
 
 import { ChannelStripControl } from './ChannelStrip/ChannelStripControl';
 import { VolumeDragEndedEvent } from './ChannelStrip/events/VolumeDragEndedEvent';
+import { IntroToggledEvent } from './events/IntroToggledEvent';
 import { MuteChangedEvent } from './events/MuteChangedEvent';
 import { OptionsView } from './OptionsView';
 import type { OptionsContext, OptionsControls } from './types';
 
 export class OptionsControl extends Control<OptionsView, OptionsControls> {
+  private readonly intro = new IntroSetting();
+
   public constructor(context: OptionsContext) {
     const { sounds } = context;
 
@@ -26,7 +30,7 @@ export class OptionsControl extends Control<OptionsView, OptionsControls> {
   }
 
   public show(): void {
-    this.view.show();
+    this.view.show(this.intro.isEnabled);
   }
 
   protected override onMount(): void {
@@ -40,6 +44,9 @@ export class OptionsControl extends Control<OptionsView, OptionsControls> {
       sfx.showState();
       settings.store();
     });
+    this.subscribe(IntroToggledEvent, (event) =>
+      this.intro.setEnabled(event.enabled),
+    );
     music.view.subscribe(MuteChangedEvent, () => settings.store());
     music.view.subscribe(VolumeDragEndedEvent, () => settings.store());
     sfx.view.subscribe(MuteChangedEvent, () => settings.store());

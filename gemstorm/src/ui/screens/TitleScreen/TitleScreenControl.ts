@@ -6,11 +6,13 @@ import { OptionsClosedEvent } from '@/ui/common/Options/events/OptionsClosedEven
 import { OptionsControl } from '@/ui/common/Options/OptionsControl';
 import { SaveDetailsControl } from '@/ui/common/SaveDetails/SaveDetailsControl';
 import { SaveSlotsControl } from '@/ui/common/SaveSlots/SaveSlotsControl';
+import { IntroSetting } from '@/ui/common/settings/IntroSetting';
 
 import { ContinueChosenEvent } from './events/ContinueChosenEvent';
 import { LoadConfirmedEvent } from './events/LoadConfirmedEvent';
 import { LoadGameChosenEvent } from './events/LoadGameChosenEvent';
 import { LoadPickerClosedEvent } from './events/LoadPickerClosedEvent';
+import { PrologueControl } from './Prologue/PrologueControl';
 import { SceneControl } from './Scene/SceneControl';
 import { TitleScreenView } from './TitleScreenView';
 import type { TitleScreenContext, TitleScreenControls } from './types';
@@ -29,7 +31,8 @@ export class TitleScreenControl extends Control<
 
   public constructor(context: TitleScreenContext) {
     super(TitleScreenView, context, {
-      scene: new SceneControl(),
+      scene: new SceneControl(context),
+      prologue: new PrologueControl(),
       options: new OptionsControl(context),
       saveSlots: new SaveSlotsControl({
         canChoose: ({ status }) => status === 'ready',
@@ -43,14 +46,15 @@ export class TitleScreenControl extends Control<
   }
 
   public show(): void {
-    this.view.show();
-    this.refreshSaves();
-    this.view.focusMainMenu();
-    this.controls.scene.setPaused(false);
+    this.reveal(false);
   }
 
   public hide(): void {
-    this.controls.scene.setPaused(true);
+    const { prologue, scene } = this.controls;
+
+    scene.setPaused(true);
+    scene.showPrologue();
+    prologue.stop();
     this.view.hide();
   }
 
@@ -67,8 +71,34 @@ export class TitleScreenControl extends Control<
     window.addEventListener('storage', () => this.refreshWhileVisible(), {
       signal: this.signal,
     });
+    this.openWithIntro();
+  }
+
+  private openWithIntro(): void {
+    const { prologue, scene } = this.controls;
+
+    if (new IntroSetting().isEnabled) {
+      prologue.play({
+        onAct: (act) => scene.showPrologue(act),
+        onBegin: () => this.context.sounds.playMusic('intro', 'title'),
+        onDone: (completed) => this.reveal(completed),
+      });
+    } else {
+      this.show();
+    }
+  }
+
+  private reveal(afterIntro: boolean): void {
+    const { prologue, scene } = this.controls;
+
+    prologue.stop();
+    scene.showPrologue();
+    this.context.sounds.playMusic('title');
+    this.view.showMenu(afterIntro);
+    this.view.show();
     this.refreshSaves();
     this.view.focusMainMenu();
+    scene.setPaused(false);
   }
 
   private openOptions(): void {

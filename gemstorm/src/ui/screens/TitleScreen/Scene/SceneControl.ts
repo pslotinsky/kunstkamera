@@ -1,14 +1,19 @@
 import { Control } from '@/lib/Control';
+import { isDefined } from '@/lib/value/isDefined';
 
+import type { PrologueAct } from '../Prologue/story';
 import { MouseLeaveEvent } from './events/MouseLeaveEvent';
 import { MouseMoveEvent } from './events/MouseMoveEvent';
-import { SceneView } from './SceneView';
+import { BOLT_AT_MS, BURST_AT_MS, DISTANT_FLASHES_MS } from './GemScattering';
+import { type SceneContext, SceneView } from './SceneView';
 
 const STILL = '(prefers-reduced-motion: reduce)';
 const MAX_FRAME_MS = 64;
 const FIRST_FRAME_MS = 16;
 const EASING_MS = 160;
 const SETTLED = 0.001;
+const STORM_WIND_SECONDS = 9;
+const RUMBLE_DELAY_MS = 350;
 
 export class SceneControl extends Control<SceneView> {
   private reducedMotion?: MediaQueryList;
@@ -19,14 +24,29 @@ export class SceneControl extends Control<SceneView> {
   private currentX = 0;
   private currentY = 0;
   private paused = false;
+  private prologue?: PrologueAct | undefined;
+  private cues: ReturnType<typeof setTimeout>[] = [];
 
-  public constructor() {
-    super(SceneView, {});
+  public constructor(context: SceneContext) {
+    super(SceneView, context);
   }
 
   public setPaused(paused: boolean): void {
     this.paused = paused;
     this.refresh();
+  }
+
+  public showPrologue(act?: PrologueAct): void {
+    const reducedMotion = this.reducedMotion?.matches ?? false;
+
+    this.prologue = act;
+    this.refresh();
+    this.view.showPrologue(act, reducedMotion);
+    this.cancelCues();
+
+    if (act === 'storm' && !reducedMotion) {
+      this.soundStorm();
+    }
   }
 
   protected override onMount(): void {
@@ -35,7 +55,7 @@ export class SceneControl extends Control<SceneView> {
     this.reducedMotion = window.matchMedia(STILL);
     this.reducedMotion.addEventListener(
       'change',
-      () => this.refresh(),
+      () => this.updateMotion(),
       options,
     );
     document.addEventListener(
@@ -52,6 +72,28 @@ export class SceneControl extends Control<SceneView> {
 
   protected override onUnmount(): void {
     this.cancelFrame();
+    this.cancelCues();
+  }
+
+  private soundStorm(): void {
+    const { sounds } = this.context;
+
+    sounds.playStormWind(STORM_WIND_SECONDS);
+    this.cues = [
+      ...DISTANT_FLASHES_MS.map((flash) =>
+        setTimeout(() => sounds.playDistantThunder(), flash + RUMBLE_DELAY_MS),
+      ),
+      setTimeout(() => sounds.playThunder(), BOLT_AT_MS),
+      setTimeout(() => sounds.playScatter(), BURST_AT_MS),
+    ];
+  }
+
+  private cancelCues(): void {
+    for (const cue of this.cues) {
+      clearTimeout(cue);
+    }
+
+    this.cues = [];
   }
 
   private get isStill(): boolean {
@@ -60,8 +102,20 @@ export class SceneControl extends Control<SceneView> {
     );
   }
 
+  private get followsPointer(): boolean {
+    return !this.isStill && !isDefined(this.prologue);
+  }
+
+  private updateMotion(): void {
+    this.refresh();
+
+    if (this.reducedMotion?.matches && this.prologue === 'storm') {
+      this.view.showPrologue(this.prologue, true);
+    }
+  }
+
   private pointAt(horizontal: number, vertical: number): void {
-    if (!this.isStill) {
+    if (this.followsPointer) {
       this.targetX = horizontal;
       this.targetY = vertical;
       this.schedule();
@@ -69,11 +123,9 @@ export class SceneControl extends Control<SceneView> {
   }
 
   private refresh(): void {
-    const still = this.isStill;
+    this.view.setPaused(this.isStill);
 
-    this.view.setPaused(still);
-
-    if (still) {
+    if (!this.followsPointer) {
       this.cancelFrame();
       this.currentX = 0;
       this.currentY = 0;

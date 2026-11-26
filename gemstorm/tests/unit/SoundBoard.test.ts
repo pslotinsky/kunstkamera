@@ -88,4 +88,75 @@ describe('SoundBoard music', () => {
     vi.advanceTimersByTime(1000);
     expect(play).toHaveBeenCalledTimes(2);
   });
+
+  it('crossfades: the new track starts at once while the old one fades out', async () => {
+    vi.stubEnv('BASE_URL', '/');
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue();
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => {});
+    const { SoundBoard } = await import('@/ui/common/sound/SoundBoard');
+    const sounds = new SoundBoard();
+
+    sounds.playMusic('map');
+    sounds.unlock();
+    await vi.advanceTimersByTimeAsync(0);
+    sounds.playMusic('battle');
+
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(pause).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1000);
+
+    expect(pause).toHaveBeenCalledOnce();
+  });
+
+  it('lets the intro finish, then starts the queued track after a pause', async () => {
+    vi.stubEnv('BASE_URL', '/');
+    const source = vi.spyOn(HTMLMediaElement.prototype, 'src', 'set');
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const { SoundBoard } = await import('@/ui/common/sound/SoundBoard');
+    const sounds = new SoundBoard();
+
+    sounds.playMusic('intro', 'title');
+    sounds.unlock();
+    await vi.advanceTimersByTimeAsync(0);
+    const intro = source.mock.contexts.at(-1) as HTMLAudioElement;
+
+    expect(intro.loop).toBe(false);
+
+    Object.defineProperty(intro, 'ended', { value: true });
+    intro.dispatchEvent(new Event('ended'));
+    vi.advanceTimersByTime(1400);
+    expect(source).toHaveBeenLastCalledWith('/music/intro.mp3');
+
+    vi.advanceTimersByTime(200);
+    expect(source).toHaveBeenLastCalledWith('/music/title.mp3');
+  });
+
+  it('fades the intro out before the pause when the title comes early', async () => {
+    vi.stubEnv('BASE_URL', '/');
+    const source = vi.spyOn(HTMLMediaElement.prototype, 'src', 'set');
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => {});
+    const { SoundBoard } = await import('@/ui/common/sound/SoundBoard');
+    const sounds = new SoundBoard();
+
+    sounds.playMusic('intro', 'title');
+    sounds.unlock();
+    await vi.advanceTimersByTimeAsync(0);
+    sounds.playMusic('title');
+
+    vi.advanceTimersByTime(1000);
+    expect(pause).toHaveBeenCalledOnce();
+    expect(source).toHaveBeenLastCalledWith('/music/intro.mp3');
+
+    vi.advanceTimersByTime(1500);
+    expect(source).toHaveBeenLastCalledWith('/music/title.mp3');
+  });
 });

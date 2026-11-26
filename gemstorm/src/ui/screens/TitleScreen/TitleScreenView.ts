@@ -32,7 +32,7 @@ export class TitleScreenView extends View<
       <main class=${styles.root} aria-label="Gemstorm title screen">
         ${views.scene.template}
         <div class=${styles.frame} aria-hidden="true"></div>
-        <section class=${styles.menu} aria-labelledby="game-title">
+        <section class=${styles.menu} aria-labelledby="game-title" data-title-menu hidden>
           <h1 id="game-title" class=${styles.title}>Gemstorm</h1>
           <nav class=${styles.nav} aria-label="Main menu">
             <button class="${styles.menuButton} ${styles.continueButton}" data-continue hidden
@@ -59,6 +59,7 @@ export class TitleScreenView extends View<
           </nav>
           <p class=${styles.status} role="status" data-title-message></p>
         </section>
+        ${views.prologue.template}
         <dialog class=${styles.dialog} aria-labelledby="load-game-heading" data-load-picker
           @close=${() => this.handleLoadPickerClose()}>
           <h2 id="load-game-heading" class=${styles.heading}>Load Game</h2>
@@ -87,6 +88,13 @@ export class TitleScreenView extends View<
 
   public get isVisible(): boolean {
     return !this.element.classList.contains(styles.hidden!);
+  }
+
+  public showMenu(afterIntro: boolean): void {
+    const menu = this.find('[data-title-menu]');
+
+    menu.classList.toggle(styles.afterIntro!, afterIntro);
+    menu.hidden = false;
   }
 
   public showSaves(slots: readonly SaveSlot[], newest?: SaveSummary): void {

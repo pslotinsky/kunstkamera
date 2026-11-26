@@ -21,15 +21,25 @@
   font-size: 2.5rem;
 }
 
-.masterToggle {
+.masterToggle,
+.introToggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
+  cursor: pointer;
+}
+
+.masterToggle {
   margin: 1.5rem 0;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--trim-dim);
-  cursor: pointer;
+}
+
+.introToggle {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--trim-dim);
 }
 
 .checkbox {

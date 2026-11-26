@@ -55,7 +55,7 @@ describe('SoundSettings', () => {
     new SoundSettings(sounds).restore();
 
     expect(sounds.master.isEnabled).toBe(true);
-    expect(sounds.music.volume).toBe(1);
+    expect(sounds.music.volume).toBe(0.6);
   });
 
   it('keeps the defaults when the stored settings are unreadable', () => {
@@ -66,7 +66,7 @@ describe('SoundSettings', () => {
     new SoundSettings(sounds).restore();
 
     expect(sounds.music.isEnabled).toBe(true);
-    expect(sounds.music.volume).toBe(1);
+    expect(sounds.music.volume).toBe(0.6);
   });
 
   it('carries on when the browser blocks storage', () => {
