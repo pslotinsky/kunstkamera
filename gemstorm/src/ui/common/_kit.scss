@@ -64,8 +64,40 @@
   translate: 0 -50%;
 }
 
-@mixin dialog($width: 30rem) {
+@mixin framed-corners($size: 30px, $layer: auto) {
+  &::after {
+    @include ornate-corners($size);
+
+    position: absolute;
+    inset: -3px;
+    z-index: $layer;
+  }
+}
+
+@mixin framed-panel($corners: true, $layer: auto) {
   @include panel;
+
+  border-color: var(--trim);
+  border-radius: 2px;
+
+  @if $corners {
+    @include framed-corners(30px, $layer);
+  }
+}
+
+@mixin screen-frame($inset: 1rem) {
+  @include double-trim;
+
+  position: absolute;
+  inset: $inset;
+  z-index: 1;
+  pointer-events: none;
+
+  @include framed-corners(56px);
+}
+
+@mixin dialog($width: 30rem) {
+  @include framed-panel;
 
   position: absolute;
   top: 50%;
@@ -74,17 +106,8 @@
   width: min(#{$width}, calc(100% - 3rem));
   max-height: calc(100% - 3rem);
   padding: 1rem 1.25rem 1.1rem;
-  font-size: 1.3rem;
-  border-color: var(--trim);
-  border-radius: 2px;
+  font-size: var(--type-body);
   transform: translate(-50%, -50%);
-
-  &::after {
-    @include ornate-corners(30px);
-
-    position: absolute;
-    inset: -3px;
-  }
 }
 
 @mixin divider {
@@ -138,7 +161,7 @@
 
   margin: 0;
   color: var(--gold-text);
-  font-size: 1.35em;
+  font-size: var(--type-heading);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -155,10 +178,10 @@
   min-width: 7rem;
   min-height: 3rem;
 
-  @include framed-button(1.25rem);
+  @include framed-button;
 }
 
-@mixin framed-button($font-size: 1.5rem) {
+@mixin framed-button($font-size: var(--type-body)) {
   padding: 0 1.25rem;
   font: inherit;
   font-size: $font-size;
@@ -199,6 +222,12 @@
   &:disabled {
     opacity: 0.5;
   }
+}
+
+@mixin label {
+  font-variant: small-caps;
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
 @mixin visually-hidden {

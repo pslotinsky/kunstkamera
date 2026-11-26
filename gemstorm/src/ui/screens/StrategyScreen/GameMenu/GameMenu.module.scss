@@ -9,7 +9,7 @@
 
   margin: 0;
   padding: 2rem 2.5rem 2.25rem;
-  font-size: 1.5rem;
+  font-size: var(--type-body);
   line-height: 1.45;
 
   &::backdrop {
@@ -18,12 +18,9 @@
 }
 
 .heading {
-  @include kit.display-type;
+  @include kit.dialog-title;
 
   margin: 0 0 1.5rem;
-  color: var(--gold-text);
-  font-size: 2.5rem;
-  text-align: center;
 }
 
 .choices {
@@ -44,7 +41,7 @@
 
 .reason {
   margin: -0.4rem 0 0;
-  font-size: 1.2rem;
+  font-size: var(--type-label);
 }
 
 .actions {
@@ -75,7 +72,7 @@
   margin: 0;
   padding: 0.7rem 1.6rem;
   color: var(--gold-text);
-  font-size: 1.5rem;
+  font-size: var(--type-body);
   white-space: nowrap;
   pointer-events: none;
   background: var(--surface-800);

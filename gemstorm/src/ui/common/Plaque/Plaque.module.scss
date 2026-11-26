@@ -13,7 +13,7 @@
 
   margin: 0;
   color: var(--parchment-ink);
-  font-size: 2rem;
+  font-size: var(--type-heading);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.01em;
@@ -23,7 +23,7 @@
 .caption {
   margin: 0;
   color: var(--parchment-ink-soft);
-  font-size: 1.1rem;
+  font-size: var(--type-label);
   font-weight: 600;
 
   &:empty {

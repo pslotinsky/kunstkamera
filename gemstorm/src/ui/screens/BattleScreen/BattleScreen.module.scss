@@ -35,7 +35,7 @@
 }
 
 .side {
-  @include kit.panel;
+  @include kit.framed-panel;
 
   position: relative;
   grid-row: 1;
@@ -46,15 +46,6 @@
   min-height: 0;
   padding: 1.25rem 1rem;
   text-align: center;
-  border-color: var(--trim);
-  border-radius: 2px;
-}
-
-.side::after {
-  @include kit.ornate-corners(30px);
-
-  position: absolute;
-  inset: -3px;
 }
 
 .mine {
@@ -91,7 +82,7 @@
 }
 
 .commander {
-  font-size: 1.5rem;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 
@@ -108,7 +99,7 @@
   gap: 0.35rem;
   align-items: center;
   color: var(--ink-cool);
-  font-size: 1.05rem;
+  font-size: var(--type-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -171,23 +162,23 @@
 
 .unitName {
   flex: 1 1 auto;
-  font-size: 1.05rem;
+  font-size: var(--type-label);
 }
 
 .strength {
-  font-size: 1.25rem;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
 
 .clock {
   color: var(--ink);
-  font-size: 1.4rem;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 
 .place {
   color: var(--ink);
-  font-size: 1.4rem;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 
@@ -198,7 +189,7 @@
 }
 
 .box {
-  @include kit.panel;
+  @include kit.framed-panel($corners: false);
 
   display: flex;
   grid-row: 2;
@@ -207,8 +198,6 @@
   justify-content: center;
   min-width: 0;
   padding: 0 1rem;
-  border-color: var(--trim);
-  border-radius: 2px;
 }
 
 .placeBox {
@@ -229,11 +218,8 @@
   min-width: 0;
 }
 
-.bar::after {
-  @include kit.ornate-corners(30px);
-
-  position: absolute;
-  inset: -3px;
+.bar {
+  @include kit.framed-corners;
 }
 
 .dayBox {
@@ -253,7 +239,7 @@
 .prompt {
   overflow: hidden;
   color: var(--ink-muted);
-  font-size: 0.95rem;
+  font-size: var(--type-caption);
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;

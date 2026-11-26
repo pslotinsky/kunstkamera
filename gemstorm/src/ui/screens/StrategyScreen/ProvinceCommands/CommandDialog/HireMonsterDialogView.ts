@@ -45,6 +45,8 @@ export class HireMonsterDialogView extends CommandDialogView {
     for (const button of this.modeButtons) {
       button.classList.toggle(styles.selected!, button.dataset.mode === mode);
     }
+
+    this.actionButton.textContent = capitalize(mode);
   }
 
   public showUnits(units: readonly HiredUnit[], mode: HireMode): void {
@@ -61,6 +63,11 @@ export class HireMonsterDialogView extends CommandDialogView {
 
   public showDetail(detail: UnitDetail | undefined): void {
     this.detail.innerHTML = detail ? this.renderDetail(detail) : '';
+    this.actionButton.disabled = !detail?.enabled;
+
+    if (detail) {
+      this.actionButton.textContent = detail.actionLabel;
+    }
   }
 
   protected override onMount(): void {
@@ -73,16 +80,7 @@ export class HireMonsterDialogView extends CommandDialogView {
 
   protected renderBody(): TemplateResult {
     return html`
-      <header class=${styles.header}>
-        <h2 class=${styles.title}>Hire Monster</h2>
-        <button
-          class=${styles.close}
-          type="button"
-          @click=${() => this.cancel()}
-        >
-          Close
-        </button>
-      </header>
+      <h2 class=${styles.title}>Hire Monster</h2>
       <div class=${styles.modes}>
         ${MODES.map(
           ({ mode, label }) => html`<button
@@ -96,6 +94,14 @@ export class HireMonsterDialogView extends CommandDialogView {
       </div>
       <div class=${styles.units} data-units></div>
       <div class=${styles.detail} data-detail></div>
+      <footer class=${styles.footer}>
+        <button class=${styles.action} type="button" data-act disabled>
+          Hire
+        </button>
+        <button class=${styles.back} type="button" @click=${() => this.cancel()}>
+          Back
+        </button>
+      </footer>
     `;
   }
 
@@ -111,7 +117,6 @@ export class HireMonsterDialogView extends CommandDialogView {
 
   private renderDetail(detail: UnitDetail): string {
     const { unit } = detail;
-    const disabled = detail.enabled ? '' : 'disabled';
 
     return `
       <div class=${styles.top}>
@@ -130,7 +135,6 @@ export class HireMonsterDialogView extends CommandDialogView {
         ${this.renderRange(unit.range)}
         ${this.renderPreview(unit)}
       </div>
-      <button class=${styles.action} type="button" data-act ${disabled}>${detail.actionLabel}</button>
     `;
   }
 
@@ -188,6 +192,10 @@ export class HireMonsterDialogView extends CommandDialogView {
 
   private get unitButtons(): NodeListOf<HTMLElement> {
     return this.element.querySelectorAll<HTMLElement>('[data-unit]');
+  }
+
+  private get actionButton(): HTMLButtonElement {
+    return this.element.querySelector<HTMLButtonElement>('[data-act]')!;
   }
 
   private get modeButtons(): NodeListOf<HTMLElement> {

@@ -101,13 +101,14 @@ export class AnnouncementsView extends View<
 
   public get template(): TemplateResult {
     return html`
-      <div class="${styles.root} ${styles.hidden}" data-overlay>
+      <div class="${styles.root} ${styles.hidden}" data-overlay
+        role="dialog" aria-modal="true" aria-labelledby="announcement-text">
         <h2 class=${styles.title} data-title hidden></h2>
         <p class=${styles.location} data-location hidden></p>
         <figure class=${styles.scroll}>
           <img class=${styles.icon} data-icon alt="" />
           <div>
-            <figcaption class=${styles.text} data-text></figcaption>
+            <figcaption id="announcement-text" class=${styles.text} data-text></figcaption>
             <p class=${styles.detail} data-detail></p>
           </div>
         </figure>

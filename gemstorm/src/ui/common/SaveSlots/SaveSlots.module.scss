@@ -8,9 +8,8 @@
 }
 
 .date {
-  font-weight: 500;
-  font-variant: small-caps;
-  letter-spacing: 0.03em;
+  @include kit.label;
+
   color: var(--ink);
   opacity: 0.78;
 }

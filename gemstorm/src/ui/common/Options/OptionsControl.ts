@@ -24,7 +24,7 @@ export class OptionsControl extends Control<OptionsView, OptionsControls> {
       sfx: new ChannelStripControl({
         channel: sounds.sfx,
         name: 'sfx',
-        label: 'SFX',
+        label: 'Sound effects',
       }),
     });
   }

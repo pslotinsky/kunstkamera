@@ -22,14 +22,8 @@
   inset: 1rem 1rem 1rem calc(var(--hud-width) + 2rem);
   border: 1px solid var(--trim);
   border-radius: 2px;
-}
 
-.mapArea::after {
-  @include kit.ornate-corners(30px);
-
-  position: absolute;
-  inset: -3px;
-  z-index: 4;
+  @include kit.framed-corners(30px, 4);
 }
 
 .mapArea::before {

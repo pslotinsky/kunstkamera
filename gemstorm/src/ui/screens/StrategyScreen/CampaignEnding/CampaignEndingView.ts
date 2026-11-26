@@ -6,6 +6,7 @@ import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getAdvisorPortraitUrl } from '@/ui/common/art/getAdvisorPortraitUrl';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 
 import { EndingInspectedEvent } from './EndingInspectedEvent';
 import { EndingOpenedEvent } from './EndingOpenedEvent';
@@ -48,12 +49,15 @@ export class CampaignEndingView extends View<CampaignEndingContext> {
   }
 
   protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => !this.panel.classList.contains(styles.hidden!),
+      close: () => this.publish(new EndingInspectedEvent()),
+      signal: this.lifetime.signal,
+    });
     this.panel.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape') {
-          this.publish(new EndingInspectedEvent());
-        } else if (event.key === 'Tab') {
+        if (event.key === 'Tab') {
           event.preventDefault();
           this.element
             .querySelector<HTMLButtonElement>('[data-inspect]')!

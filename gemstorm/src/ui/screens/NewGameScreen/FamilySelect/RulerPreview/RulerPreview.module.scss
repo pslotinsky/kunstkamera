@@ -21,7 +21,7 @@
 
 .age {
   color: var(--ink-soft);
-  font-size: 1.35rem;
+  font-size: var(--type-body);
 }
 
 .stats {
@@ -34,15 +34,16 @@
 }
 
 .statName {
+  @include kit.label;
+
   color: var(--ink-soft);
-  font-size: 1.15rem;
-  font-variant: small-caps;
+  font-size: var(--type-label);
 }
 
 .statValue {
   margin: 0;
   color: var(--ink);
-  font-size: 2rem;
+  font-size: var(--type-title);
   font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -50,5 +51,5 @@
 
 .vassals {
   color: var(--ink-soft);
-  font-size: 1.35rem;
+  font-size: var(--type-body);
 }

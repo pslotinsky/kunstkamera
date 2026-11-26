@@ -47,7 +47,7 @@ $portrait-size: 8.5rem;
   @include kit.display-type;
 
   color: var(--gold-text);
-  font-size: 1.6rem;
+  font-size: var(--type-heading);
   font-weight: 600;
   line-height: 1.2;
   text-align: center;

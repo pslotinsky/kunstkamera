@@ -6,6 +6,7 @@ import type { World } from '@/core/domain/World';
 import type { ChildrenViews } from '@/lib/Control';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 import type { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
 
 import { AnswerChosenEvent } from './AnswerChosenEvent';
@@ -40,8 +41,9 @@ export class DefenseDialogView extends View<
 
   public get template(): TemplateResult {
     return html`
-      <section class="${styles.root} ${styles.hidden}" data-overlay>
-        <h2 class=${styles.title} data-title></h2>
+      <section class="${styles.root} ${styles.hidden}" data-overlay
+        role="dialog" aria-modal="true" aria-labelledby="defense-heading">
+        <h2 id="defense-heading" class=${styles.title} data-title></h2>
         <p class=${styles.line} data-attacker></p>
         <p class=${styles.line} data-garrison></p>
         <div class=${styles.part} data-answering>
@@ -109,10 +111,20 @@ export class DefenseDialogView extends View<
 
     this.showPart('answering');
     this.element.classList.remove(styles.hidden!);
+    this.answerButtons.find((button) => !button.disabled)?.focus();
   }
 
   public askForRefuge(): void {
     this.showPart('fleeing');
+    this.fleeing.querySelector<HTMLButtonElement>('[data-back]')!.focus();
+  }
+
+  protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => this.isAskingForRefuge,
+      close: () => this.publish(new RefugeCancelledEvent()),
+      signal: this.lifetime.signal,
+    });
   }
 
   public hide(): void {
@@ -122,6 +134,13 @@ export class DefenseDialogView extends View<
   private showPart(part: 'answering' | 'fleeing'): void {
     this.answering.classList.toggle(styles.hidden!, part !== 'answering');
     this.fleeing.classList.toggle(styles.hidden!, part !== 'fleeing');
+  }
+
+  private get isAskingForRefuge(): boolean {
+    return (
+      !this.element.classList.contains(styles.hidden!) &&
+      !this.fleeing.classList.contains(styles.hidden!)
+    );
   }
 
   private get title(): HTMLElement {

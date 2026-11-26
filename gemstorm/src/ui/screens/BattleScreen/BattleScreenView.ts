@@ -109,22 +109,8 @@ export class BattleScreenView extends View<
             </button>
             <button
               type="button"
-              data-order="confirm"
-              @click=${() => this.publish(new RetreatConfirmedEvent())}
-            >
-              Retreat
-            </button>
-            <button
-              type="button"
               data-order="auto"
               @click=${() => this.publish(new AutoChosenEvent())}
-            >
-              Auto
-            </button>
-            <button
-              type="button"
-              data-order="hand-over"
-              @click=${() => this.publish(new AutoConfirmedEvent())}
             >
               Auto
             </button>
@@ -133,7 +119,21 @@ export class BattleScreenView extends View<
               data-order="stay"
               @click=${() => this.publish(new ActionCancelledEvent())}
             >
-              Stay
+              Nay
+            </button>
+            <button
+              type="button"
+              data-order="confirm"
+              @click=${() => this.publish(new RetreatConfirmedEvent())}
+            >
+              Yea
+            </button>
+            <button
+              type="button"
+              data-order="hand-over"
+              @click=${() => this.publish(new AutoConfirmedEvent())}
+            >
+              Yea
             </button>
           </span>
     `;
@@ -154,7 +154,7 @@ export class BattleScreenView extends View<
               data-order="cancel"
               @click=${() => this.publish(new ActionCancelledEvent())}
             >
-              Cancel
+              Back
             </button>
             <button
               type="button"

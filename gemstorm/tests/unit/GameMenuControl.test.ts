@@ -111,16 +111,18 @@ describe('GameMenuControl', () => {
     expect(dialog('game-menu-heading').open).toBe(true);
   });
 
-  it('asks before quitting, and Stay returns to the choices', () => {
+  it('asks before quitting, and Back returns to the choices', () => {
     const { quit } = setup();
+    const stay = document.querySelector<HTMLButtonElement>('[data-stay]')!;
 
     button('Quit to Title').click();
 
     expect(isShown('confirm')).toBe(true);
     expect(isShown('choices')).toBe(false);
-    expect(document.activeElement).toBe(button('Stay'));
+    expect(document.activeElement).toBe(stay);
+    expect(stay.textContent?.trim()).toBe('Back');
 
-    button('Stay').click();
+    stay.click();
 
     expect(isShown('choices')).toBe(true);
     expect(isShown('confirm')).toBe(false);

@@ -75,7 +75,7 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
             <div class=${styles.actions}>
               <button class=${styles.action} type="button" data-cancel
                 @click=${() => this.publish(new MenuBackEvent())}>
-                Cancel
+                Back
               </button>
               <button class=${styles.action} type="button"
                 @click=${() => this.publish(new ReplaceConfirmedEvent())}>
@@ -90,7 +90,7 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
             <div class=${styles.actions}>
               <button class=${styles.action} type="button" data-stay
                 @click=${() => this.publish(new MenuBackEvent())}>
-                Stay
+                Back
               </button>
               <button class=${styles.action} type="button"
                 @click=${() => this.publish(new QuitConfirmedEvent())}>

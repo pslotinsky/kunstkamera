@@ -11,7 +11,7 @@ Save from the strategy screen and pick up from the same province turn after quit
 ### Save Game
 
 - Save from the strategy screen’s Menu while the active player-controlled province is ready for an order. The player can save after a completed free action, such as Trade. The game stays paused while the menu is open. Saving spends no action.
-- **Save Game** lets the player choose a slot. Choosing an empty slot saves immediately. Choosing an occupied slot shows the existing save and asks **Replace saved game?** Cancel or Escape returns to the slot list. Replace saves the current campaign after checking again that the turn can be saved.
+- **Save Game** lets the player choose a slot. Choosing an empty slot saves immediately. Choosing an occupied slot shows the existing save and asks **Replace saved game?** Back or Escape returns to the slot list. Replace saves the current campaign after checking again that the turn can be saved.
 - Saving requires a settled turn. If an order is being prepared, the player must finish or cancel it. A battle, mandatory report or decision, computer turn, or campaign ending also makes saving unavailable. When the menu is reachable in one of these states, give the reason beside Save Game.
 - A failed save leaves the game paused and preserves every slot. An unreadable slot still requires confirmation before replacement.
 
@@ -65,14 +65,14 @@ Save from the strategy screen and pick up from the same province turn after quit
 │  <Game date> · <Active province>                    │
 │  Saved <local date and time>                        │
 │                                                     │
-│                             [ Cancel ] [ Replace ]  │
+│                               [ Back ] [ Replace ]  │
 └─────────────────────────────────────────────────────┘
 
 ┌─ Quit to Title ─────────────────────────────────────┐
 │  Return to the title?                               │
 │  Unsaved progress will be lost.                     │
 │                                                     │
-│                                  [ Stay ] [ Quit ]  │
+│                                  [ Back ] [ Quit ]  │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -132,4 +132,4 @@ Captives keep their house affiliation while their house is dissolved. If the hou
 - **Restore changed campaign state.** Round-trip a moved capital, Entrust, alliances, a returning house with a captive and ransom, a resting Gem, a weakened hire, an unused Nerith, an exile, and the remaining artifacts. Check that the returning house can pay the ransom and receive the captive.
 - **Respect save eligibility.** A player can save after a completed free action while the menu pauses play. An unfinished order or mandatory interruption blocks saving. The same rules apply when confirming replacement.
 - **Protect every save.** Cover saving to an empty slot, cancelling or confirming replacement, and a rejected write. Check that writing one slot preserves the others, including after starting or quitting a different campaign. Check empty, corrupt, unsupported, or inaccessible saves on the title.
-- **Keyboard and feedback.** Focus Continue when a usable save exists and New Game otherwise. Focus Cancel on replacement and return focus to the slot if cancelled. Announce save success and failure without moving focus. Verify saving, reloading, and continuing with the keyboard.
+- **Keyboard and feedback.** Focus Continue when a usable save exists and New Game otherwise. Focus Back on replacement and return focus to the slot if cancelled. Announce save success and failure without moving focus. Verify saving, reloading, and continuing with the keyboard.

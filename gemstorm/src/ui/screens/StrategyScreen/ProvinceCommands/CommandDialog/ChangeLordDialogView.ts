@@ -117,7 +117,7 @@ export class ChangeLordDialogView extends CommandDialogView<ChangeLordDialogCont
   }
 
   private renderList(items: readonly string[], empty: string): string {
-    const back = this.renderMode('you', '‹ Back');
+    const back = this.renderMode('you', 'Back');
     const body = items.length
       ? items.join('')
       : `<p class=${styles.prompt}>${empty}</p>`;

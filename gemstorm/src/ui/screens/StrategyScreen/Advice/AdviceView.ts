@@ -6,6 +6,7 @@ import type { World } from '@/core/domain/World';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getAdvisorPortraitUrl } from '@/ui/common/art/getAdvisorPortraitUrl';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 
 import { AdviceDismissedEvent } from './events/AdviceDismissedEvent';
 
@@ -61,15 +62,11 @@ export class AdviceView extends View<AdviceContext> {
   }
 
   protected override onMount(): void {
-    this.element.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Escape') {
-          this.publish(new AdviceDismissedEvent());
-        }
-      },
-      { signal: this.lifetime.signal },
-    );
+    closeOnEscape({
+      isOpen: () => !this.element.classList.contains(styles.hidden!),
+      close: () => this.publish(new AdviceDismissedEvent()),
+      signal: this.lifetime.signal,
+    });
   }
 
   private query<ElementType extends Element = HTMLElement>(

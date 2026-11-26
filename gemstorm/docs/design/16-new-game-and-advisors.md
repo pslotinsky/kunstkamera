@@ -26,8 +26,8 @@ Quit to the title from the in-game Menu at any time, or after a campaign ends, a
 ### Title and options
 
 - Open on the title screen with New Game and Options.
-- Options offers an All sounds switch and separate Music and SFX controls, each with an on/off switch and a 0–100% volume slider. Switching a channel off keeps its volume. All sounds disables the channel controls while retaining their choices.
-- The SFX slider previews a click when released. The chosen settings carry into the campaign.
+- Options offers an All sounds switch and separate Music and Sound effects controls, each with an on/off switch and a 0–100% volume slider. Switching a channel off keeps its volume. All sounds disables the channel controls while retaining their choices.
+- The Sound effects slider previews a click when released. The chosen settings carry into the campaign.
 
 ### Game menu
 
@@ -363,5 +363,5 @@ When [Save / load](../ROADMAP.md#17-save--load) is available, retain the scenari
 - A victory shows the chosen advisor's portrait and closing line; a defeat shows neither.
 - Check opening reports and first player turns for families whose provinces occur later in turn order. Inspect a rival province and confirm Advice still concerns the active province.
 - Complete setup using only the keyboard, then close Advice and confirm focus returns to its button. The title theme continues across setup and switches to map music at campaign start; unavailable audio does not prevent play.
-- Opening the Menu holds the turn until it closes; Quit to Title asks first, and Stay returns to the menu. After quitting, the title shows with its music, and a new campaign starts cleanly.
+- Opening the Menu holds the turn until it closes; Quit to Title asks first, and Back returns to the menu. After quitting, the title shows with its music, and a new campaign starts cleanly.
 - Finish one campaign and begin another. Confirm no repeated reports, skipped turns, overlapping music, or effects carried over from the prior campaign. Confirm the same advisor remains after succession and consultation is unavailable during mandatory decisions or after the ending.

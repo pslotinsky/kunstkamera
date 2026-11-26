@@ -2,7 +2,7 @@
 
 .root h2 {
   margin: 0;
-  font-size: 1.55rem;
+  font-size: var(--type-heading);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -80,13 +80,12 @@
 }
 
 .column h3 {
+  @include kit.label;
+
   margin: 0 0 0.15rem;
   color: var(--heading);
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  font-size: var(--type-label);
   text-align: center;
-  text-transform: uppercase;
 }
 
 .column p {
@@ -109,7 +108,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 8px 12px;
-  font-size: 1.35rem;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 
   @include kit.well;

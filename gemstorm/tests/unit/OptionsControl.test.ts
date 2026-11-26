@@ -106,7 +106,7 @@ describe('OptionsControl', () => {
     expect(slider('sfx').disabled).toBe(false);
   });
 
-  it('previews an effect when the SFX slider is released', () => {
+  it('previews an effect when the sound effects slider is released', () => {
     const { sounds } = mount();
     const click = vi.spyOn(sounds, 'playClick').mockImplementation(() => {});
 

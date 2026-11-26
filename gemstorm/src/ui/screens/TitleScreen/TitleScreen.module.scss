@@ -15,19 +15,7 @@
 }
 
 .frame {
-  @include kit.double-trim;
-
-  position: absolute;
-  inset: 1rem;
-  z-index: 1;
-  pointer-events: none;
-
-  &::after {
-    @include kit.ornate-corners(56px);
-
-    position: absolute;
-    inset: -3px;
-  }
+  @include kit.screen-frame;
 }
 
 .menu {
@@ -109,10 +97,9 @@
 }
 
 .continueDetails {
+  @include kit.label;
+
   font-size: 0.5em;
-  font-weight: 500;
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--ink);
   opacity: 0.78;
@@ -120,7 +107,7 @@
 
 .status {
   margin: 1rem 0 auto;
-  font-size: 1.5rem;
+  font-size: var(--type-body);
 }
 
 .dialog {
@@ -128,7 +115,7 @@
 
   margin: 0;
   padding: 2rem 2.5rem 2.25rem;
-  font-size: 1.5rem;
+  font-size: var(--type-body);
 
   &::backdrop {
     background: var(--scrim);
@@ -136,12 +123,9 @@
 }
 
 .heading {
-  @include kit.display-type;
+  @include kit.dialog-title;
 
   margin: 0 0 1.5rem;
-  color: var(--gold-text);
-  font-size: 2.5rem;
-  text-align: center;
 }
 
 .actions {

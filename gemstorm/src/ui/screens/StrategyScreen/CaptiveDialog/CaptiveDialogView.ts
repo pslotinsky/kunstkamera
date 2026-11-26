@@ -8,6 +8,7 @@ import type { CaptiveJudgedEvent } from '@/core/events/CaptiveJudgedEvent';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 
 import { CaptiveDismissedEvent } from './CaptiveDismissedEvent';
 import { DisposalChosenEvent } from './DisposalChosenEvent';
@@ -39,10 +40,13 @@ export interface CaptiveDialogContext {
 export class CaptiveDialogView extends View<CaptiveDialogContext> {
   protected readonly rootClass = styles.root!;
 
+  private isReporting = false;
+
   public get template(): TemplateResult {
     return html`
-      <section class="${styles.root} ${styles.hidden}" data-overlay>
-        <h2 class=${styles.title} data-title></h2>
+      <section class="${styles.root} ${styles.hidden}" data-overlay
+        role="dialog" aria-modal="true" aria-labelledby="captive-heading">
+        <h2 id="captive-heading" class=${styles.title} data-title></h2>
         <img class=${styles.portrait} data-portrait alt="" />
         <p class=${styles.captive} data-captive></p>
         <div class=${styles.choices} data-choices></div>
@@ -67,6 +71,7 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
         return choice;
       }),
     );
+    this.focusFirstChoice();
   }
 
   public showRansomDemand(captive: Captive, ransom: Ransom): void {
@@ -79,6 +84,7 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
     );
 
     this.choices.replaceChildren(gold, food);
+    this.focusFirstChoice();
   }
 
   public showRansomAnswer(
@@ -98,6 +104,7 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
 
     pay.disabled = !canPay;
     this.choices.replaceChildren(pay, decline);
+    this.focusFirstChoice();
   }
 
   public showOutcome(captive: Captive, outcome: CaptiveOutcome): void {
@@ -107,11 +114,14 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
         this.publish(new CaptiveDismissedEvent()),
       ),
     );
+    this.isReporting = true;
+    this.focusFirstChoice();
   }
 
   private show(captive: Captive, title: string): void {
     const { war, charisma } = captive.general.stats;
 
+    this.isReporting = false;
     this.title.textContent = title;
     this.captive.textContent = `${captive.general.name} of ${captive.house.name} — WAR ${war}, CHA ${charisma}`;
     this.portrait.src = getGeneralPortraitUrl(captive.general);
@@ -119,7 +129,22 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
   }
 
   public hide(): void {
+    this.isReporting = false;
     this.element.classList.add(styles.hidden!);
+  }
+
+  protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => this.isReporting,
+      close: () => this.publish(new CaptiveDismissedEvent()),
+      signal: this.lifetime.signal,
+    });
+  }
+
+  private focusFirstChoice(): void {
+    this.choices
+      .querySelector<HTMLButtonElement>('button:not(:disabled)')
+      ?.focus();
   }
 
   private get portrait(): HTMLImageElement {

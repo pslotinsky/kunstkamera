@@ -60,10 +60,10 @@ flowchart LR
 
 ## UI
 
-The Military tile's Hire Monster command opens a **modal over the map** (like the View family overview), not a sidebar dialog — inspecting a unit before paying for it wants room. A **Hire/Dismiss toggle** sits at the top (like Trade's Buy/Sell): **Hire** lists the province's hireable offers (its pool minus the types it already stations, and nothing once it holds three); **Dismiss** lists the roster it already holds. Below the selector is a prominent **detail** of the selected unit — portrait, name, category, Strength, cost, flavour description, and the attack range drawn as a 5×5 tile grid (spec §C.6), with a battlefield picture to follow. The first unit is selected by default, so there is no empty "pick something" state; the action button reads **Hire** or **Dismiss** by mode — Hire is disabled when the province can't afford it, Dismiss is always available. The Hire Monster command tile stays selected while the modal is open (cleared when it closes), like the View overview.
+The Military tile's Hire Monster command opens a **modal over the map** (like the View family overview), not a sidebar dialog — inspecting a unit before paying for it wants room. A **Hire/Dismiss toggle** sits at the top (like Trade's Buy/Sell): **Hire** lists the province's hireable offers (its pool minus the types it already stations, and nothing once it holds three); **Dismiss** lists the roster it already holds. Below the selector is a prominent **detail** of the selected unit — portrait, name, category, Strength, cost, flavour description, and the attack range drawn as a 5×5 tile grid (spec §C.6), with a battlefield picture to follow. The first unit is selected by default, so there is no empty "pick something" state; the footer pairs **Back** with an action button that reads **Hire** or **Dismiss** by mode — Hire is disabled when the province can't afford it, Dismiss is always available. The Hire Monster command tile stays selected while the modal is open (cleared when it closes), like the View overview.
 
 ```text
-+--- Hire Monster ------------------------------------------- [Close] -+
++--- Hire Monster ----------------------------------------------------+
 |  ( Hire ) ( Dismiss )                                                |
 |  [ Grimhides 20g ]  [ Bugbear 30g ]  [ Warriors 60g ]                     |
 |                                                                      |
@@ -72,11 +72,12 @@ The Military tile's Hire Monster command opens a **modal over the map** (like th
 |  |         |   Strength 100    20 gold        · · + · ·              |
 |  +---------+   "Axe-wielding brutes"          · + O + ·              |
 |                                               · · + · ·              |
-|  [ Hire ]                                     · · · · ·              |
+|                                               · · · · ·              |
+|                                               [ Back ]  [[ Hire ]]   |
 +----------------------------------------------------------------------+
 ```
 
-Confirming (Hire or Dismiss) closes the modal and ends the province's turn (one action per visit); it publishes a province update so the sidebar gold reflects any spend — the modal shows no gold of its own. Close dismisses the modal without acting or ending the turn. Dismiss mode shows the stationed roster and returns a chosen unit to the hire pool with no refund; View's overview also lists a province's units, read-only.
+Confirming (Hire or Dismiss) closes the modal and ends the province's turn (one action per visit); it publishes a province update so the sidebar gold reflects any spend — the modal shows no gold of its own. Back (or Escape) dismisses the modal without acting or ending the turn. Dismiss mode shows the stationed roster and returns a chosen unit to the hire pool with no refund; View's overview also lists a province's units, read-only.
 
 `Move Troops` gains a Fifth-Unit picker below its Troops / Food / Gold fields: the source's stationed units, plus "none" — pick one to send along. Carrying a unit is refused when the destination has no room for it.
 

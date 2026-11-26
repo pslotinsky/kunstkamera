@@ -33,7 +33,7 @@
   gap: 1rem;
   align-items: center;
   padding: 0.5rem 1.4rem;
-  font-size: 1.15rem;
+  font-size: var(--type-label);
   white-space: nowrap;
   background: rgba(16, 22, 44, 0.88);
   border: 1px solid var(--edge-bright);
@@ -56,7 +56,7 @@
 .tally {
   min-width: 3.2rem;
   color: var(--highlight);
-  font-size: 1.4rem;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }

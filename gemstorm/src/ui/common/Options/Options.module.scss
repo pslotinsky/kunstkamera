@@ -5,7 +5,7 @@
 
   margin: 0;
   padding: 2rem 2.5rem;
-  font-size: 1.5rem;
+  font-size: var(--type-body);
   line-height: 1.45;
 
   &::backdrop {
@@ -14,11 +14,9 @@
 }
 
 .heading {
-  @include kit.display-type;
+  @include kit.dialog-title;
 
   margin: 0 0 1.5rem;
-  color: var(--gold-text);
-  font-size: 2.5rem;
 }
 
 .masterToggle,
