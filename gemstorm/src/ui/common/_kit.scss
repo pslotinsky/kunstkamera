@@ -105,7 +105,7 @@
   z-index: 4;
   width: min(#{$width}, calc(100% - 3rem));
   max-height: calc(100% - 3rem);
-  padding: 1rem 1.25rem 1.1rem;
+  padding: var(--dialog-padding);
   font-size: var(--type-body);
   transform: translate(-50%, -50%);
 }
@@ -172,7 +172,7 @@
   flex-direction: row-reverse;
   gap: 0.6rem;
   align-items: stretch;
-  margin-top: 1.25rem;
+  margin-top: var(--space-group);
 }
 
 @mixin dialog-action {

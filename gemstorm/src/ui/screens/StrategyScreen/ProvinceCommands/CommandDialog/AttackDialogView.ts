@@ -56,7 +56,7 @@ export class AttackDialogView extends CommandDialogView<
     return html`
       <h2 class=${styles.title} data-target></h2>
       <div class=${styles.hidden} data-form>
-        <p class="${styles.context} ${styles.section}" data-commander></p>
+        <p class=${styles.context} data-commander></p>
         <div class=${styles.section}>
           <p class=${styles.prompt} data-troops-prompt></p>
           ${this.views.troops.template}

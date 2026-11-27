@@ -8,7 +8,6 @@
   @include kit.dialog(30rem);
 
   margin: 0;
-  padding: 2rem 2.5rem 2.25rem;
   font-size: var(--type-body);
   line-height: var(--leading-text);
 
@@ -20,12 +19,12 @@
 .heading {
   @include kit.dialog-title;
 
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--space-group);
 }
 
 .choices {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.6rem;
 }
 
 .choice {
@@ -35,8 +34,7 @@
 }
 
 .warning {
-  margin: 0 0 1.5rem;
-  text-align: center;
+  margin: 0 0 var(--space-group);
 }
 
 .reason {

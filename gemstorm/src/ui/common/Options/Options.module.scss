@@ -4,7 +4,6 @@
   @include kit.dialog(38rem);
 
   margin: 0;
-  padding: 2rem 2.5rem;
   font-size: var(--type-body);
   line-height: var(--leading-text);
 
@@ -16,7 +15,7 @@
 .heading {
   @include kit.dialog-title;
 
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--space-group);
 }
 
 .masterToggle,

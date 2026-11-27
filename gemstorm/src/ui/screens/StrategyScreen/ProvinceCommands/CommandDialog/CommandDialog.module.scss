@@ -7,7 +7,7 @@
 .title {
   @include kit.dialog-title;
 
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-group);
 }
 
 .title:empty {
@@ -15,7 +15,7 @@
 }
 
 .prompt {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-tight);
   color: var(--heading);
   font-size: var(--type-body);
 }
@@ -23,13 +23,13 @@
 .context {
   @include kit.meta;
 
-  margin: 0 0 0.6rem;
+  margin: calc(var(--space-tight) - var(--space-group)) 0 0;
 }
 
 .figures {
   @include kit.figures;
 
-  margin: 1rem 0 0;
+  margin: var(--space-group) 0 0;
   font-size: var(--type-body);
   font-weight: 500;
   color: var(--ink);
@@ -41,7 +41,11 @@
 }
 
 .section {
-  margin-top: 0.5rem;
+  margin-top: var(--space-group);
+}
+
+.prompt + .section {
+  margin-top: 0;
 }
 
 .footer {
