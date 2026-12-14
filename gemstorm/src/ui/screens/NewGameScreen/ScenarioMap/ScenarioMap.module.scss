@@ -28,8 +28,7 @@
   color: var(--gold-text);
   font-size: var(--type-title);
   font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: var(--tracking-label);
+  @include kit.small-caps;
   text-align: right;
   text-shadow:
     0 0.15rem 0.3rem rgba(0, 0, 0, 0.85),

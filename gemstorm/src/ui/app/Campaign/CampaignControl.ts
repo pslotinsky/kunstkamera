@@ -73,6 +73,10 @@ export class CampaignControl extends Control<CampaignView, CampaignControls> {
     this.director = new CampaignSoundDirector(context);
   }
 
+  public get world(): World {
+    return this.context.world;
+  }
+
   public onQuit(handler: () => void): void {
     this.controls.strategyScreen.onQuit(handler);
   }

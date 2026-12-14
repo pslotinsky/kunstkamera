@@ -2,25 +2,16 @@ import type {
   TradeCommand,
   TradeDirection,
 } from '@/core/commands/province/TradeCommand';
-import type { MarketRateName } from '@/core/domain/MarketRate';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
 import { CommandStep } from './CommandStep';
 import { TradeDialogView } from './TradeDialogView';
 
-const DIRECTIONS: readonly { value: TradeDirection; label: string }[] = [
-  { value: 'buy', label: 'Buy' },
-  { value: 'sell', label: 'Sell' },
-];
-
-const FLAVOR: Record<MarketRateName, string> = {
-  low: 'The prices are low.',
-  average: 'The prices are average.',
-  high: 'The prices are high.',
-};
+const DIRECTIONS: readonly TradeDirection[] = ['buy', 'sell'];
 
 export class TradeDialogControl extends CommandDialogControl<
   TradeDialogView,
@@ -42,11 +33,16 @@ export class TradeDialogControl extends CommandDialogControl<
   }
 
   public override get step(): CommandStep | undefined {
-    const prompt = FLAVOR[this.world.market.rate.name];
+    const text = localization.text.commands.trade;
+    const prompt = text.prices[this.world.market.rate.name];
+    const choices = DIRECTIONS.map((value) => ({
+      value,
+      label: text.directions[value],
+    }));
 
     return isDefined(this.direction)
       ? undefined
-      : new CommandStep(prompt, DIRECTIONS);
+      : new CommandStep(prompt, choices);
   }
 
   public override open(command: TradeCommand): void {
@@ -65,10 +61,10 @@ export class TradeDialogControl extends CommandDialogControl<
   }
 
   protected override selectChoice(value: string): void {
-    const choice = DIRECTIONS.find((direction) => direction.value === value);
+    const choice = DIRECTIONS.find((direction) => direction === value);
 
     if (isDefined(choice)) {
-      this.direction = choice.value;
+      this.direction = choice;
       this.update();
     }
   }

@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import { GiveFoodCommand } from '@/core/commands/province/GiveFoodCommand';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogView } from './CommandDialogView';
 import { FoodAmountChosenEvent } from './FoodAmountChosenEvent';
@@ -18,8 +19,9 @@ export class GiveFoodDialogView extends CommandDialogView<GiveFoodDialogContext>
 
     this.amounts.hidden = false;
     this.confirmation.hidden = true;
-    prompt.textContent =
-      food >= minimum ? 'Give how much food?' : "You don't have enough food";
+    const text = localization.text.commands.giveFood;
+
+    prompt.textContent = food >= minimum ? text.prompt : text.notEnough;
 
     const buttons =
       this.element.querySelectorAll<HTMLButtonElement>('[data-amount]');
@@ -36,14 +38,16 @@ export class GiveFoodDialogView extends CommandDialogView<GiveFoodDialogContext>
 
     this.amounts.hidden = true;
     this.confirmation.hidden = false;
-    prompt.textContent = `Give ${amount} Food to train the governor's Charisma?`;
+    prompt.textContent = localization.text.commands.giveFood.training(amount);
   }
 
   protected renderBody(): TemplateResult {
+    const text = localization.text.commands.giveFood;
+
     return html`
-      <h2 class=${styles.title}>Give Food</h2>
+      <h2 class=${styles.title}>${text.title}</h2>
       <div data-gift-amounts>
-        <p class=${styles.prompt} data-prompt>Give how much food?</p>
+        <p class=${styles.prompt} data-prompt>${text.prompt}</p>
         <div class=${styles.options}>
           ${GiveFoodCommand.AMOUNTS.map(
             (amount) => html`<button
@@ -63,7 +67,7 @@ export class GiveFoodDialogView extends CommandDialogView<GiveFoodDialogContext>
             data-action="cancel"
             @click=${() => this.cancel()}
           >
-            Nay
+            ${localization.text.common.nay}
           </button>
         </div>
       </div>
@@ -71,10 +75,10 @@ export class GiveFoodDialogView extends CommandDialogView<GiveFoodDialogContext>
         <p class=${styles.prompt} data-training-prompt></p>
         <div class="${styles.actions} ${styles.footer}">
           <button class=${styles.button} type="button" data-action="confirm" @click=${() => this.confirm()}>
-            Yea
+            ${localization.text.common.yea}
           </button>
           <button class=${styles.button} type="button" @click=${() => this.cancel()}>
-            Nay
+            ${localization.text.common.nay}
           </button>
         </div>
       </div>

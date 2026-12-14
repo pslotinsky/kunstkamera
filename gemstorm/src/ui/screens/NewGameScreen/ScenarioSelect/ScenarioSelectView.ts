@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
 import { BackChosenEvent } from '@/ui/screens/NewGameScreen/events/BackChosenEvent';
 import { NextChosenEvent } from '@/ui/screens/NewGameScreen/events/NextChosenEvent';
 import layout from '@/ui/screens/NewGameScreen/NewGameScreen.module.scss';
@@ -19,6 +20,7 @@ export class ScenarioSelectView extends View<
 
   public get template(): TemplateResult {
     const { views } = this;
+    const text = localization.text.title;
 
     return html`
       <section class="${layout.root} ${layout.hidden}" data-new-game-step="scenario"
@@ -27,7 +29,7 @@ export class ScenarioSelectView extends View<
         <div class=${layout.choices}>
           <header class=${layout.header}>
             <h2 id="scenario-heading" class=${layout.heading}>
-              Choose Scenario
+              ${text.chooseScenario}
             </h2>
           </header>
           ${views.scenarios.template}
@@ -35,11 +37,11 @@ export class ScenarioSelectView extends View<
           <div class=${layout.actions}>
             <button class=${layout.action}
               @click=${() => this.publish(new BackChosenEvent())}>
-              Back
+              ${localization.text.common.back}
             </button>
             <button class=${layout.action}
               @click=${() => this.publish(new NextChosenEvent())}>
-              Next
+              ${text.next}
             </button>
           </div>
         </div>

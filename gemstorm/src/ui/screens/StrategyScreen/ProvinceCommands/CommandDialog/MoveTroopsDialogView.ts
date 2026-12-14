@@ -2,6 +2,7 @@ import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
 import type { DropdownView } from '@/ui/common/Dropdown/DropdownView';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
@@ -11,12 +12,6 @@ import styles from './CommandDialog.module.scss';
 type Resource = 'gold' | 'food' | 'troops';
 
 const RESOURCES: readonly Resource[] = ['troops', 'food', 'gold'];
-
-const QUANTIFIERS: Record<Resource, string> = {
-  troops: 'many',
-  food: 'much',
-  gold: 'much',
-};
 
 interface MoveTroopsDialogContext {
   readonly name: string;
@@ -32,9 +27,12 @@ export class MoveTroopsDialogView extends CommandDialogView<
 > {
   public showTarget(target: Province | undefined): void {
     if (target) {
-      const claim = target.isNeutral() ? ' (claim)' : '';
+      const text = localization.text.commands.moveTroops;
+      const province = localization.province(target);
 
-      this.targetPrompt.textContent = `Move to ${target}${claim}`;
+      this.targetPrompt.textContent = target.isNeutral()
+        ? text.claimTitle(province)
+        : text.title(province);
     } else {
       this.targetPrompt.textContent = '';
     }
@@ -46,8 +44,9 @@ export class MoveTroopsDialogView extends CommandDialogView<
   }
 
   public setRange(resource: Resource, max: number): void {
-    this.range(resource).textContent =
-      `How ${QUANTIFIERS[resource]} ${resource} (0–${max})?`;
+    this.range(resource).textContent = localization.text.commands.amounts[
+      resource
+    ](0, max);
   }
 
   public showCarry(visible: boolean): void {
@@ -65,7 +64,9 @@ export class MoveTroopsDialogView extends CommandDialogView<
         ${RESOURCES.map((resource) => this.renderAmount(resource))}
       </div>
       <div class="${styles.section} ${styles.hidden}" data-carry-section>
-        <p class=${styles.prompt}>Bring a 5th unit?</p>
+        <p class=${styles.prompt}>
+          ${localization.text.commands.bringFifthUnit}
+        </p>
         ${this.views.carry.template}
       </div>
       <div
@@ -79,14 +80,14 @@ export class MoveTroopsDialogView extends CommandDialogView<
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

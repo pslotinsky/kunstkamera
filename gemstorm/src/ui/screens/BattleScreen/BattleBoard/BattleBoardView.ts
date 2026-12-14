@@ -8,6 +8,7 @@ import { Facing } from '@/core/domain/Facing';
 import { View } from '@/lib/View';
 import { getPublicAssetUrl } from '@/ui/common/art/getPublicAssetUrl';
 import { unitPiece } from '@/ui/common/art/unitPiece';
+import { localization } from '@/ui/common/i18n/i18n';
 import type { SoundBoard } from '@/ui/common/sound/SoundBoard';
 
 import { CellPickedEvent } from './CellPickedEvent';
@@ -230,7 +231,7 @@ export class BattleBoardView extends View<BattleBoardContext> {
 
     piece.className = styles.piece!;
     portrait.className = styles.portrait!;
-    portrait.alt = unit.name;
+    portrait.alt = localization.name(unit.name);
     count.className = `${styles.count!} ${unit.side.isAttacker ? styles.attacker! : styles.defender!}`;
     piece.append(portrait, count);
 

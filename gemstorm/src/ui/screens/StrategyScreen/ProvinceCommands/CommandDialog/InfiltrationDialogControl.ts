@@ -25,7 +25,7 @@ export class InfiltrationDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return this.context.question;
+    return this.context.question();
   }
 
   public override pickTarget(province: Province): void {

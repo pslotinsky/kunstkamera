@@ -2,17 +2,14 @@ import { html, type TemplateResult } from 'lit-html';
 
 import type { EntrustMode } from '@/core/commands/province/EntrustCommand';
 import type { Province } from '@/core/domain/Province';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogView } from './CommandDialogView';
 import { EntrustModeSelectedEvent } from './EntrustModeSelectedEvent';
 
 import styles from './CommandDialog.module.scss';
 
-const MODES: readonly { readonly mode: EntrustMode; readonly label: string }[] =
-  [
-    { mode: 'entrust', label: 'Entrust' },
-    { mode: 'cancel', label: 'Cancel' },
-  ];
+const MODES: readonly EntrustMode[] = ['entrust', 'cancel'];
 
 interface EntrustDialogContext {
   readonly name: string;
@@ -23,7 +20,10 @@ export class EntrustDialogView extends CommandDialogView<EntrustDialogContext> {
     const lord = province?.governor?.name;
 
     this.target.textContent = province
-      ? `Entrust ${province} to Lord ${lord}`
+      ? localization.text.commands.entrust.title(
+          localization.province(province),
+          localization.name(String(lord)),
+        )
       : '';
     this.modes.classList.toggle(styles.hidden!, !province);
     this.footer.classList.toggle(styles.hidden!, !province);
@@ -39,17 +39,19 @@ export class EntrustDialogView extends CommandDialogView<EntrustDialogContext> {
   }
 
   protected renderBody(): TemplateResult {
+    const { modes } = localization.text.commands.entrust;
+
     return html`
       <h2 class=${styles.title} data-target></h2>
       <div class="${styles.actions} ${styles.hidden}" data-modes>
         ${MODES.map(
-          ({ mode, label }) => html`<button
+          (mode) => html`<button
             class=${styles.button}
             type="button"
             data-mode=${mode}
             @click=${() => this.publish(new EntrustModeSelectedEvent(mode))}
           >
-            ${label}
+            ${modes[mode]}
           </button>`,
         )}
       </div>
@@ -63,14 +65,14 @@ export class EntrustDialogView extends CommandDialogView<EntrustDialogContext> {
           data-action="confirm"
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

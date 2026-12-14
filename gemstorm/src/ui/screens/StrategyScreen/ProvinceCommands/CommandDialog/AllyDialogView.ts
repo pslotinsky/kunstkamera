@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { Family } from '@/core/domain/Family';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogView } from './CommandDialogView';
 
@@ -8,25 +9,32 @@ import styles from './CommandDialog.module.scss';
 
 export class AllyDialogView extends CommandDialogView {
   public askForFamily(): void {
-    this.showLines('Ally with which family?', '');
+    this.showLines(localization.text.commands.ally.which, '');
     this.confirmButton.disabled = true;
   }
 
   public showProposal(family: Family, proposer: Family): void {
+    const text = localization.text.commands.ally;
+
     this.showLines(
-      `Ally with ${family.name}`,
-      `${family.ruler.name} has ${family.ruler.stats.charisma} Charisma and ${family.gems.length} Gems. Your ruler has ${proposer.ruler.stats.charisma} Charisma and ${proposer.gems.length} Gems.`,
+      text.title(localization.name(family.name)),
+      text.comparison(
+        localization.name(family.ruler.name),
+        family.ruler.stats.charisma,
+        family.gems.length,
+        proposer.ruler.stats.charisma,
+        proposer.gems.length,
+      ),
     );
     this.confirmButton.disabled = false;
   }
 
   public showPact(family: Family, ally: Family, canReplace: boolean): void {
-    const prompt = canReplace
-      ? 'Break the alliance? Choose another house on the map to offer a new pact.'
-      : 'Break the alliance?';
+    const text = localization.text.commands.ally;
+    const prompt = canReplace ? text.breakOrReplace : text.breakAlliance;
 
     this.showLines(
-      `Peace holds between ${family.name} and ${ally.name}.`,
+      text.peace(localization.name(family.name), localization.name(ally.name)),
       prompt,
     );
     this.confirmButton.disabled = false;
@@ -44,14 +52,14 @@ export class AllyDialogView extends CommandDialogView {
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

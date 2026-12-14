@@ -1,20 +1,21 @@
 import type { FifthUnit } from '@/core/domain/FifthUnit';
 import type { Province } from '@/core/domain/Province';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import type { DropdownOption } from './DropdownView';
 
-const NO_UNIT: DropdownOption = { value: '', label: 'None' };
-
 export function toUnitOptions(units: readonly FifthUnit[]): DropdownOption[] {
+  const { common } = localization.text;
+
   return [
-    NO_UNIT,
+    { value: '', label: common.none },
     ...units.map((unit) => ({
       value: unit.name,
-      label: unit.name,
+      label: localization.name(unit.name),
       icon: getFifthUnitPortraitUrl(unit),
       note: unit.isSpentAfterBattle
-        ? `${unit.strength} · one battle`
+        ? common.oneBattle(unit.strength)
         : String(unit.strength),
     })),
   ];
@@ -32,7 +33,7 @@ export function toProvinceOptions(
 ): DropdownOption[] {
   return provinces.map((province) => ({
     value: String(province.number),
-    label: String(province),
-    note: `${province.resources.troops} troops`,
+    label: localization.province(province),
+    note: localization.text.common.troops(province.resources.troops),
   }));
 }

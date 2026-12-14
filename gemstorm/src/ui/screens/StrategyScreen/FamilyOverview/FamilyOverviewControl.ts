@@ -2,6 +2,7 @@ import type { ViewCommand } from '@/core/commands/province/ViewCommand';
 import type { Family } from '@/core/domain/Family';
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
+import { localization } from '@/ui/common/i18n/i18n';
 import { CommandDialogControl } from '@/ui/screens/StrategyScreen/ProvinceCommands/CommandDialog/CommandDialogControl';
 
 import { FamilyOverviewTabSelectedEvent } from './FamilyOverviewTabSelectedEvent';
@@ -37,7 +38,7 @@ export class FamilyOverviewControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'View which province?';
+    return localization.text.reports.family.targetPrompt;
   }
 
   public override get inspectsTarget(): boolean {

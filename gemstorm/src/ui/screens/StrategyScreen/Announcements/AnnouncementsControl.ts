@@ -23,6 +23,7 @@ import type { EventClass } from '@/lib/EventBus';
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
 import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
 import type { DropdownOption } from '@/ui/common/Dropdown/DropdownView';
+import { localization } from '@/ui/common/i18n/i18n';
 import { BattleReportClosedEvent } from '@/ui/screens/StrategyScreen/BattleReport/BattleReportClosedEvent';
 import { CaptiveDialogToggledEvent } from '@/ui/screens/StrategyScreen/CaptiveDialog/CaptiveDialogToggledEvent';
 import { SearchReportClosedEvent } from '@/ui/screens/StrategyScreen/SearchReport/SearchReportClosedEvent';
@@ -283,7 +284,10 @@ export class AnnouncementsControl extends Control<
 
     this.controls.recipient.setOptions(
       coronation.heirs.map((heir) =>
-        this.buildOption(heir, `age ${heir.getAgeAt(date)}`),
+        this.buildOption(
+          heir,
+          localization.text.reports.announcements.heirAge(heir.getAgeAt(date)),
+        ),
       ),
     );
     const [firstHeir] = coronation.heirs;
@@ -305,7 +309,7 @@ export class AnnouncementsControl extends Control<
   private buildOption(general: General, note: string): DropdownOption {
     return {
       value: general.name,
-      label: general.name,
+      label: localization.name(general.name),
       icon: getGeneralPortraitUrl(general),
       note,
     };

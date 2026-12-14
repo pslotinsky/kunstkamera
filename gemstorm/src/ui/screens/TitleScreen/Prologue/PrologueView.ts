@@ -2,6 +2,9 @@ import { html, type TemplateResult } from 'lit-html';
 
 import oopLogoUrl from '@/assets/title/oop.webp';
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
+import type { Prose } from '@/ui/common/i18n/prose';
+import { proseNodes } from '@/ui/common/i18n/proseNodes';
 
 import { PrologueBegunEvent } from './events/PrologueBegunEvent';
 import { PrologueSkippedEvent } from './events/PrologueSkippedEvent';
@@ -23,12 +26,14 @@ const RESERVED_KEYS = new Set([
 export class PrologueView extends View {
   protected readonly rootClass = styles.root!;
 
-  private beat?: StoryBeat | undefined;
+  private beat?: Prose | undefined;
   private isWaiting = false;
 
   public get template(): TemplateResult {
+    const text = localization.text.title;
+
     return html`
-      <section class=${styles.root} aria-label="Prologue" tabindex="-1" hidden>
+      <section class=${styles.root} aria-label=${text.prologue} tabindex="-1" hidden>
         <div class=${styles.shade}></div>
         <div class=${styles.panel}>
           <p class=${styles.spoken} aria-live="polite" data-prologue-spoken></p>
@@ -36,15 +41,15 @@ export class PrologueView extends View {
         </div>
         <div class=${styles.column}>
           <p class=${styles.gameName}>Gemstorm</p>
-          <p class=${styles.gate} data-prologue-gate>Press any key</p>
+          <p class=${styles.gate} data-prologue-gate>${text.pressAnyKey}</p>
         </div>
         <div class=${styles.credit}>
-          <p class=${styles.creditLabel}>Developed by</p>
+          <p class=${styles.creditLabel}>${text.developedBy}</p>
           <img class=${styles.creditLogo} src=${oopLogoUrl}
             alt="Ork Oriented Programming" draggable="false" />
         </div>
         <button class=${styles.skip} type="button" data-prologue-skip>
-          Press any key to skip
+          ${text.pressAnyKeyToSkip}
         </button>
       </section>
     `;
@@ -82,19 +87,19 @@ export class PrologueView extends View {
     line.className = styles.line!;
     line.append(this.createPart(), this.createPart(styles.unwritten));
     this.story.append(line);
-    this.spoken.textContent = beat.text;
-    this.beat = beat;
+    this.spoken.textContent = beat.prose.text;
+    this.beat = beat.prose;
   }
 
   public reveal(letters: number): void {
     const line = this.story.lastElementChild;
-    const text = this.beat?.text ?? '';
+    const prose = this.beat;
 
-    if (line) {
+    if (line && prose) {
       const [written, unwritten] = line.children;
 
-      written!.textContent = text.slice(0, letters);
-      unwritten!.textContent = text.slice(letters);
+      written!.replaceChildren(...proseNodes(prose, 0, letters));
+      unwritten!.replaceChildren(...proseNodes(prose, letters));
     }
   }
 

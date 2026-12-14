@@ -9,21 +9,14 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
-  margin-top: calc(var(--rule-space) * 2);
-}
-
-.tiles::before {
-  @include kit.ornament-rule;
-
-  top: calc(var(--rule-space) * -1);
 }
 
 .tiles ~ .tiles {
   margin-top: 0.5rem;
 }
 
-.tiles ~ .tiles::before {
-  content: none;
+.divider {
+  @include kit.divider;
 }
 
 .step {
@@ -86,9 +79,12 @@
 .tile span {
   @include kit.label;
 
+  display: flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
   min-height: 2.2em;
-  font-size: var(--type-caption);
+  font-size: 1rem;
   line-height: var(--leading-tight);
   letter-spacing: 0;
   text-align: center;

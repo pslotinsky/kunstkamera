@@ -2,7 +2,6 @@ import { html, type TemplateResult } from 'lit-html';
 
 import { Coronation } from '@/core/domain/Coronation';
 import type { Disbanding } from '@/core/domain/Disbanding';
-import type { SabotageDamage } from '@/core/domain/Infiltration';
 import type { Incident } from '@/core/domain/province-events/Incident';
 import type { World } from '@/core/domain/World';
 import type { AllianceOfferedEvent } from '@/core/events/AllianceOfferedEvent';
@@ -17,10 +16,7 @@ import type {
   SuccessionCause,
   SuccessionReportedEvent,
 } from '@/core/events/SuccessionReportedEvent';
-import type {
-  DesertionReason,
-  UnitDesertedEvent,
-} from '@/core/events/UnitDesertedEvent';
+import type { UnitDesertedEvent } from '@/core/events/UnitDesertedEvent';
 import type { VassalOfferedEvent } from '@/core/events/VassalOfferedEvent';
 import type { ChildrenViews } from '@/lib/Control';
 import type { EventBus } from '@/lib/EventBus';
@@ -30,6 +26,7 @@ import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
 import { getPublicAssetUrl } from '@/ui/common/art/getPublicAssetUrl';
 import type { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AnnouncementDismissedEvent } from './AnnouncementDismissedEvent';
 import { ChoiceConfirmedEvent } from './ChoiceConfirmedEvent';
@@ -39,39 +36,11 @@ import { IncidentShownEvent } from './IncidentShownEvent';
 
 import styles from './Announcements.module.scss';
 
-const DESERTION_REASONS: Record<DesertionReason, string> = {
-  unpaid: 'went unpaid',
-  faithless: 'lost faith in your family',
-};
-
-const SABOTAGE_DAMAGES: Record<SabotageDamage, string> = {
-  troops: 'cut down the troops of',
-  loyalty: 'turned the people against the lord of',
-  cultivation: 'destroyed crops in',
-  protection: 'burned the walls of',
-};
-
 interface Choice {
   readonly label: string;
   readonly action: string;
   readonly decline?: string | undefined;
 }
-
-type Verdict = CaptiveJudgedEvent['outcome'];
-
-const VASSAL_REQUESTS = [
-  'I ask for a place at your court. My duty will be to you.',
-  'If you have a place for me, I am prepared to serve.',
-  'I would gladly put my skills to use in your service.',
-  'I have been looking for a new ruler to serve. Will you take me in?',
-] as const;
-
-const VERDICTS: Record<Verdict, string> = {
-  joined: 'recruited',
-  released: 'released',
-  banished: 'banished',
-  ransomed: 'ransomed',
-};
 
 interface Announcement {
   readonly title?: string;
@@ -138,7 +107,7 @@ export class AnnouncementsView extends View<
             data-continue
             @click=${() => this.publish(new AnnouncementDismissedEvent())}
           >
-            Continue
+            ${localization.text.common.continue}
           </button>
         </footer>
       </div>
@@ -147,23 +116,34 @@ export class AnnouncementsView extends View<
 
   public showIncident(incident: Incident, pending: number): void {
     const { definition } = incident;
+    const messages = localization.text.reports.announcements;
     const recruitsNerith =
       definition.kind === 'good' && definition.effect.kind === 'nerith';
-    const detail = recruitsNerith ? 'Available for one battle. No upkeep.' : '';
+    const detail = recruitsNerith ? messages.nerithDetail : '';
+    const lord = incident.recipient
+      ? localization.name(incident.recipient)
+      : messages.theLord;
+    const event = localization.event(definition.id);
     const text = incident.monster
-      ? `The ${incident.monster} went on a rampage, ravaging the land.`
-      : incident.definition.description.replace(
-          '{lord}',
-          incident.recipient ?? 'the lord',
-        );
+      ? messages.rampage(localization.name(incident.monster))
+      : (event?.description ?? '').replace('{lord}', lord);
+    const house = incident.family
+      ? localization.name(incident.family.name)
+      : localization.text.common.neutral;
 
     this.tell(
       {
-        title: `${incident.province.name} — ${incident.definition.name}`,
-        location: `${incident.family?.name ?? 'Neutral'} · ${incident.date}`,
+        title: messages.incidentTitle(
+          localization.name(incident.province.name),
+          event?.name ?? '',
+        ),
+        location: messages.incidentLocation(
+          house,
+          localization.date(incident.date),
+        ),
         text,
         detail,
-        icon: getPublicAssetUrl(`events/${incident.definition.image}.webp`),
+        icon: getPublicAssetUrl(`events/${definition.image}.webp`),
         illustrated: true,
       },
       pending,
@@ -173,10 +153,14 @@ export class AnnouncementsView extends View<
 
   public showDesertion(event: UnitDesertedEvent, pending: number): void {
     const { unit, province, reason } = event;
+    const describe = localization.text.reports.announcements.desertion[reason];
 
     this.tell(
       {
-        text: `The ${unit.name} of ${province.name} ${DESERTION_REASONS[reason]} and deserted.`,
+        text: describe(
+          localization.name(unit.name),
+          localization.name(province.name),
+        ),
         icon: getFifthUnitPortraitUrl(unit),
       },
       pending,
@@ -185,20 +169,28 @@ export class AnnouncementsView extends View<
 
   public showFind(event: ArtifactFoundEvent, pending: number): void {
     const { foundIn, artifact } = event;
+    const { reports } = localization.text;
+    const messages = reports.announcements;
 
     this.ask(
       {
-        text: `Your spy came back from ${foundIn.name} with the ${artifact.name}.`,
-        detail: artifact.effect,
+        text: messages.found(
+          localization.name(foundIn.name),
+          localization.name(artifact.name),
+        ),
+        detail: reports.artifactEffect(
+          reports.characteristics[artifact.characteristic],
+          artifact.bonus,
+        ),
       },
-      { label: 'It goes to', action: 'Take' },
+      { label: messages.itGoesTo, action: messages.take },
       pending,
     );
   }
 
   public showMission(event: MissionReportedEvent, pending: number): void {
     const actor = event.province.family;
-    const name = actor?.name ?? '';
+    const name = actor ? localization.name(actor.name) : '';
 
     this.tell(
       actor?.isEqual(this.context.world.player)
@@ -210,10 +202,14 @@ export class AnnouncementsView extends View<
 
   public showVerdict(event: CaptiveJudgedEvent, pending: number): void {
     const { captive, outcome } = event;
+    const describe = localization.text.reports.announcements.verdict[outcome];
 
     this.tell(
       {
-        text: `${captive.captor.name} ${VERDICTS[outcome]} ${captive.general.name}.`,
+        text: describe(
+          localization.name(captive.captor.name),
+          localization.name(captive.general.name),
+        ),
         icon: getGeneralPortraitUrl(captive.general),
       },
       pending,
@@ -222,13 +218,17 @@ export class AnnouncementsView extends View<
 
   public askForAlliance(event: AllianceOfferedEvent, pending: number): void {
     const { proposer } = event;
+    const messages = localization.text.reports.announcements;
 
     this.ask(
       {
-        text: `${proposer.ruler.name} of ${proposer.name} proposes an alliance.`,
+        text: messages.proposesAlliance(
+          localization.name(proposer.ruler.name),
+          localization.name(proposer.name),
+        ),
         icon: getFamilyCrestUrl(proposer),
       },
-      { label: '', action: 'Accept', decline: 'Decline' },
+      { label: '', action: messages.accept, decline: messages.decline },
       pending,
     );
   }
@@ -238,7 +238,9 @@ export class AnnouncementsView extends View<
 
     this.tell(
       {
-        text: `${general.name} has died of old age.`,
+        text: localization.text.reports.announcements.diedOfOldAge(
+          localization.name(general.name),
+        ),
         icon: getGeneralPortraitUrl(general),
       },
       pending,
@@ -247,14 +249,15 @@ export class AnnouncementsView extends View<
 
   public askForVassal(event: VassalOfferedEvent, pending: number): void {
     const { general } = event.offer;
+    const messages = localization.text.reports.announcements;
 
     this.ask(
       {
-        text: `${general.name} offers to join your court.`,
-        detail: VASSAL_REQUESTS[general.defectionClass],
+        text: messages.offersToJoin(localization.name(general.name)),
+        detail: messages.vassalRequests[general.defectionClass],
         icon: getGeneralPortraitUrl(general),
       },
-      { label: '', action: 'Accept', decline: 'Reject' },
+      { label: '', action: messages.accept, decline: messages.reject },
       pending,
     );
   }
@@ -262,14 +265,18 @@ export class AnnouncementsView extends View<
   public showSuccession(event: SuccessionReportedEvent, pending: number): void {
     const { outcome, cause } = event;
     const departure = this.describeDeparture(outcome, cause);
-    const consequence =
+    const consequences =
       outcome instanceof Coronation
-        ? `${outcome.heir?.name} takes the throne.`
+        ? [
+            localization.text.reports.announcements.takesThrone(
+              localization.name(outcome.heir?.name ?? ''),
+            ),
+          ]
         : this.describeDisbanding(outcome);
 
     this.tell(
       {
-        text: `${departure} ${consequence}`,
+        text: [departure, ...consequences].join(' '),
         icon: getFamilyCrestUrl(outcome.family),
       },
       pending,
@@ -278,14 +285,15 @@ export class AnnouncementsView extends View<
 
   public askForHeir(event: SuccessionReportedEvent, pending: number): void {
     const { outcome, cause } = event;
+    const messages = localization.text.reports.announcements;
 
     this.ask(
       {
         text: this.describeDeparture(outcome, cause),
-        detail: `Who takes the throne of ${outcome.family.name}?`,
+        detail: messages.whoTakesThrone(localization.name(outcome.family.name)),
         icon: getFamilyCrestUrl(outcome.family),
       },
-      { label: 'The heir', action: 'Crown' },
+      { label: messages.theHeir, action: messages.crown },
       pending,
     );
   }
@@ -307,43 +315,61 @@ export class AnnouncementsView extends View<
     cause: SuccessionCause,
   ): string {
     const { deposed, family } = outcome;
+    const messages = localization.text.reports.announcements;
+    const ruler = localization.name(deposed.name);
+    const house = localization.name(family.name);
 
     return cause === 'death'
-      ? `${deposed.name} of ${family.name} has died of old age.`
-      : `${deposed.name} of ${family.name} is banished from Aureth.`;
+      ? messages.rulerDied(ruler, house)
+      : messages.rulerBanished(ruler, house);
   }
 
-  private describeDisbanding(disbanding: Disbanding): string {
+  private describeDisbanding(disbanding: Disbanding): string[] {
     const { family, breakaways, inheritances } = disbanding;
+    const messages = localization.text.reports.announcements;
 
     if (family.isEqual(this.context.world.player)) {
-      return 'Your house is no more.';
+      return [messages.yourHouseIsNoMore];
     }
 
-    const rulers = breakaways.map(
-      (breakaway) =>
-        ` ${breakaway.ruler.name} now rules ${breakaway.homeProvince.name} as ${breakaway.name}.`,
+    const rulers = breakaways.map((breakaway) =>
+      messages.breakawayRules(
+        localization.name(breakaway.ruler.name),
+        localization.name(breakaway.homeProvince.name),
+        localization.name(breakaway.name),
+      ),
     );
-    const passing = inheritances.map(
-      ({ family: recipient, gem }) =>
-        ` ${gem.name} passes to ${recipient.name}.`,
+    const passing = inheritances.map(({ family: recipient, gem }) =>
+      messages.gemPasses(
+        localization.name(gem.name),
+        localization.name(recipient.name),
+      ),
     );
 
-    return `${family.name} has no heir and is no more.${rulers.join('')}${passing.join('')}`;
+    return [
+      messages.noHeir(localization.name(family.name)),
+      ...rulers,
+      ...passing,
+    ];
   }
 
   private describeMission(outcome: MissionOutcome, you: string): Announcement {
+    const messages = localization.text.reports.announcements;
+
     switch (outcome.kind) {
-      case 'alliance':
+      case 'alliance': {
+        const house = localization.name(outcome.family.name);
+
         return {
           text: outcome.accepted
-            ? `${outcome.family.name} accepts. Peace holds between ${you} and ${outcome.family.name}.`
-            : `${outcome.family.name} will not ally with you.`,
+            ? messages.allianceAccepted(house, you)
+            : messages.allianceRefused(house),
           icon: getFamilyCrestUrl(outcome.family),
         };
+      }
       case 'break':
         return {
-          text: `The alliance with ${outcome.family.name} is broken.`,
+          text: messages.allianceBroken(localization.name(outcome.family.name)),
           icon: getFamilyCrestUrl(outcome.family),
         };
       case 'defection':
@@ -356,18 +382,24 @@ export class AnnouncementsView extends View<
           text: this.describeSurrender(outcome, you),
           icon: getFamilyCrestUrl(outcome.family),
         };
-      case 'sabotage':
+      case 'sabotage': {
+        const target = localization.name(outcome.target.name);
+
         return {
           text: outcome.damage
-            ? `Your agents ${SABOTAGE_DAMAGES[outcome.damage]} ${outcome.target.name}.`
-            : `Your agents were caught in ${outcome.target.name} and wrecked nothing.`,
+            ? messages.sabotage[outcome.damage](target)
+            : messages.sabotageFailed(target),
         };
-      case 'plunder':
+      }
+      case 'plunder': {
+        const target = localization.name(outcome.target.name);
+
         return {
           text: outcome.loot
-            ? `Your agents plundered ${outcome.target.name}: ${outcome.loot.gold} gold, ${outcome.loot.food} food.`
-            : `Your agents were caught in ${outcome.target.name} and came back empty-handed.`,
+            ? messages.plundered(target, outcome.loot.gold, outcome.loot.food)
+            : messages.plunderFailed(target),
         };
+      }
     }
   }
 
@@ -375,6 +407,8 @@ export class AnnouncementsView extends View<
     outcome: MissionOutcome,
     rival: string,
   ): Announcement {
+    const messages = localization.text.reports.announcements;
+
     switch (outcome.kind) {
       case 'surrender':
         return {
@@ -382,24 +416,35 @@ export class AnnouncementsView extends View<
           icon: getFamilyCrestUrl(outcome.family),
         };
       case 'break':
-        return { text: `${rival} has broken the alliance with you.` };
+        return { text: messages.rivalBrokeAlliance(rival) };
       case 'defection':
         return {
           text: this.describeLoss(outcome, rival),
           icon: getGeneralPortraitUrl(outcome.general),
         };
-      case 'sabotage':
+      case 'sabotage': {
+        const target = localization.name(outcome.target.name);
+
         return {
           text: outcome.damage
-            ? `Agents from ${rival} ${SABOTAGE_DAMAGES[outcome.damage]} ${outcome.target.name}.`
-            : `Agents from ${rival} were caught in ${outcome.target.name}.`,
+            ? messages.rivalSabotage[outcome.damage](rival, target)
+            : messages.rivalAgentsCaught(rival, target),
         };
-      case 'plunder':
+      }
+      case 'plunder': {
+        const target = localization.name(outcome.target.name);
+
         return {
           text: outcome.loot
-            ? `Agents from ${rival} plundered ${outcome.target.name}: ${outcome.loot.gold} gold, ${outcome.loot.food} food.`
-            : `Agents from ${rival} were caught in ${outcome.target.name}.`,
+            ? messages.rivalPlundered(
+                rival,
+                target,
+                outcome.loot.gold,
+                outcome.loot.food,
+              )
+            : messages.rivalAgentsCaught(rival, target),
         };
+      }
       default:
         return { text: '' };
     }
@@ -410,14 +455,20 @@ export class AnnouncementsView extends View<
     rival: string,
   ): string {
     const { general, province, persuaded } = outcome;
+    const messages = localization.text.reports.announcements;
+    const name = localization.name(general.name);
 
     if (!persuaded) {
-      return `${general.name} turned away the envoys of ${rival}.`;
+      return messages.turnedAwayEnvoys(name, rival);
     }
 
     return province
-      ? `${general.name} has defected to ${rival}, taking ${province.name} with him.`
-      : `${general.name} has defected to ${rival}.`;
+      ? messages.defectedToRivalWithProvince(
+          name,
+          rival,
+          localization.name(province.name),
+        )
+      : messages.defectedToRival(name, rival);
   }
 
   private describeDefection(
@@ -425,14 +476,22 @@ export class AnnouncementsView extends View<
     you: string,
   ): string {
     const { general, family, province, persuaded } = outcome;
+    const messages = localization.text.reports.announcements;
+    const name = localization.name(general.name);
+    const house = localization.name(family.name);
 
     if (!persuaded) {
-      return `${general.name} stays loyal to ${family.name}.`;
+      return messages.staysLoyal(name, house);
     }
 
     return province
-      ? `${general.name} has left ${family.name} for ${you}, and ${province.name} passes to ${you}.`
-      : `${general.name} has left ${family.name} for ${you}.`;
+      ? messages.defectedWithProvince(
+          name,
+          house,
+          you,
+          localization.name(province.name),
+        )
+      : messages.defected(name, house, you);
   }
 
   private describeSurrender(
@@ -440,14 +499,20 @@ export class AnnouncementsView extends View<
     you: string,
   ): string {
     const { family, gems, yielded } = outcome;
+    const messages = localization.text.reports.announcements;
+    const house = localization.name(family.name);
 
     if (!yielded) {
-      return `${family.name} will not surrender.`;
+      return messages.refusesSurrender(house);
     }
 
     return gems.length
-      ? `${family.name} yields. ${gems.map((gem) => gem.name).join(' and ')} ${gems.length > 1 ? 'pass' : 'passes'} to ${you}.`
-      : `${family.name} yields to ${you}.`;
+      ? messages.yieldsGems(
+          house,
+          gems.map((gem) => localization.name(gem.name)),
+          you,
+        )
+      : messages.yields(house, you);
   }
 
   private showAnnouncement(announcement: Announcement, pending: number): void {
@@ -471,7 +536,9 @@ export class AnnouncementsView extends View<
     this.detail.hidden = !announcement.detail;
     this.showIcon(announcement.icon);
     this.pending.textContent =
-      !announcement.illustrated && pending > 0 ? `${pending} more to come` : '';
+      !announcement.illustrated && pending > 0
+        ? localization.text.reports.announcements.pending(pending)
+        : '';
     this.element.classList.remove(styles.hidden!);
   }
 

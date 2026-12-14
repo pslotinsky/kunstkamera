@@ -27,7 +27,7 @@ function setup(overrides: Partial<GameMenuContext> = {}) {
     sounds: new SoundBoard(),
     world: new WorldFactory().create(),
     saves: overrides.saves ?? makeSaves().saves,
-    saveBlockReason: () => undefined,
+    isSaveBlocked: () => false,
     ...overrides,
   });
   menu.mount(container);
@@ -151,21 +151,21 @@ describe('GameMenuControl', () => {
     ) {
       world.turnQueue.next();
     }
-    const saveBlockReason = vi.fn<() => string | undefined>();
-    const { released } = setup({ world, saves, saveBlockReason });
+    const isSaveBlocked = vi.fn<() => boolean>(() => false);
+    const { released } = setup({ world, saves, isSaveBlocked });
 
     button('Save Game').click();
     button('Slot 1 Unreadable save').click();
     const replace = button('Replace');
     replace.focus();
-    saveBlockReason.mockReturnValue('Finish the current decision.');
+    isSaveBlocked.mockReturnValue(true);
     replace.click();
     expect(setItem).not.toHaveBeenCalled();
     const message =
       dialog('game-menu-heading').querySelector('[role="status"]');
-    expect(message?.textContent).toBe('Finish the current decision.');
+    expect(message?.textContent).toBe('');
 
-    saveBlockReason.mockReturnValue(undefined);
+    isSaveBlocked.mockReturnValue(false);
     replace.click();
     expect(setItem).toHaveBeenCalledOnce();
     expect(message?.textContent).toBe('The game could not be saved.');

@@ -3,6 +3,7 @@ import type {
   EntrustMode,
 } from '@/core/commands/province/EntrustCommand';
 import type { Province } from '@/core/domain/Province';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogControl } from './CommandDialogControl';
 import { EntrustDialogView } from './EntrustDialogView';
@@ -26,7 +27,7 @@ export class EntrustDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Which province?';
+    return localization.text.commands.whichProvince;
   }
 
   public override pickTarget(province: Province): void {

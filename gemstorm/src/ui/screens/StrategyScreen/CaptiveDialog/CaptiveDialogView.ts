@@ -9,6 +9,7 @@ import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
 import { closeOnEscape } from '@/ui/common/closeOnEscape';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CaptiveDismissedEvent } from './CaptiveDismissedEvent';
 import { DisposalChosenEvent } from './DisposalChosenEvent';
@@ -19,18 +20,7 @@ import styles from './CaptiveDialog.module.scss';
 
 type CaptiveOutcome = CaptiveJudgedEvent['outcome'];
 
-const OUTCOMES: Record<CaptiveOutcome, (name: string) => string> = {
-  joined: (name) => `${name} joins your house`,
-  released: (name) => `${name} is sent home`,
-  banished: (name) => `${name} is banished from Aureth`,
-  ransomed: (name) => `${name} returns to court after payment`,
-};
-
-const DISPOSALS: readonly { kind: Disposal; label: string }[] = [
-  { kind: 'recruit', label: 'Recruit — take him into your house' },
-  { kind: 'release', label: 'Release — send him home' },
-  { kind: 'banish', label: 'Banish — out of Aureth, for good' },
-];
+const DISPOSALS: readonly Disposal[] = ['recruit', 'release', 'banish'];
 
 export interface CaptiveDialogContext {
   readonly world: World;
@@ -57,12 +47,16 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
   public showDisposals(
     captive: Captive,
     canRecruit: boolean,
-    title = `${captive.general.name} is your prisoner`,
+    title = localization.text.reports.captive.yourPrisoner(
+      localization.name(captive.general.name),
+    ),
   ): void {
+    const { disposals } = localization.text.reports.captive;
+
     this.show(captive, title);
     this.choices.replaceChildren(
-      ...DISPOSALS.map(({ kind, label }) => {
-        const choice = this.renderChoice(label, () =>
+      ...DISPOSALS.map((kind) => {
+        const choice = this.renderChoice(disposals[kind], () =>
           this.publish(new DisposalChosenEvent(kind)),
         );
 
@@ -75,11 +69,16 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
   }
 
   public showRansomDemand(captive: Captive, ransom: Ransom): void {
-    this.show(captive, `Choose a ransom for ${captive.general.name}`);
-    const gold = this.renderChoice(`Demand ${ransom.gold} Gold`, () =>
+    const messages = localization.text.reports.captive;
+
+    this.show(
+      captive,
+      messages.chooseRansom(localization.name(captive.general.name)),
+    );
+    const gold = this.renderChoice(messages.demand.gold(ransom.gold), () =>
       this.publish(new RansomCurrencyChosenEvent('gold')),
     );
-    const food = this.renderChoice(`Demand ${ransom.food} Food`, () =>
+    const food = this.renderChoice(messages.demand.food(ransom.food), () =>
       this.publish(new RansomCurrencyChosenEvent('food')),
     );
 
@@ -93,12 +92,19 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
     amount: number,
     canPay: boolean,
   ): void {
-    const resource = currency === 'gold' ? 'Gold' : 'Food';
-    this.show(captive, `${captive.captor.name} demands ${amount} ${resource}`);
-    const pay = this.renderChoice(`Pay ${amount} ${resource}`, () =>
+    const messages = localization.text.reports.captive;
+
+    this.show(
+      captive,
+      messages.demands[currency](
+        localization.name(captive.captor.name),
+        amount,
+      ),
+    );
+    const pay = this.renderChoice(messages.pay[currency](amount), () =>
       this.publish(new RansomAnsweredEvent(true)),
     );
-    const decline = this.renderChoice('Refuse', () =>
+    const decline = this.renderChoice(messages.refuse, () =>
       this.publish(new RansomAnsweredEvent(false)),
     );
 
@@ -108,9 +114,11 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
   }
 
   public showOutcome(captive: Captive, outcome: CaptiveOutcome): void {
-    this.show(captive, OUTCOMES[outcome](captive.general.name));
+    const describe = localization.text.reports.captive.outcome[outcome];
+
+    this.show(captive, describe(localization.name(captive.general.name)));
     this.choices.replaceChildren(
-      this.renderChoice('Close', () =>
+      this.renderChoice(localization.text.common.close, () =>
         this.publish(new CaptiveDismissedEvent()),
       ),
     );
@@ -123,7 +131,12 @@ export class CaptiveDialogView extends View<CaptiveDialogContext> {
 
     this.isReporting = false;
     this.title.textContent = title;
-    this.captive.textContent = `${captive.general.name} of ${captive.house.name} — WAR ${war}, CHA ${charisma}`;
+    this.captive.textContent = localization.text.reports.captive.info(
+      localization.name(captive.general.name),
+      localization.name(captive.house.name),
+      war,
+      charisma,
+    );
     this.portrait.src = getGeneralPortraitUrl(captive.general);
     this.element.classList.remove(styles.hidden!);
   }

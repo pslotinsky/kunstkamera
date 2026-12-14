@@ -2,6 +2,7 @@ import type { AllyCommand } from '@/core/commands/province/AllyCommand';
 import type { Family } from '@/core/domain/Family';
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AllyDialogView } from './AllyDialogView';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -25,7 +26,9 @@ export class AllyDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string | undefined {
-    return this.command?.ally ? undefined : 'Ally with which family?';
+    return this.command?.ally
+      ? undefined
+      : localization.text.commands.ally.which;
   }
 
   public override pickTarget(province: Province): void {

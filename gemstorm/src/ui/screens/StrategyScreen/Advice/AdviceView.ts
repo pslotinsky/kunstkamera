@@ -7,6 +7,7 @@ import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getAdvisorPortraitUrl } from '@/ui/common/art/getAdvisorPortraitUrl';
 import { closeOnEscape } from '@/ui/common/closeOnEscape';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AdviceDismissedEvent } from './events/AdviceDismissedEvent';
 
@@ -34,7 +35,7 @@ export class AdviceView extends View<AdviceContext> {
           <div class=${styles.actions}>
             <button type="button" class=${styles.action} data-close
               @click=${() => this.publish(new AdviceDismissedEvent())}>
-              Close
+              ${localization.text.common.close}
             </button>
           </div>
         </div>
@@ -43,16 +44,21 @@ export class AdviceView extends View<AdviceContext> {
   }
 
   public show(advisor: Advisor, advice: Advice): void {
-    const line = advisor.lines[advice.meaning].replace(
+    const target = advice.target ? localization.name(advice.target.name) : '';
+    const text = localization.advisor(advisor.name);
+    const line = (text?.lines[advice.meaning] ?? '').replace(
       '{target}',
-      advice.target?.name ?? '',
+      target,
     );
 
     this.query<HTMLImageElement>('[data-portrait]').src =
       getAdvisorPortraitUrl(advisor);
-    this.query('[data-advisor-name]').textContent = advisor.name;
-    this.query('[data-advisor-title]').textContent = advisor.title;
-    this.query('[data-line]').textContent = `“${line}”`;
+    this.query('[data-advisor-name]').textContent = localization.name(
+      advisor.name,
+    );
+    this.query('[data-advisor-title]').textContent = text?.title ?? '';
+    this.query('[data-line]').textContent =
+      localization.text.reports.quote(line);
     this.element.classList.remove(styles.hidden!);
     this.query('[data-close]').focus();
   }

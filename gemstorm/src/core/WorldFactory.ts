@@ -42,7 +42,9 @@ export class WorldFactory {
     const playerFamily = start?.family ?? DEFAULT_PLAYER_FAMILY;
 
     if (!scenario.playableFamilies.includes(playerFamily)) {
-      throw new Error(`${playerFamily} is not playable in ${scenario.name}`);
+      throw new Error(
+        `${playerFamily} is not playable in scenario ${scenario.number}`,
+      );
     }
 
     const { generals, provinces, families } = this.populate(scenario);

@@ -10,6 +10,7 @@ import { View } from '@/lib/View';
 import { getPublicAssetUrl } from '@/ui/common/art/getPublicAssetUrl';
 import { unitPiece } from '@/ui/common/art/unitPiece';
 import { unitPreview } from '@/ui/common/art/unitPreview';
+import { localization } from '@/ui/common/i18n/i18n';
 import type { SoundBoard } from '@/ui/common/sound/SoundBoard';
 
 import { ClashSkippedEvent } from './ClashSkippedEvent';
@@ -53,7 +54,7 @@ export class ClashView extends View<ClashContext> {
           <img class=${styles.face} data-face="striker" alt="" />
           <span class=${styles.name} data-name="striker"></span>
           <span class=${styles.tally} data-tally="striker"></span>
-          <span class=${styles.versus}>vs</span>
+          <span class=${styles.versus}>${localization.text.battle.versus}</span>
           <span class=${styles.tally} data-tally="target"></span>
           <span class=${styles.name} data-name="target"></span>
           <img class=${styles.face} data-face="target" alt="" />
@@ -104,9 +105,11 @@ export class ClashView extends View<ClashContext> {
   }
 
   private showCorner(corner: Corner, unit: BattleUnit, strength: number): void {
+    const name = localization.name(unit.name);
+
     this.faceOf(corner).src = unitPreview(unit.unit);
-    this.faceOf(corner).alt = unit.name;
-    this.nameOf(corner).textContent = unit.name;
+    this.faceOf(corner).alt = name;
+    this.nameOf(corner).textContent = name;
     this.tallyOf(corner).textContent = String(strength);
     this.fillRank(corner, unit, this.countFigures(unit, strength));
   }

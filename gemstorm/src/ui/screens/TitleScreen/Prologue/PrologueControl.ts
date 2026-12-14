@@ -75,11 +75,13 @@ export class PrologueControl extends Control<PrologueView> {
   }
 
   private typeNext(beat: StoryBeat): void {
-    this.letters = this.prefersStill ? beat.text.length : this.letters + 1;
+    const { text } = beat.prose;
+
+    this.letters = this.prefersStill ? text.length : this.letters + 1;
     this.view.reveal(this.letters);
 
-    if (this.letters < beat.text.length) {
-      const typed = beat.text[this.letters - 1] ?? '';
+    if (this.letters < text.length) {
+      const typed = text[this.letters - 1] ?? '';
 
       this.timer = setTimeout(
         () => this.typeNext(beat),

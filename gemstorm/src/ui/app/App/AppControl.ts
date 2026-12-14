@@ -1,3 +1,4 @@
+import type { World } from '@/core/domain/World';
 import type { SlotNumber } from '@/core/saves/GameSaves';
 import type { CampaignStart } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
@@ -12,6 +13,10 @@ import type { AppContext, AppControls } from './types';
 
 export class AppControl extends Control<AppView, AppControls> {
   private campaign?: CampaignControl | undefined;
+
+  public get world(): World | undefined {
+    return this.campaign?.world;
+  }
 
   public constructor(context: AppContext) {
     super(AppView, context, {
@@ -29,6 +34,7 @@ export class AppControl extends Control<AppView, AppControls> {
     newGame.onBack(() => title.show());
     newGame.onBegin((start) => this.startCampaign(start));
     title.onLoad((slot) => this.loadCampaign(slot));
+    this.resumeCampaign();
   }
 
   protected override onUnmount(): void {
@@ -54,6 +60,14 @@ export class AppControl extends Control<AppView, AppControls> {
     }
 
     return isDefined(world);
+  }
+
+  private resumeCampaign(): void {
+    const { world, sounds, saves } = this.context;
+
+    if (isDefined(world)) {
+      this.mountCampaign(CampaignControl.resume(world, sounds, saves));
+    }
   }
 
   private mountCampaign(campaign: CampaignControl): void {

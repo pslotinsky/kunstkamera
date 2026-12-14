@@ -8,9 +8,12 @@ import type { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import type { PrologueControl } from './Prologue/PrologueControl';
 import type { SceneControl } from './Scene/SceneControl';
 
+export type TitleOpening = 'intro' | 'options' | 'hidden';
+
 export interface TitleScreenContext {
   readonly sounds: SoundBoard;
   readonly saves: GameSaves;
+  readonly opening?: TitleOpening;
 }
 
 export type TitleScreenControls = {

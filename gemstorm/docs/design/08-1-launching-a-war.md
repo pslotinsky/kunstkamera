@@ -33,7 +33,7 @@ First of feature 8's five stages, and it stops at the edge of the battlefield �
 - Watch the deployment cost and the supply days move as you set the numbers, and be refused the order until the province can pay for what you have asked for.
 - Have the defender answer: Fight with the province's own troops, food and Fifth Unit, Retreat to a neighbour or the ruler's home, or Surrender when it cannot fight.
 - Have the fight played out: on the battlefield when a human side is in it, headlessly by `AutoBattle` when neither side is.
-- Read a report of what happened: who led each side, what each committed, and the verdict.
+- Read a report of what happened: who led each side, who won, and what it cost them in troops.
 - See the province change hands when the attacker wins, garrisoned by the surviving army under its commander.
 - See the beaten attacker's survivors come home — the share his commander's WAR saves, and only to an adjacent origin — and the province stay where it was.
 
@@ -80,20 +80,23 @@ The two derived figures are what make the form readable. Deployment Gold and sup
 +----------------------------------------------+
 ```
 
-**The verdict is a report over the map**, on the machinery the spy report already built: it wants room, and the player must read it before the turn moves on. It names both commanders, what each committed, and what each has left, because those are the facts that shape next month. The heading carries the verdict and the day it fell on — the day count being the visible face of the food timer this stage is built around. There is no day-by-day ledger: the original never showed one, the player cannot act on it, and the arithmetic it would expose is provisional anyway.
+**The verdict is a report over the map**, on the machinery the spy report already built: it wants room, and the player must read it before the turn moves on. It is a picture before it is text: the landscape of the province fought for, the two commanders standing on it with the attacker on the left, and under each a house crest, a name, and `victor` or `defeated` — `surrendered` for a defender who gave up without a fight. The beaten side is greyed, and a commander taken prisoner carries `captured` across his portrait. An army led from afar has no one on the field, so its house stands there instead: the crest, unframed, where the portrait would be, and the house's name under it. Under them, ruled off, one line of figures: the troops each side brought and how many were left, `120 → 57`. Without a battle both numbers stay the same, which is itself the news. Nothing else is written, because everything else is already on the map (who holds the province now, where a retreating army went). The report reads the same whoever fought: it never says `you`, and a rival's war looks exactly like the player's own.
 
 ```text
-+--- Pineward holds out for five days ----- [Close] -+
-|              Avar  (you)           Marven          |
-|  troops              156            132          |
-|  5th unit         Voltryn        Asterion          |
-|  left                 31             18          |
-|                                                  |
-|  Pineward holds. Avar comes home with 31 troops.   |
-+--------------------------------------------------+
++------------------------------------------------+
+|                  BATTLE FOR                    |
+|                   Pineward                     |
+|                                                |
+|        [Avar]       vs       [Marven]          |
+|                              captured          |
+|      ◆ Avar                  ◆ Marven           |
+|      VICTOR                  DEFEATED          |
+|                                                |
+|                    [Close]                     |
++------------------------------------------------+
 ```
 
-A won attack reads the same way with the verdict reversed — `Pineward falls on the second day` — and the closing line says who garrisons it. A defender who retreats or surrenders produces a report with no day count and no losses, just the answer and its consequence: `Marven flees to Rimewatch with 132 troops. Pineward is yours.`
+A retreat or a surrender reads the same way: there was no fight, but the province still changed hands, so the attacker is the victor.
 
 The Attack tile itself needs no new art — `attack.webp` has been sitting in the icon set since the military icons landed.
 

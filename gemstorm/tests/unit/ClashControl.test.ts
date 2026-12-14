@@ -76,7 +76,6 @@ describe('ClashControl', () => {
       defense: 28,
       move: 3,
       range: 'circular',
-      description: 'the guardian of the Alderwyn gem',
       strength: 150,
     });
 

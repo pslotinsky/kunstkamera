@@ -7,6 +7,7 @@ import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
 import { closeOnEscape } from '@/ui/common/closeOnEscape';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { SearchReportDismissedEvent } from './SearchReportDismissedEvent';
 
@@ -30,7 +31,7 @@ export class SearchReportView extends View<SearchReportContext> {
             type="button"
             @click=${() => this.publish(new SearchReportDismissedEvent())}
           >
-            Close
+            ${localization.text.common.close}
           </button>
         </footer>
       </section>
@@ -39,12 +40,18 @@ export class SearchReportView extends View<SearchReportContext> {
 
   public showReport(event: SearchReportedEvent): void {
     const { province, units } = event;
-    const house = province.family?.name ?? '';
+    const messages = localization.text.reports.search;
+    const house = province.family
+      ? localization.name(province.family.name)
+      : '';
 
-    this.title.textContent = `Spy report: ${province} (${house})`;
+    this.title.textContent = messages.title(
+      localization.province(province),
+      house,
+    );
     this.units.innerHTML = units.length
       ? units.map((unit) => this.renderUnit(unit)).join('')
-      : `<p class="${styles.empty}">No Fifth Units stationed there.</p>`;
+      : `<p class="${styles.empty}">${messages.noUnits}</p>`;
     this.element.classList.remove(styles.hidden!);
     this.closeButton.focus();
   }
@@ -65,9 +72,9 @@ export class SearchReportView extends View<SearchReportContext> {
     return `
       <div class="${styles.unit}">
         <img class="${styles.portrait}" src="${getFifthUnitPortraitUrl(unit)}" alt="" />
-        <span class="${styles.name}">${unit.name}</span>
+        <span class="${styles.name}">${localization.name(unit.name)}</span>
         <span class="${styles.strength}">
-          <img class="${styles.strengthIcon}" src="${troopsIconUrl}" alt="Strength" />${unit.strength}
+          <img class="${styles.strengthIcon}" src="${troopsIconUrl}" alt="${localization.text.reports.search.strength}" />${unit.strength}
         </span>
       </div>
     `;

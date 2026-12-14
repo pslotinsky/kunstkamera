@@ -8,6 +8,7 @@ import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { closeOnEscape } from '@/ui/common/closeOnEscape';
 import type { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AnswerChosenEvent } from './AnswerChosenEvent';
 import { RefugeCancelledEvent } from './RefugeCancelledEvent';
@@ -15,11 +16,7 @@ import { RefugeConfirmedEvent } from './RefugeConfirmedEvent';
 
 import styles from './DefenseDialog.module.scss';
 
-const ANSWERS: readonly { answer: DefenderAnswer; label: string }[] = [
-  { answer: 'fight', label: 'Fight' },
-  { answer: 'retreat', label: 'Retreat' },
-  { answer: 'surrender', label: 'Surrender' },
-];
+const ANSWERS: readonly DefenderAnswer[] = ['fight', 'retreat', 'surrender'];
 
 export interface DefenseDialogContext {
   readonly world: World;
@@ -40,6 +37,8 @@ export class DefenseDialogView extends View<
   protected readonly rootClass = styles.root!;
 
   public get template(): TemplateResult {
+    const messages = localization.text.reports.defense;
+
     return html`
       <section class="${styles.root} ${styles.hidden}" data-overlay
         role="dialog" aria-modal="true" aria-labelledby="defense-heading">
@@ -48,19 +47,19 @@ export class DefenseDialogView extends View<
         <p class=${styles.line} data-garrison></p>
         <div class=${styles.part} data-answering>
           <label class=${styles.field}>
-            <span class=${styles.label}>Fifth Unit</span>
+            <span class=${styles.label}>${messages.fifthUnit}</span>
             <span class=${styles.picker}>${this.views.unit.template}</span>
           </label>
           <div class=${styles.answers}>
             ${ANSWERS.map(
-              ({ answer, label }) => html`
+              (answer) => html`
                 <button
                   class=${styles.answer}
                   type="button"
                   data-answer=${answer}
                   @click=${() => this.publish(new AnswerChosenEvent(answer))}
                 >
-                  ${label}
+                  ${messages[answer]}
                 </button>
               `,
             )}
@@ -68,7 +67,7 @@ export class DefenseDialogView extends View<
         </div>
         <div class="${styles.part} ${styles.hidden}" data-fleeing>
           <label class=${styles.field}>
-            <span class=${styles.label}>Flee to</span>
+            <span class=${styles.label}>${messages.fleeTo}</span>
             <span class=${styles.picker}>${this.views.refuge.template}</span>
           </label>
           <div class=${styles.answers}>
@@ -78,7 +77,7 @@ export class DefenseDialogView extends View<
               data-back
               @click=${() => this.publish(new RefugeCancelledEvent())}
             >
-              Back
+              ${localization.text.common.back}
             </button>
             <button
               class=${styles.answer}
@@ -86,7 +85,7 @@ export class DefenseDialogView extends View<
               data-flee
               @click=${() => this.publish(new RefugeConfirmedEvent())}
             >
-              Flee
+              ${messages.flee}
             </button>
           </div>
         </div>
@@ -97,11 +96,18 @@ export class DefenseDialogView extends View<
   public askForAnswer(invasion: Invasion): void {
     const { attacker, source, target } = invasion;
     const { troops, food } = target.resources;
-    const house = source.family?.name ?? '';
+    const messages = localization.text.reports.defense;
+    const house = source.family ? localization.name(source.family.name) : '';
+    const province = localization.name(target.name);
 
-    this.title.textContent = `${target.name} is attacked`;
-    this.attacker.textContent = `${attacker.commander.name} of ${house} marches from ${source.name} with ${attacker.troops} troops.`;
-    this.garrison.textContent = `${target.name}: ${troops} troops, ${food} food.`;
+    this.title.textContent = messages.attacked(province);
+    this.attacker.textContent = messages.marches(
+      localization.name(attacker.commander.name),
+      house,
+      localization.name(source.name),
+      attacker.troops,
+    );
+    this.garrison.textContent = messages.garrison(province, troops, food);
 
     for (const button of this.answerButtons) {
       const answer = button.dataset.answer as DefenderAnswer;

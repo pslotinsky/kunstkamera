@@ -8,6 +8,7 @@ import { TurnReleasedEvent } from '@/core/events/TurnReleasedEvent';
 import { TurnHold } from '@/core/TurnHold';
 import { Control } from '@/lib/Control';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { BattleReportClosedEvent } from '@/ui/screens/StrategyScreen/BattleReport/BattleReportClosedEvent';
 
 import { CaptiveDialogToggledEvent } from './CaptiveDialogToggledEvent';
@@ -137,7 +138,9 @@ export class CaptiveDialogControl extends Control<CaptiveDialogView> {
         this.view.showDisposals(
           captive,
           this.judge.canRecruit(captive),
-          `${captive.house.name} refused the ransom`,
+          localization.text.reports.captive.ransomRefused(
+            localization.name(captive.house.name),
+          ),
         );
       }
     }

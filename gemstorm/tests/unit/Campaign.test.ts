@@ -736,7 +736,6 @@ describe('Campaign completion through game actions', () => {
 
     world.date = new CalendarDate(rival.ruler.birth.year + 75, 1);
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    // Only the rival is due to die.
     vi.spyOn(world.player.ruler, 'getDeathRisk').mockReturnValue(0);
     const lifecycle = new LifecycleCommand(context);
 

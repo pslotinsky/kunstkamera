@@ -5,6 +5,7 @@ import type { WorldMap } from '@/core/domain/WorldMap';
 import { WorldFactory } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
+import { localization } from '@/ui/common/i18n/i18n';
 import { ScenarioMapControl } from '@/ui/screens/NewGameScreen/ScenarioMap/ScenarioMapControl';
 import { TileSelectedEvent } from '@/ui/screens/NewGameScreen/TileGrid/events/TileSelectedEvent';
 import { TileGridControl } from '@/ui/screens/NewGameScreen/TileGrid/TileGridControl';
@@ -106,7 +107,7 @@ export class FamilySelectControl extends Control<
     return {
       key: family.name,
       image: getFamilyCrestUrl(family),
-      label: family.name,
+      label: localization.name(family.name),
     };
   }
 }

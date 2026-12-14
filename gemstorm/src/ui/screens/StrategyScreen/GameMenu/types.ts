@@ -12,7 +12,7 @@ export interface GameMenuContext {
   readonly sounds: SoundBoard;
   readonly world: World;
   readonly saves: GameSaves;
-  readonly saveBlockReason: () => string | undefined;
+  readonly isSaveBlocked: () => boolean;
 }
 
 export type GameMenuControls = {

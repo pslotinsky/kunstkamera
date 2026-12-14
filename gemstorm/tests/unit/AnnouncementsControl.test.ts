@@ -16,6 +16,7 @@ import { SuccessionReportedEvent } from '@/core/events/SuccessionReportedEvent';
 import { TurnEndedEvent } from '@/core/events/TurnEndedEvent';
 import { UnitDesertedEvent } from '@/core/events/UnitDesertedEvent';
 import { VassalOfferedEvent } from '@/core/events/VassalOfferedEvent';
+import { localization } from '@/ui/common/i18n/i18n';
 import styles from '@/ui/screens/StrategyScreen/Announcements/Announcements.module.scss';
 import { AnnouncementsControl } from '@/ui/screens/StrategyScreen/Announcements/AnnouncementsControl';
 import { CaptiveDialogToggledEvent } from '@/ui/screens/StrategyScreen/CaptiveDialog/CaptiveDialogToggledEvent';
@@ -136,7 +137,9 @@ describe('AnnouncementsControl', () => {
       expect(screen.shown()).toBe(false);
       announce(screen.myProvince);
       expect(screen.shown()).toBe(true);
-      expect(screen.text()).toContain(definition.description);
+      expect(screen.text()).toContain(
+        localization.event(definition.id)?.description,
+      );
     },
   );
 

@@ -3,6 +3,7 @@ import { html, type TemplateResult } from 'lit-html';
 import type { Advisor } from '@/core/domain/Advisor';
 import { View } from '@/lib/View';
 import { getAdvisorPortraitUrl } from '@/ui/common/art/getAdvisorPortraitUrl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import styles from './AdvisorPreview.module.scss';
 
@@ -25,9 +26,15 @@ export class AdvisorPreviewView extends View {
   public showAdvisor(advisor: Advisor): void {
     this.query<HTMLImageElement>('[data-portrait]').src =
       getAdvisorPortraitUrl(advisor);
-    this.query('[data-advisor-name]').textContent = advisor.name;
-    this.query('[data-advisor-title]').textContent = advisor.title;
-    this.query('[data-saying]').textContent = `“${advisor.saying}”`;
+    this.query('[data-advisor-name]').textContent = localization.name(
+      advisor.name,
+    );
+    const text = localization.advisor(advisor.name);
+
+    this.query('[data-advisor-title]').textContent = text?.title ?? '';
+    this.query('[data-saying]').textContent = localization.text.title.saying(
+      text?.saying ?? '',
+    );
   }
 
   private query<ElementType extends Element = HTMLElement>(

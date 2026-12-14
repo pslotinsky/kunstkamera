@@ -6,6 +6,7 @@ import { View } from '@/lib/View';
 import { isDefined } from '@/lib/value/isDefined';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
 import { hideBrokenImage } from '@/ui/common/art/hideBrokenImage';
+import { localization } from '@/ui/common/i18n/i18n';
 import { OptionsChosenEvent } from '@/ui/common/Options/events/OptionsChosenEvent';
 
 import { ContinueChosenEvent } from './events/ContinueChosenEvent';
@@ -17,8 +18,6 @@ import type { TitleScreenContext, TitleScreenViews } from './types';
 
 import styles from './TitleScreen.module.scss';
 
-const STORAGE_UNAVAILABLE = 'Saved games are unavailable in this browser.';
-
 export class TitleScreenView extends View<
   TitleScreenContext,
   TitleScreenViews
@@ -27,18 +26,19 @@ export class TitleScreenView extends View<
 
   public get template(): TemplateResult {
     const { views } = this;
+    const text = localization.text.title;
 
     return html`
-      <main class=${styles.root} aria-label="Gemstorm title screen">
+      <main class=${styles.root} aria-label=${text.screenLabel}>
         ${views.scene.template}
         <div class=${styles.frame} aria-hidden="true"></div>
         <section class=${styles.menu} aria-labelledby="game-title" data-title-menu hidden>
           <h1 id="game-title" class=${styles.title}>Gemstorm</h1>
-          <nav class=${styles.nav} aria-label="Main menu">
+          <nav class=${styles.nav} aria-label=${text.mainMenu}>
             <button class="${styles.menuButton} ${styles.continueButton}" data-continue hidden
               @click=${() => this.publish(new ContinueChosenEvent())}>
               <span class=${styles.continueText}>
-                <span>Continue</span>
+                <span>${text.continue}</span>
                 <span class=${styles.continueDetails} data-continue-details></span>
               </span>
               <img class=${styles.continueCrest} data-continue-crest alt=""
@@ -46,15 +46,15 @@ export class TitleScreenView extends View<
             </button>
             <button class=${styles.menuButton} data-new-game
               @click=${() => this.publish(new NewGameChosenEvent())}>
-              New Game
+              <span class=${styles.menuLabel}>${text.newGame}</span>
             </button>
             <button class=${styles.menuButton} data-load-game hidden
               @click=${() => this.publish(new LoadGameChosenEvent())}>
-              Load Game
+              <span class=${styles.menuLabel}>${text.loadGame}</span>
             </button>
             <button class=${styles.menuButton}
               @click=${() => this.publish(new OptionsChosenEvent())}>
-              Options
+              <span class=${styles.menuLabel}>${text.options}</span>
             </button>
           </nav>
           <p class=${styles.status} role="status" data-title-message></p>
@@ -62,15 +62,15 @@ export class TitleScreenView extends View<
         ${views.prologue.template}
         <dialog class=${styles.dialog} aria-labelledby="load-game-heading" data-load-picker
           @close=${() => this.handleLoadPickerClose()}>
-          <h2 id="load-game-heading" class=${styles.heading}>Load Game</h2>
+          <h2 id="load-game-heading" class=${styles.heading}>${text.loadGame}</h2>
           ${views.saveSlots.template}
           ${views.saveDetails.template}
           <p class=${styles.loadMessage} role="status" data-load-message></p>
           <div class=${styles.actions}>
             <button class=${styles.action} data-load-back
-              @click=${() => this.closeLoadPicker()}>Back</button>
+              @click=${() => this.closeLoadPicker()}>${localization.text.common.back}</button>
             <button class=${styles.action} data-confirm-load disabled
-              @click=${() => this.publish(new LoadConfirmedEvent())}>Load</button>
+              @click=${() => this.publish(new LoadConfirmedEvent())}>${text.load}</button>
           </div>
         </dialog>
         ${views.options.template}
@@ -105,7 +105,9 @@ export class TitleScreenView extends View<
 
     this.button('[data-continue]').hidden = !isDefined(newest);
     this.button('[data-load-game]').hidden = !hasSaves;
-    this.showTitleMessage(isBlocked ? STORAGE_UNAVAILABLE : '');
+    this.showTitleMessage(
+      isBlocked ? localization.text.title.storageUnavailable : '',
+    );
 
     if (isDefined(newest)) {
       this.showContinueSummary(newest);
@@ -160,11 +162,20 @@ export class TitleScreenView extends View<
       '[data-continue-crest]',
     )!;
 
+    const text = localization.text.title;
+    const house = localization.name(family);
+    const moment = localization.date(date);
+
     crest.hidden = false;
     crest.src = getFamilyCrestUrl({ name: family });
-    this.find('[data-continue-details]').textContent = `${family} · ${date}`;
-    this.button('[data-continue]').ariaLabel =
-      `Continue: House ${family}, ${date}`;
+    this.find('[data-continue-details]').textContent = text.continueDetails(
+      house,
+      moment,
+    );
+    this.button('[data-continue]').ariaLabel = text.continueLabel(
+      house,
+      moment,
+    );
   }
 
   private handleLoadPickerClose(): void {

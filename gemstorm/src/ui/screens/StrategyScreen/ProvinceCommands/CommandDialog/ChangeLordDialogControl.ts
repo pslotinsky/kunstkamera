@@ -2,6 +2,7 @@ import type { ChangeLordCommand } from '@/core/commands/province/ChangeLordComma
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import {
   ChangeLordDialogView,
@@ -34,7 +35,7 @@ export class ChangeLordDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Which province?';
+    return localization.text.commands.whichProvince;
   }
 
   public override pickTarget(province: Province): void {
@@ -167,10 +168,10 @@ export class ChangeLordDialogControl extends CommandDialogControl<
   private buildLords(target: Province): MovableLord[] {
     return this.findSwapProvinces(target).map((province) => ({
       provinceNumber: province.number,
-      name:
+      lord:
         province.isHome || province.hasLord
-          ? (province.governor?.name ?? 'No lord')
-          : 'No lord',
+          ? province.governor?.name
+          : undefined,
       from: province.name,
       selected: this.isSelected(String(province.number)),
     }));

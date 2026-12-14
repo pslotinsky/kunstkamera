@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit-html';
 
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AdviceChosenEvent } from './AdviceChosenEvent';
 import { MenuChosenEvent } from './MenuChosenEvent';
@@ -20,7 +21,7 @@ export class GamePanelView extends View<GamePanelContext, GamePanelViews> {
             data-action="menu"
             @click=${() => this.publish(new MenuChosenEvent())}>
             <span class=${styles.barIcon} aria-hidden="true">☰</span>
-            Menu
+            ${localization.text.commands.panel.menu}
           </button>
         </header>
         ${this.views.provinceInfo.template}
@@ -43,14 +44,15 @@ export class GamePanelView extends View<GamePanelContext, GamePanelViews> {
 
   private renderAdviceButton(): TemplateResult | typeof nothing {
     const { advisor } = this.context.world.campaign;
+    const text = localization.text.commands.panel;
 
     return advisor
       ? html`
           <button class=${styles.barButton} type="button" data-action="advice"
-            title=${`Ask ${advisor.name} for advice`} disabled
+            title=${text.askAdvisor(localization.name(advisor.name))} disabled
             @click=${() => this.publish(new AdviceChosenEvent())}>
             <span class=${styles.barIcon} aria-hidden="true">?</span>
-            Advisor
+            ${text.advisor}
           </button>
         `
       : nothing;

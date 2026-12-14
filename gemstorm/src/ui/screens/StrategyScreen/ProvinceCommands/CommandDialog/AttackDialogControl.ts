@@ -6,6 +6,7 @@ import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
 import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
 import { toUnitOptions } from '@/ui/common/Dropdown/dropdown-options';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { AttackDialogView } from './AttackDialogView';
@@ -48,7 +49,7 @@ export class AttackDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Attack where?';
+    return localization.text.commands.attack.where;
   }
 
   public override pickTarget(province: Province): void {

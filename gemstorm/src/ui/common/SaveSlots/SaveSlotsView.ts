@@ -6,6 +6,7 @@ import { View } from '@/lib/View';
 import { isDefined } from '@/lib/value/isDefined';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
 import { hideBrokenImage } from '@/ui/common/art/hideBrokenImage';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { SaveSlotSelectedEvent } from './events/SaveSlotSelectedEvent';
 
@@ -15,16 +16,7 @@ export interface SaveSlotsContext {
   readonly canChoose: (slot: SaveSlot) => boolean;
 }
 
-type UnusableStatus = Exclude<SaveSlot['status'], 'ready'>;
-
 export class SaveSlotsView extends View<SaveSlotsContext> {
-  private static readonly LABELS: Record<UnusableStatus, string> = {
-    empty: 'Empty',
-    damaged: 'Unreadable save',
-    unsupported: 'Unsupported version',
-    unavailable: 'Storage unavailable',
-  };
-
   protected readonly rootClass = styles.slots!;
 
   public get template(): TemplateResult {
@@ -50,24 +42,25 @@ export class SaveSlotsView extends View<SaveSlotsContext> {
 
   private renderSlot(slot: SaveSlot, selected?: SlotNumber): TemplateResult {
     const { number, status } = slot;
+    const text = localization.text.title;
     const label =
       status === 'ready'
         ? this.renderCampaign(slot.summary)
-        : SaveSlotsView.LABELS[status];
+        : text.slotStatus[status];
     const pressed = isDefined(selected) ? number === selected : nothing;
 
     return html`<button class=${styles.slot} type="button" data-slot=${number}
       aria-pressed=${pressed} ?disabled=${!this.context.canChoose(slot)}
       @click=${() => this.publish(new SaveSlotSelectedEvent(slot))}>
-      <span>Slot ${number}</span> ${label}
+      <span>${text.slot(number)}</span> ${label}
     </button>`;
   }
 
   private renderCampaign({ family, date }: SaveSummary): TemplateResult {
     return html`<span class=${styles.campaign}>
-      <img class=${styles.crest} src=${getFamilyCrestUrl({ name: family })} alt=${family}
+      <img class=${styles.crest} src=${getFamilyCrestUrl({ name: family })} alt=${localization.name(family)}
         @error=${hideBrokenImage} />
-      <span class=${styles.date}>${date}</span>
+      <span class=${styles.date}>${localization.date(date)}</span>
     </span>`;
   }
 }

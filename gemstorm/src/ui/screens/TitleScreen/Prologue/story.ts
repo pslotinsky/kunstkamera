@@ -1,21 +1,25 @@
+import { localization } from '@/ui/common/i18n/i18n';
+import type { Prose } from '@/ui/common/i18n/prose';
+
 export type PrologueAct = 'night' | 'oath' | 'storm' | 'dawn';
+
+type StoryAct = Exclude<PrologueAct, 'night'>;
 
 export interface StoryBeat {
   readonly act: PrologueAct;
-  readonly text: string;
+  readonly prose: Prose;
+}
+
+class ToldBeat implements StoryBeat {
+  public constructor(public readonly act: StoryAct) {}
+
+  public get prose(): Prose {
+    return localization.story(localization.text.title.story[this.act]);
+  }
 }
 
 export const STORY: readonly StoryBeat[] = [
-  {
-    act: 'oath',
-    text: 'Malrec of Varrengard swore to keep the seven Gems for all of Aureth. Instead he bent their power to his will, and the island groaned under his rule.',
-  },
-  {
-    act: 'storm',
-    text: 'Then the Gemstorm broke. Wind and lightning tore the Gems from Malrec’s hands and scattered them across the island.',
-  },
-  {
-    act: 'dawn',
-    text: 'Rival houses claimed the fallen Gems and called their Guardians to battle. The war for Aureth had begun.',
-  },
+  new ToldBeat('oath'),
+  new ToldBeat('storm'),
+  new ToldBeat('dawn'),
 ];

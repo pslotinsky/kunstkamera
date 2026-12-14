@@ -115,7 +115,7 @@
   width: 100%;
   height: 0;
   margin: 0;
-  padding: var(--rule-space) 0;
+  padding: 1.5rem 0;
   overflow: visible;
   border: none;
 
@@ -225,10 +225,19 @@
   }
 }
 
-@mixin label {
+@mixin small-caps($tracking: var(--tracking-label)) {
   font-variant: small-caps;
+  letter-spacing: $tracking;
+
+  &:lang(ru) {
+    letter-spacing: normal;
+  }
+}
+
+@mixin label {
+  @include small-caps;
+
   font-weight: 500;
-  letter-spacing: var(--tracking-label);
 }
 
 @mixin engraved {

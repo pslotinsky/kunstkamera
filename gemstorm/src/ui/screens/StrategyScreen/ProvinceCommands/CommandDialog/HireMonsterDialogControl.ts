@@ -4,7 +4,7 @@ import type {
 } from '@/core/commands/province/HireMonsterCommand';
 import type { HiredUnit } from '@/core/domain/HiredUnit';
 import type { World } from '@/core/domain/World';
-import { capitalize } from '@/lib/string/capitalize';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogControl } from './CommandDialogControl';
 import { HireModeSelectedEvent } from './HireModeSelectedEvent';
@@ -80,7 +80,7 @@ export class HireMonsterDialogControl extends CommandDialogControl<
     return province && unit
       ? {
           unit,
-          actionLabel: capitalize(this.mode),
+          actionLabel: localization.text.commands.hireMonster.modes[this.mode],
           enabled:
             this.mode === 'dismiss' || province.resources.gold >= unit.cost,
         }

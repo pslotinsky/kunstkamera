@@ -1,0 +1,46 @@
+export const title = {
+  screenLabel: 'Gemstorm title screen',
+  mainMenu: 'Main menu',
+  continue: 'Continue',
+  newGame: 'New Game',
+  loadGame: 'Load Game',
+  options: 'Options',
+  load: 'Load',
+  storageUnavailable: 'Saved games are unavailable in this browser.',
+  loadFailed: 'This saved game could not be loaded.',
+  continueDetails: (house: string, date: string): string =>
+    `${house} · ${date}`,
+  continueLabel: (house: string, date: string): string =>
+    `Continue: House ${house}, ${date}`,
+  prologue: 'Prologue',
+  pressAnyKey: 'Press any key',
+  pressAnyKeyToSkip: 'Press any key to skip',
+  developedBy: 'Developed by',
+  story: {
+    oath: '{Malrec} of {Varrengard} swore to keep the seven Gems for all of Aureth. Instead he bent their power to his will, and the island groaned under his rule.',
+    storm:
+      'Then the Gemstorm broke. Wind and lightning tore the Gems from {Malrec}’s hands and scattered them across the island.',
+    dawn: 'Rival houses claimed the fallen Gems and called their Guardians to battle. The war for Aureth had begun.',
+  },
+  slot: (number: number): string => `Slot ${number}`,
+  slotStatus: {
+    empty: 'Empty',
+    damaged: 'Unreadable save',
+    unsupported: 'Unsupported version',
+    unavailable: 'Storage unavailable',
+  },
+  savedAt: (moment: string): string => `Saved ${moment}`,
+  chooseScenario: 'Choose Scenario',
+  chooseFamily: 'Choose Family',
+  chooseAdvisor: 'Choose Advisor',
+  next: 'Next',
+  begin: 'Begin',
+  age: (years: number): string => `Age ${years}`,
+  vassals: (count: number): string => `${count} vassals`,
+  stats: {
+    intelligence: 'INT',
+    war: 'WAR',
+    charisma: 'CHA',
+  },
+  saying: (saying: string): string => `“${saying}”`,
+};

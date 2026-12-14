@@ -1,16 +1,12 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { TradeDirection } from '@/core/commands/province/TradeCommand';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
 
 import styles from './CommandDialog.module.scss';
-
-const TITLES: Record<TradeDirection, string> = {
-  buy: 'Buy food',
-  sell: 'Sell food',
-};
 
 interface TradeDialogContext {
   readonly name: string;
@@ -21,7 +17,9 @@ export class TradeDialogView extends CommandDialogView<
   { amount: AmountFieldView }
 > {
   public showDirection(direction: TradeDirection | undefined): void {
-    this.title.textContent = direction ? TITLES[direction] : '';
+    this.title.textContent = direction
+      ? localization.text.commands.trade.titles[direction]
+      : '';
   }
 
   public setRange(
@@ -29,13 +27,13 @@ export class TradeDialogView extends CommandDialogView<
     minimum: number,
     maximum: number,
   ): void {
-    const prompt =
-      direction === 'sell' ? 'Sell how much Food' : 'Spend how much Gold';
+    const text = localization.text.commands.trade;
+    const prompt = direction === 'sell' ? text.sellRange : text.buyRange;
 
     this.range.textContent =
       maximum >= minimum && maximum > 0
-        ? `${prompt} (${minimum}–${maximum})?`
-        : 'No trade available';
+        ? prompt(minimum, maximum)
+        : text.unavailable;
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -55,14 +53,14 @@ export class TradeDialogView extends CommandDialogView<
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

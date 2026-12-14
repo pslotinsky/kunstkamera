@@ -6,6 +6,7 @@ import type {
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -17,15 +18,7 @@ import {
 
 const RESOURCES: readonly TransportedResource[] = ['gold', 'food'];
 
-const DIRECTIONS: readonly { value: TransportDirection; label: string }[] = [
-  { value: 'send', label: 'Send' },
-  { value: 'receive', label: 'Receive' },
-];
-
-const QUESTIONS: Record<TransportDirection, string> = {
-  send: 'Transport to where?',
-  receive: 'Transport from where?',
-};
+const DIRECTIONS: readonly TransportDirection[] = ['send', 'receive'];
 
 export class TransportDialogControl extends CommandDialogControl<
   TransportDialogView,
@@ -53,9 +46,15 @@ export class TransportDialogControl extends CommandDialogControl<
       return undefined;
     }
 
+    const text = localization.text.commands.transport;
+    const choices = DIRECTIONS.map((value) => ({
+      value,
+      label: text.directions[value],
+    }));
+
     return new CommandStep(
-      this.direction ? QUESTIONS[this.direction] : 'Send or receive?',
-      DIRECTIONS,
+      this.direction ? text.questions[this.direction] : text.sendOrReceive,
+      choices,
       this.direction,
     );
   }

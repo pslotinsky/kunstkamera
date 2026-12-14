@@ -5,10 +5,10 @@ import troopsIconUrl from '@/assets/icons/troops.webp';
 import type { HireMode } from '@/core/commands/province/HireMonsterCommand';
 import type { RangePattern } from '@/core/domain/FifthUnit';
 import type { HiredUnit } from '@/core/domain/HiredUnit';
-import { capitalize } from '@/lib/string/capitalize';
 import { isDefined } from '@/lib/value/isDefined';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
 import { unitPreview } from '@/ui/common/art/unitPreview';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogView } from './CommandDialogView';
 import { HireModeSelectedEvent } from './HireModeSelectedEvent';
@@ -23,15 +23,7 @@ export interface UnitDetail {
   readonly enabled: boolean;
 }
 
-const MODES: { readonly mode: HireMode; readonly label: string }[] = [
-  { mode: 'hire', label: 'Hire' },
-  { mode: 'dismiss', label: 'Dismiss' },
-];
-
-const EMPTY: Record<HireMode, string> = {
-  hire: 'Nothing to hire here.',
-  dismiss: 'No units to dismiss.',
-};
+const MODES: readonly HireMode[] = ['hire', 'dismiss'];
 
 export class HireMonsterDialogView extends CommandDialogView {
   protected override readonly rootClass = styles.root!;
@@ -46,13 +38,14 @@ export class HireMonsterDialogView extends CommandDialogView {
       button.classList.toggle(styles.selected!, button.dataset.mode === mode);
     }
 
-    this.actionButton.textContent = capitalize(mode);
+    this.actionButton.textContent =
+      localization.text.commands.hireMonster.modes[mode];
   }
 
   public showUnits(units: readonly HiredUnit[], mode: HireMode): void {
     this.units.innerHTML = units.length
       ? units.map((unit) => this.renderUnit(unit)).join('')
-      : `<p class=${styles.empty}>${EMPTY[mode]}</p>`;
+      : `<p class=${styles.empty}>${localization.text.commands.hireMonster.empty[mode]}</p>`;
   }
 
   public focusUnit(name: string): void {
@@ -79,16 +72,18 @@ export class HireMonsterDialogView extends CommandDialogView {
   }
 
   protected renderBody(): TemplateResult {
+    const text = localization.text.commands.hireMonster;
+
     return html`
-      <h2 class=${styles.title}>Hire Monster</h2>
+      <h2 class=${styles.title}>${text.title}</h2>
       <div class=${styles.modes}>
         ${MODES.map(
-          ({ mode, label }) => html`<button
+          (mode) => html`<button
             class=${styles.mode}
             type="button"
             data-mode=${mode}
           >
-            ${label}
+            ${text.modes[mode]}
           </button>`,
         )}
       </div>
@@ -96,39 +91,43 @@ export class HireMonsterDialogView extends CommandDialogView {
       <div class=${styles.detail} data-detail></div>
       <footer class=${styles.footer}>
         <button class=${styles.action} type="button" data-act disabled>
-          Hire
+          ${text.modes.hire}
         </button>
         <button class=${styles.back} type="button" @click=${() => this.cancel()}>
-          Back
+          ${localization.text.common.back}
         </button>
       </footer>
     `;
   }
 
   private renderUnit(unit: HiredUnit): string {
+    const text = localization.text.commands.hireMonster;
+
     return `
       <button class=${styles.unit} type="button" data-unit="${unit.name}">
         <img class=${styles.thumb} src="${getFifthUnitPortraitUrl(unit)}" alt="" />
-        <span class=${styles.unitName}>${unit.name}</span>
-        <span class=${styles.cost}><img class=${styles.costIcon} src="${goldIconUrl}" alt="gold" />${unit.cost}</span>
+        <span class=${styles.unitName}>${localization.name(unit.name)}</span>
+        <span class=${styles.cost}><img class=${styles.costIcon} src="${goldIconUrl}" alt="${text.gold}" />${unit.cost}</span>
       </button>
     `;
   }
 
   private renderDetail(detail: UnitDetail): string {
     const { unit } = detail;
+    const text = localization.text.commands.hireMonster;
+    const name = localization.name(unit.name);
 
     return `
       <div class=${styles.top}>
-        <img class=${styles.portrait} src="${getFifthUnitPortraitUrl(unit)}" alt="${unit.name}" />
+        <img class=${styles.portrait} src="${getFifthUnitPortraitUrl(unit)}" alt="${name}" />
         <div class=${styles.info}>
-          <h2 class=${styles.name}>${unit.name}</h2>
-          <span class=${styles.kind}>${capitalize(unit.category)}</span>
+          <h2 class=${styles.name}>${name}</h2>
+          <span class=${styles.kind}>${text.categories[unit.category]}</span>
           <div class=${styles.facts}>
-            <span class=${styles.fact}><img class=${styles.factIcon} src="${troopsIconUrl}" alt="Strength" />${unit.strength}</span>
-            <span class=${styles.fact}><img class=${styles.factIcon} src="${goldIconUrl}" alt="Cost" />${unit.cost}</span>
+            <span class=${styles.fact}><img class=${styles.factIcon} src="${troopsIconUrl}" alt="${text.strength}" />${unit.strength}</span>
+            <span class=${styles.fact}><img class=${styles.factIcon} src="${goldIconUrl}" alt="${text.cost}" />${unit.cost}</span>
           </div>
-          <p class=${styles.description}>${unit.description}</p>
+          <p class=${styles.description}>${localization.description(unit.name)}</p>
         </div>
       </div>
       <div class=${styles.showcase}>
@@ -151,7 +150,7 @@ export class HireMonsterDialogView extends CommandDialogView {
 
     return `
       <div class=${styles.range}>
-        <span class=${styles.label}>Attack range</span>
+        <span class=${styles.label}>${localization.text.commands.hireMonster.attackRange}</span>
         <table class=${styles.grid}>
           <tbody>${rows}</tbody>
         </table>
@@ -160,10 +159,12 @@ export class HireMonsterDialogView extends CommandDialogView {
   }
 
   private renderPreview(unit: HiredUnit): string {
+    const text = localization.text.commands.hireMonster;
+
     return `
       <div class=${styles.previewBox}>
-        <span class=${styles.label}>Preview</span>
-        <img class=${styles.preview} src="${unitPreview(unit)}" alt="${unit.name}" />
+        <span class=${styles.label}>${text.preview}</span>
+        <img class=${styles.preview} src="${unitPreview(unit)}" alt="${localization.name(unit.name)}" />
       </div>
     `;
   }

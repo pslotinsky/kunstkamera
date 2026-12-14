@@ -7,6 +7,7 @@ import { isDefined } from '@/lib/value/isDefined';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
 import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
 import type { DropdownOption } from '@/ui/common/Dropdown/DropdownView';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -56,7 +57,7 @@ export class MoveTroopsDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Move troops where?';
+    return localization.text.commands.moveTroops.where;
   }
 
   public override pickTarget(province: Province): void {
@@ -116,10 +117,10 @@ export class MoveTroopsDialogControl extends CommandDialogControl<
 
   private carryOptions(units: readonly FifthUnit[]): DropdownOption[] {
     return [
-      { value: '', label: 'None' },
+      { value: '', label: localization.text.common.none },
       ...units.map((unit) => ({
         value: unit.name,
-        label: unit.name,
+        label: localization.name(unit.name),
         icon: getFifthUnitPortraitUrl(unit),
         note: String(unit.strength),
       })),

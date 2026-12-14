@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { BattleOutcome } from '@/core/domain/BattleOutcome';
 import { BattleSide } from '@/core/domain/BattleSide';
 import type { Captive } from '@/core/domain/Captive';
+import type { DefenderAnswer } from '@/core/domain/DefensePolicy';
 import type { Province } from '@/core/domain/Province';
 import { BattleReportedEvent } from '@/core/events/BattleReportedEvent';
 import { TurnEndedEvent } from '@/core/events/TurnEndedEvent';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
-import styles from '@/ui/screens/StrategyScreen/BattleReport/BattleReport.module.scss';
 import { BattleReportControl } from '@/ui/screens/StrategyScreen/BattleReport/BattleReportControl';
 
 import {
@@ -28,23 +28,32 @@ function setup() {
   const marven = makeGeneral({ name: 'Marven' });
   const rival = makeFamily({ name: 'Stormmere', ruler: marven });
   const home = makeProvince({ number: 1, family: mine, governor: avar });
-  const target = makeProvince({ number: 22, family: rival, governor: marven });
+  const target = makeProvince({
+    number: 22,
+    name: 'Eastmere',
+    family: rival,
+    governor: marven,
+  });
   const { world, events } = makeWorld([home, target], mine);
   const sounds = new SoundBoard();
 
   function show(
     captive?: Captive,
-    outcome: BattleOutcome = makeOutcome(),
+    outcome: BattleOutcome | null = makeOutcome(),
     refuge?: Province,
+    remotelyCommanded = false,
+    answer: DefenderAnswer = 'fight',
   ): HTMLElement {
     const container = document.createElement('div');
     const control = new BattleReportControl({ world, events, sounds });
     const report = makeInvasionReport({
       source: home,
       target,
+      defending: rival,
       attacker: makeArmy({ commander: avar }),
-      defender: makeArmy({ commander: marven }),
-      outcome,
+      defender: makeArmy({ commander: marven, remotelyCommanded }),
+      answer,
+      outcome: outcome ?? undefined,
       refuge,
     });
 
@@ -80,95 +89,104 @@ function setup() {
   return { show, showWar, sounds, mine, rival, avar, marven };
 }
 
-function getCaptureLine(root: HTMLElement): string | null {
-  return root.querySelector('[data-capture]')!.textContent;
+function readable(node: Element): string {
+  return (node.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
-function isSidesShown(root: HTMLElement): boolean {
-  return !root
-    .querySelector('[data-sides]')!
-    .classList.contains(styles.hidden!);
+function getTitle(root: HTMLElement): string {
+  return readable(root.querySelector('h2')!);
+}
+
+function getSides(root: HTMLElement): string[] {
+  return [...root.querySelectorAll('[data-sides] > div')].map(readable);
+}
+
+function getTroops(root: HTMLElement): string[] {
+  return [...root.querySelectorAll('[data-troops]')].map(readable);
 }
 
 describe('BattleReportControl', () => {
-  it('names a commander you have taken', () => {
-    const { show, mine, rival, marven } = setup();
-    const root = show(
-      makeCaptive({ general: marven, house: rival, captor: mine }),
-    );
-
-    expect(getCaptureLine(root)).toBe('Marven of Stormmere is your prisoner.');
-  });
-
-  it('names a commander the enemy has taken from you', () => {
-    const { show, mine, rival, avar } = setup();
-    const root = show(
-      makeCaptive({ general: avar, house: mine, captor: rival }),
-    );
-
-    expect(getCaptureLine(root)).toBe('Avar is taken by Stormmere.');
-  });
-
-  it('says nothing when no one was taken', () => {
+  it('titles the report with the province fought for', () => {
     const { show } = setup();
 
-    expect(getCaptureLine(show())).toBe('');
+    expect(getTitle(show())).toBe('Battle for Eastmere');
   });
 
-  it('describes where an attacking commander flees after a defeat', () => {
+  it('names the attacker victor when the province falls', () => {
     const { show } = setup();
-    const outcome = makeOutcome({ winner: BattleSide.defender });
-    const refuge = makeProvince({ number: 7, name: 'Pineward' });
 
-    const atHome = show(undefined, outcome);
-    expect(atHome.querySelector('[data-verdict]')!.textContent).toContain(
-      'Avar goes home',
-    );
-
-    const atRefuge = show(undefined, outcome, refuge);
-    expect(atRefuge.querySelector('[data-verdict]')!.textContent).toContain(
-      'Avar flees to Pineward',
-    );
+    expect(getSides(show())).toEqual(['Avar victor', 'Marven defeated']);
   });
 
-  it('omits a defender’s flight when the commander was captured', () => {
-    const { show, mine, rival, marven } = setup();
-    const outcome = makeOutcome();
-    const refuge = makeProvince({ number: 7, name: 'Pineward' });
-    const captive = makeCaptive({
-      general: marven,
-      house: rival,
-      captor: mine,
-    });
+  it('names the defender victor when the province holds', () => {
+    const { show } = setup();
+    const root = show(undefined, makeOutcome({ winner: BattleSide.defender }));
 
-    const escaped = show(undefined, outcome, refuge);
-    expect(escaped.querySelector('[data-verdict]')!.textContent).toContain(
-      'Marven flees to Pineward',
-    );
-
-    const captured = show(captive, outcome, refuge);
-    expect(captured.querySelector('[data-verdict]')!.textContent).not.toContain(
-      'flees',
-    );
+    expect(getSides(root)).toEqual(['Avar defeated', 'Marven victor']);
   });
 
-  it('tells a rival war from the side of its winner', () => {
+  it('marks the commander who was taken prisoner', () => {
+    const { show, mine, rival, avar, marven } = setup();
+    const lost = makeOutcome({ winner: BattleSide.defender });
+
+    expect(
+      getSides(
+        show(makeCaptive({ general: marven, house: rival, captor: mine })),
+      ),
+    ).toEqual(['Avar victor', 'captured Marven defeated']);
+    expect(
+      getSides(
+        show(makeCaptive({ general: avar, house: mine, captor: rival }), lost),
+      ),
+    ).toEqual(['captured Avar defeated', 'Marven victor']);
+  });
+
+  it('shows the house of an army led from afar', () => {
+    const { show } = setup();
+    const held = makeOutcome({ winner: BattleSide.defender });
+    const root = show(undefined, held, undefined, true);
+
+    expect(getSides(root)).toEqual(['Avar defeated', 'Stormmere victor']);
+  });
+
+  it('never speaks to you, whoever won', () => {
+    const { show } = setup();
+    const lost = makeOutcome({ winner: BattleSide.defender });
+
+    expect(show().textContent).not.toMatch(/\byour?\b/i);
+    expect(show(undefined, lost).textContent).not.toMatch(/\byour?\b/i);
+  });
+
+  it('tells a rival war the same way as your own', () => {
     const { showWar } = setup();
     const { root } = showWar();
 
+    expect(getTitle(root)).toBe('Battle for Pineward');
     expect(root.querySelector('[data-war]')!.textContent).toBe(
       'Stormmere attacks Pineward, held by Emberholt.',
     );
-    expect(root.querySelector('[data-verdict]')!.textContent).toBe(
-      'Pineward falls to Stormmere. Marven holds it.',
-    );
+    expect(getSides(root)[0]).toBe('Marven victor');
   });
 
-  it('shows the troops of each side only in a war you fight', () => {
-    const { show, showWar } = setup();
+  it('shows the troops each side brought and kept', () => {
+    const { show } = setup();
+    const outcome = makeOutcome({
+      attackerSurvivors: 37,
+      defenderSurvivors: 19,
+    });
 
-    expect(isSidesShown(show())).toBe(true);
-    expect(isSidesShown(showWar().root)).toBe(false);
+    expect(getTroops(show(undefined, outcome))).toEqual([
+      '200 → 37',
+      '200 → 19',
+    ]);
+  });
+
+  it('says the defender surrendered, its troops untouched', () => {
+    const { show } = setup();
+    const root = show(undefined, null, undefined, false, 'surrender');
+
+    expect(getSides(root)).toEqual(['Avar victor', 'Marven surrendered']);
+    expect(getTroops(root)).toEqual(['200 → 200', '200 → 200']);
   });
 
   it('plays the fanfare when your won war is reported', () => {

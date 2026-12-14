@@ -1,6 +1,7 @@
 import type { Scenario } from '@/config/scenarios';
 import { WorldFactory } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
+import { localization } from '@/ui/common/i18n/i18n';
 import { ScenarioMapControl } from '@/ui/screens/NewGameScreen/ScenarioMap/ScenarioMapControl';
 import { TileSelectedEvent } from '@/ui/screens/NewGameScreen/TileGrid/events/TileSelectedEvent';
 import { TileGridControl } from '@/ui/screens/NewGameScreen/TileGrid/TileGridControl';
@@ -77,7 +78,7 @@ export class ScenarioSelectControl extends Control<
   private toTile(scenario: Scenario): Tile {
     return {
       key: String(scenario.number),
-      label: scenario.name,
+      label: localization.scenario(scenario.number)?.name ?? '',
     };
   }
 }

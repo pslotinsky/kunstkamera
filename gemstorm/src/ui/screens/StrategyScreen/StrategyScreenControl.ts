@@ -6,10 +6,10 @@ import { ProvinceUpdatedEvent } from '@/core/events/ProvinceUpdatedEvent';
 import { TurnStartedEvent } from '@/core/events/TurnStartedEvent';
 import { WarReportedEvent } from '@/core/events/WarReportedEvent';
 import { TurnHold } from '@/core/TurnHold';
-import type { SaveBlocker } from '@/core/WorldEngine';
 import { Control } from '@/lib/Control';
 import type { EventClass } from '@/lib/EventBus';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { PlaqueControl } from '@/ui/common/Plaque/PlaqueControl';
 import { AdviceControl } from '@/ui/screens/StrategyScreen/Advice/AdviceControl';
 import { AnnouncementsControl } from '@/ui/screens/StrategyScreen/Announcements/AnnouncementsControl';
@@ -32,12 +32,6 @@ import { StrategyScreenView } from './StrategyScreenView';
 import type { StrategyScreenContext, StrategyScreenControls } from './types';
 
 const COMPUTER_TURN_MS = 400;
-
-const SAVE_BLOCK_REASONS: Record<SaveBlocker, string> = {
-  'campaign-ended': 'This campaign has ended.',
-  'computer-turn': 'Wait for a province you control.',
-  interruption: 'Finish the current report or decision before saving.',
-};
 
 export class StrategyScreenControl extends Control<
   StrategyScreenView,
@@ -95,7 +89,7 @@ export class StrategyScreenControl extends Control<
         sounds: context.sounds,
         world: context.world,
         saves: context.saves,
-        saveBlockReason: () => this.saveBlockReason,
+        isSaveBlocked: () => this.isSaveBlocked,
       }),
     });
     this.turnHold = new TurnHold(context.events);
@@ -105,12 +99,11 @@ export class StrategyScreenControl extends Control<
     this.controls.gameMenu.onQuit(handler);
   }
 
-  private get saveBlockReason(): string | undefined {
-    const blocker = this.context.saveBlocker();
-
-    return isDefined(blocker)
-      ? SAVE_BLOCK_REASONS[blocker]
-      : this.controls.gamePanel.saveBlockReason;
+  private get isSaveBlocked(): boolean {
+    return (
+      isDefined(this.context.saveBlocker()) ||
+      this.controls.gamePanel.isSaveBlocked
+    );
   }
 
   protected override onMount(): void {
@@ -126,7 +119,7 @@ export class StrategyScreenControl extends Control<
     this.controls.gamePanel.onMenu(() => this.controls.gameMenu.open());
     this.onWorldEvent(MonthStartedEvent, (event) => {
       if (!this.context.world.campaign.isEnded) {
-        this.controls.turnStatus.showTitle(String(event.date));
+        this.controls.turnStatus.showTitle(localization.date(event.date));
       }
     });
     this.onWorldEvent(TurnStartedEvent, (event) => this.handleTurnStart(event));
@@ -156,7 +149,9 @@ export class StrategyScreenControl extends Control<
 
     const { current, turnNumber } = this.context.world.turnQueue;
 
-    this.controls.turnStatus.showTitle(String(this.context.world.date));
+    this.controls.turnStatus.showTitle(
+      localization.date(this.context.world.date),
+    );
 
     if (current) {
       this.showTurn(current, turnNumber);
@@ -172,7 +167,10 @@ export class StrategyScreenControl extends Control<
 
   private showTurn(province: Province, turnNumber: number): void {
     this.controls.turnStatus.showCaption(
-      `Turn ${turnNumber}: ${province.name}`,
+      localization.text.commands.turn.caption(
+        turnNumber,
+        localization.name(province.name),
+      ),
     );
   }
 
@@ -181,9 +179,12 @@ export class StrategyScreenControl extends Control<
     this.inspectsTarget = false;
     this.controls.gamePanel.hideCommands();
     this.showFinalMap();
-    this.controls.turnStatus.showTitle(String(outcome.date));
+    this.controls.turnStatus.showTitle(localization.date(outcome.date));
+    const text = localization.text.commands.turn;
+    const house = localization.name(outcome.house);
+
     this.controls.turnStatus.showCaption(
-      `${outcome.isVictory ? 'Victory' : 'Defeat'} — ${outcome.house}`,
+      outcome.isVictory ? text.victory(house) : text.defeat(house),
     );
   }
 

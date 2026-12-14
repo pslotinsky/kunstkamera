@@ -1,6 +1,7 @@
 import type { SaveSlot, SlotNumber } from '@/core/saves/GameSaves';
 import { Control } from '@/lib/Control';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { OptionsChosenEvent } from '@/ui/common/Options/events/OptionsChosenEvent';
 import { OptionsClosedEvent } from '@/ui/common/Options/events/OptionsClosedEvent';
 import { OptionsControl } from '@/ui/common/Options/OptionsControl';
@@ -16,8 +17,6 @@ import { PrologueControl } from './Prologue/PrologueControl';
 import { SceneControl } from './Scene/SceneControl';
 import { TitleScreenView } from './TitleScreenView';
 import type { TitleScreenContext, TitleScreenControls } from './types';
-
-const LOAD_FAILED = 'This saved game could not be loaded.';
 
 type LoadCampaign = (slot: SlotNumber) => boolean;
 
@@ -71,7 +70,20 @@ export class TitleScreenControl extends Control<
     window.addEventListener('storage', () => this.refreshWhileVisible(), {
       signal: this.signal,
     });
-    this.openWithIntro();
+    this.open();
+  }
+
+  private open(): void {
+    const opening = this.context.opening ?? 'intro';
+
+    if (opening === 'intro') {
+      this.openWithIntro();
+    } else if (opening === 'options') {
+      this.show();
+      this.openOptions();
+    } else {
+      this.hide();
+    }
   }
 
   private openWithIntro(): void {
@@ -131,7 +143,7 @@ export class TitleScreenControl extends Control<
 
     if (!isLoaded) {
       this.refreshSaves();
-      this.view.showTitleMessage(LOAD_FAILED);
+      this.view.showTitleMessage(localization.text.title.loadFailed);
     }
   }
 
@@ -156,7 +168,7 @@ export class TitleScreenControl extends Control<
     } else {
       this.refreshSaves();
       this.view.updateLoadPicker(this.slots, this.selected);
-      this.view.showLoadMessage(LOAD_FAILED);
+      this.view.showLoadMessage(localization.text.title.loadFailed);
     }
   }
 }

@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
 import type { SoundChannel } from '@/ui/common/sound/SoundChannel';
 
 import { MuteChangedEvent } from '../events/MuteChangedEvent';
@@ -43,7 +44,7 @@ export class ChannelStripView extends View<ChannelStripContext> {
           </output>
         </div>
         <input id=${sliderId} type="range" class=${styles.slider} data-slider
-          aria-label="${label} volume" min="0" max=${FULL_PERCENT}
+          aria-label=${localization.text.options.volume(label)} min="0" max=${FULL_PERCENT}
           value=${percent}
           @input=${(event: Event) => this.changeVolume(event)}
           @change=${() => this.publish(new VolumeDragEndedEvent())} />

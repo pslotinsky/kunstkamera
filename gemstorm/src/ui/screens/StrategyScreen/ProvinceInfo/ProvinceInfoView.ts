@@ -15,18 +15,19 @@ import { countTo } from '@/lib/dom/countTo';
 import { View } from '@/lib/View';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import styles from './ProvinceInfo.module.scss';
 
 type StatKey = ResourceKey | DevelopmentKey;
 
-const STATS_META: Record<StatKey, { label: string; icon: string }> = {
-  gold: { label: 'Gold', icon: goldIconUrl },
-  food: { label: 'Food', icon: foodIconUrl },
-  troops: { label: 'Troops', icon: troopsIconUrl },
-  loyalty: { label: 'Loyalty', icon: loyaltyIconUrl },
-  cultivation: { label: 'Cultivation', icon: cultivationIconUrl },
-  protection: { label: 'Protection', icon: protectionIconUrl },
+const STAT_ICONS: Record<StatKey, string> = {
+  gold: goldIconUrl,
+  food: foodIconUrl,
+  troops: troopsIconUrl,
+  loyalty: loyaltyIconUrl,
+  cultivation: cultivationIconUrl,
+  protection: protectionIconUrl,
 };
 
 export class ProvinceInfoView extends View {
@@ -118,7 +119,9 @@ export class ProvinceInfoView extends View {
   }
 
   private renderHint(): TemplateResult {
-    return html`<p class=${styles.hint}>Select a province.</p>`;
+    const { selectProvince } = localization.text.commands.info;
+
+    return html`<p class=${styles.hint}>${selectProvince}</p>`;
   }
 
   private renderProvince(province: Province): TemplateResult {
@@ -131,7 +134,14 @@ export class ProvinceInfoView extends View {
 
   private renderDetails(province: Province): TemplateResult {
     return html`
-      ${province.governor ? html`<div class=${styles.governor}></div>` : nothing}
+      ${
+        province.governor
+          ? html`
+            <div class=${styles.governor}></div>
+            <hr class=${styles.divider} />
+          `
+          : nothing
+      }
       ${this.renderStats(province)}
     `;
   }
@@ -146,7 +156,9 @@ export class ProvinceInfoView extends View {
 
   private renderHeaderContent(province: Province): TemplateResult {
     const family = province.family;
-    const familyName = family?.name ?? 'Neutral';
+    const familyName = family
+      ? localization.name(family.name)
+      : localization.text.common.neutral;
 
     return html`
       ${
@@ -154,13 +166,13 @@ export class ProvinceInfoView extends View {
           ? html`<img
               class=${styles.crest}
               src=${getFamilyCrestUrl(family)}
-              alt="${familyName} crest"
+              alt=${localization.text.commands.info.crest(familyName)}
             />`
           : nothing
       }
       <div>
         <h2>${familyName}</h2>
-        <h2>${String(province)}</h2>
+        <h2>${localization.province(province)}</h2>
       </div>
     `;
   }
@@ -170,23 +182,26 @@ export class ProvinceInfoView extends View {
       <img
         class=${styles.portrait}
         src=${getGeneralPortraitUrl(governor)}
-        alt=${governor.name}
+        alt=${localization.name(governor.name)}
       />
-      <h2>${governor.name}</h2>
+      <h2>${localization.name(governor.name)}</h2>
     `;
   }
 
   private renderStats(province: Province): TemplateResult {
+    const text = localization.text.commands.info;
+
     return html`
       <div class=${styles.stats}>
-        ${this.renderColumn('Resources', province.resources)}
-        ${this.renderColumn('Development', province.development)}
+        ${this.renderColumn(text.resources, province.resources)}
+        ${this.renderColumn(text.development, province.development)}
       </div>
     `;
   }
 
   private renderStat(key: StatKey): TemplateResult {
-    const { icon, label } = STATS_META[key];
+    const icon = STAT_ICONS[key];
+    const label = localization.text.commands.stats[key];
 
     return html`
       <p class=${styles.stat} data-stat=${key}>

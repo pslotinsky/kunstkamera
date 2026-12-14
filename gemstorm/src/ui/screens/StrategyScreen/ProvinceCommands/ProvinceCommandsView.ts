@@ -27,6 +27,7 @@ import type {
 import type { WorldCommand } from '@/core/commands/WorldCommand';
 import { TurnEndedEvent } from '@/core/events/TurnEndedEvent';
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import type { CommandStep } from './CommandDialog/CommandStep';
 import { CommandSelectedEvent } from './CommandSelectedEvent';
@@ -118,6 +119,7 @@ export class ProvinceCommandsView extends View<ProvinceCommandsContext> {
   public get template(): TemplateResult {
     return html`
       <section class="${styles.root} ${styles.hidden}">
+        <hr class=${styles.divider} />
         <div class=${styles.tiles}>
           ${this.context.commands.map((group) => this.renderGroupButton(group))}
         </div>
@@ -131,7 +133,7 @@ export class ProvinceCommandsView extends View<ProvinceCommandsContext> {
             disabled
             @click=${() => this.skipTurn()}
           >
-            Skip Turn
+            ${localization.text.commands.turn.skipTurn}
           </button>
         </div>
       </section>
@@ -149,7 +151,7 @@ export class ProvinceCommandsView extends View<ProvinceCommandsContext> {
           this.toggleGroup(event.currentTarget as HTMLButtonElement)}
       >
         <img class=${styles.groupIcon} src=${GROUP_ICONS[group.title]} alt="" />
-        <span>${group.title}</span>
+        <span>${localization.name(group.title)}</span>
       </button>
     `;
   }
@@ -181,7 +183,7 @@ export class ProvinceCommandsView extends View<ProvinceCommandsContext> {
             ? html`<img class=${styles.commandIcon} src=${icon} alt="" />`
             : nothing
         }
-        <span>${command.label}</span>
+        <span>${localization.name(command.label)}</span>
       </button>
     `;
   }

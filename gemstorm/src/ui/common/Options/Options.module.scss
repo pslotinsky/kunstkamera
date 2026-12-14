@@ -33,10 +33,31 @@
   border-bottom: 1px solid var(--trim-dim);
 }
 
-.introToggle {
+.languageRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--trim-dim);
+}
+
+.languages {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.language {
+  @include kit.quiet-button;
+}
+
+.currentLanguage {
+  @include kit.selected;
+}
+
+.introToggle {
+  margin-top: 1.25rem;
 }
 
 .checkbox {

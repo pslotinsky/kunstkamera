@@ -5,6 +5,7 @@ import type { Family } from '@/core/domain/Family';
 import type { General } from '@/core/domain/General';
 import type { Province } from '@/core/domain/Province';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CandidateSelectedEvent } from './CandidateSelectedEvent';
 import { CommandDialogView } from './CommandDialogView';
@@ -12,13 +13,7 @@ import { MissionSelectedEvent } from './MissionSelectedEvent';
 
 import styles from './CommandDialog.module.scss';
 
-const MISSIONS: {
-  readonly mission: NegotiationMission;
-  readonly label: string;
-}[] = [
-  { mission: 'defection', label: 'Defection' },
-  { mission: 'surrender', label: 'Surrender' },
-];
+const MISSIONS: readonly NegotiationMission[] = ['defection', 'surrender'];
 
 export interface Candidate {
   readonly general: General;
@@ -28,7 +23,11 @@ export interface Candidate {
 
 export class NegotiateDialogView extends CommandDialogView {
   public showTarget(target: Province | undefined): void {
-    this.prompt.textContent = target ? `Send an envoy to ${target}` : '';
+    this.prompt.textContent = target
+      ? localization.text.commands.negotiate.title(
+          localization.province(target),
+        )
+      : '';
   }
 
   public showMission(
@@ -54,11 +53,16 @@ export class NegotiateDialogView extends CommandDialogView {
   public showCandidates(candidates: readonly Candidate[]): void {
     this.options.innerHTML = candidates.length
       ? candidates.map((candidate) => this.renderCandidate(candidate)).join('')
-      : `<p class=${styles.prompt}>No one here will hear your envoy.</p>`;
+      : `<p class=${styles.prompt}>${localization.text.commands.negotiate.noOne}</p>`;
   }
 
   public showDemand(family: Family, demander: Family): void {
-    this.options.innerHTML = `<p class=${styles.prompt}>Demand that ${family.name} yield all its lands and gems to ${demander.name}.</p>`;
+    const demand = localization.text.commands.negotiate.demand(
+      localization.name(family.name),
+      localization.name(demander.name),
+    );
+
+    this.options.innerHTML = `<p class=${styles.prompt}>${demand}</p>`;
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -74,17 +78,19 @@ export class NegotiateDialogView extends CommandDialogView {
   }
 
   protected renderBody(): TemplateResult {
+    const { missions } = localization.text.commands.negotiate;
+
     return html`
       <h2 class=${styles.title} data-prompt></h2>
       <div class="${styles.actions} ${styles.hidden}" data-missions>
         ${MISSIONS.map(
-          ({ mission, label }) => html`<button
+          (mission) => html`<button
             class=${styles.button}
             type="button"
             data-mission=${mission}
             @click=${() => this.publish(new MissionSelectedEvent(mission))}
           >
-            ${label}
+            ${missions[mission]}
           </button>`,
         )}
       </div>
@@ -97,14 +103,14 @@ export class NegotiateDialogView extends CommandDialogView {
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;
@@ -115,7 +121,14 @@ export class NegotiateDialogView extends CommandDialogView {
     const { war, charisma } = general.stats;
     const active = selected ? styles.selected : '';
 
-    return `<button class="${styles.button} ${active}" type="button" data-candidate="${general.name}">${general.name} — ${posting} · WAR ${war} CHA ${charisma}</button>`;
+    const label = localization.text.commands.negotiate.candidate(
+      localization.name(general.name),
+      posting,
+      war,
+      charisma,
+    );
+
+    return `<button class="${styles.button} ${active}" type="button" data-candidate="${general.name}">${label}</button>`;
   }
 
   private onPick(event: MouseEvent): void {

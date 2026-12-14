@@ -65,6 +65,10 @@
   }
 }
 
+.menuLabel {
+  text-box: trim-both cap alphabetic;
+}
+
 .continueButton {
   margin-bottom: 14px;
   background-image: linear-gradient(var(--surface-600), var(--surface-700));

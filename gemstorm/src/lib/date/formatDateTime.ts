@@ -1,8 +1,8 @@
-const DATE_TIME = new Intl.DateTimeFormat(undefined, {
+const STYLE: Intl.DateTimeFormatOptions = {
   dateStyle: 'medium',
   timeStyle: 'short',
-});
+};
 
-export function formatDateTime(date: Date | number): string {
-  return DATE_TIME.format(date);
+export function formatDateTime(date: Date | number, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, STYLE).format(date);
 }

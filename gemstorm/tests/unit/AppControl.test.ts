@@ -233,7 +233,7 @@ describe('AppControl', () => {
     pressKey('Enter');
 
     expect(prologue().hidden).toBe(false);
-    expect(typedText()).toBe(STORY[0]!.text.slice(0, 1));
+    expect(typedText()).toBe(STORY[0]!.prose.text.slice(0, 1));
   });
 
   it('types the story out one letter at a time before revealing the title menu', () => {
@@ -245,18 +245,18 @@ describe('AppControl', () => {
     expect(story.hidden).toBe(false);
     expect(document.activeElement).toBe(story);
     expect(menu.hidden).toBe(true);
-    expect(storyText()).toBe(oath!.text);
-    expect(typedText()).toBe(oath!.text.slice(0, 1));
+    expect(storyText()).toBe(oath!.prose.text);
+    expect(typedText()).toBe(oath!.prose.text.slice(0, 1));
 
     vi.advanceTimersByTime(LETTER_MS * 5);
-    expect(typedText()).toBe(oath!.text.slice(0, 6));
+    expect(typedText()).toBe(oath!.prose.text.slice(0, 6));
 
-    advanceUntil(() => storyText() === storm!.text);
+    advanceUntil(() => storyText() === storm!.prose.text);
     expect(document.querySelectorAll('[data-prologue-story] p')).toHaveLength(
       2,
     );
 
-    advanceUntil(() => storyText() === dawn!.text);
+    advanceUntil(() => storyText() === dawn!.prose.text);
     expect(menu.hidden).toBe(true);
 
     advanceUntil(() => story.hidden === true);
@@ -274,7 +274,7 @@ describe('AppControl', () => {
       .mockImplementation(() => {});
     beginStory();
 
-    advanceUntil(() => storyText() === STORY[1]!.text);
+    advanceUntil(() => storyText() === STORY[1]!.prose.text);
     expect(thunder).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(BURST_AT_MS);
@@ -310,12 +310,12 @@ describe('AppControl', () => {
   it('pauses longer after a full stop than between letters', () => {
     beginStory();
     const [oath] = STORY;
-    const stop = oath!.text.indexOf('.') + 1;
+    const stop = oath!.prose.text.indexOf('.') + 1;
 
     advanceUntil(() => typedText().length === stop);
     vi.advanceTimersByTime(LETTER_MS * 3);
 
-    expect(typedText()).toBe(oath!.text.slice(0, stop));
+    expect(typedText()).toBe(oath!.prose.text.slice(0, stop));
   });
 
   it('opens straight on the title menu when the intro is switched off', () => {
@@ -474,9 +474,6 @@ describe('AppControl', () => {
     expect(
       stage().querySelector<HTMLButtonElement>('[data-save]')!.disabled,
     ).toBe(true);
-    expect(stage().querySelector('#save-block-reason')?.textContent).toContain(
-      'current order',
-    );
     button('Resume', stage()).click();
 
     button('Buy', stage()).click();

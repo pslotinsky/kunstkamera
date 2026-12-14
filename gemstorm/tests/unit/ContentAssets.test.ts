@@ -56,9 +56,7 @@ describe('game content assets', () => {
 
   it('has artwork for every configured incident', () => {
     for (const incident of [...GOOD_EVENTS, ...BAD_EVENTS, ...DISASTERS]) {
-      expect(hasAsset(`events/${incident.image}.webp`), incident.name).toBe(
-        true,
-      );
+      expect(hasAsset(`events/${incident.image}.webp`), incident.id).toBe(true);
     }
   });
 });
