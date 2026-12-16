@@ -59,9 +59,17 @@ function setup(fame = 100) {
   const choice = (label: string) =>
     container.querySelector<HTMLButtonElement>(`[data-choice^="${label}"]`);
 
+  const price = (currency: string) =>
+    container.querySelector<HTMLButtonElement>(`[data-currency="${currency}"]`);
+
+  const effect = (label: string) =>
+    choice(label)?.querySelector('small')?.textContent?.trim();
+
   return {
     open,
     choice,
+    price,
+    effect,
     title,
     isOpen,
     events,
@@ -80,6 +88,7 @@ describe('CaptiveDialogControl', () => {
     const {
       open,
       choice,
+      price,
       title,
       mine,
       rival,
@@ -99,8 +108,10 @@ describe('CaptiveDialogControl', () => {
     open(captive);
 
     expect(choice('Recruit')).toBeNull();
-    expect(choice('Demand 60 Food')).not.toBeNull();
-    choice('Demand 35 Gold')!.click();
+    expect(price('food')?.textContent).toContain('60 food');
+    expect(price('gold')?.textContent).toContain('35 gold');
+    expect(price('gold')?.getAttribute('aria-pressed')).toBe('true');
+    choice('Demand')!.click();
 
     expect(pineward.resources.gold).toBe(265);
     expect(wintercairn.resources.gold).toBe(251);
@@ -109,6 +120,24 @@ describe('CaptiveDialogControl', () => {
   });
 
   it('moves on to the judgement when a demand is refused', () => {
+    const { open, choice, price, title, mine, rival, marven, world } = setup();
+    const captive = makeCaptive({
+      general: marven,
+      house: rival,
+      captor: mine,
+      pendingRansom: true,
+    });
+
+    open(captive);
+    price('food')!.click();
+    choice('Demand')!.click();
+
+    expect(choice('Recruit')?.disabled).toBe(false);
+    expect(world.isHeld(marven)).toBe(true);
+    expect(title()).toBe('Stormmere refused the ransom');
+  });
+
+  it('goes straight to judgement when the player keeps the captive', () => {
     const { open, choice, title, mine, rival, marven, world } = setup();
     const captive = makeCaptive({
       general: marven,
@@ -118,11 +147,12 @@ describe('CaptiveDialogControl', () => {
     });
 
     open(captive);
-    choice('Demand 60 Food')!.click();
+    choice('Keep him')!.click();
 
-    expect(choice('Recruit')?.disabled).toBe(false);
+    expect(title()).toBe('Marven is your prisoner');
+    expect(choice('Banish')).not.toBeNull();
+    expect(captive.ransom).toBeUndefined();
     expect(world.isHeld(marven)).toBe(true);
-    expect(title()).toBe('Stormmere refused the ransom');
   });
 
   it('lets the player pay a computer demand from the home province', () => {
@@ -204,12 +234,14 @@ describe('CaptiveDialogControl', () => {
   });
 
   it('disables Recruit when Fame is too low and keeps the prisoner held', () => {
-    const { open, choice, world, mine, rival, marven } = setup(30);
+    const { open, choice, effect, world, mine, rival, marven } = setup(30);
 
     open(makeCaptive({ general: marven, house: rival, captor: mine }));
     choice('Recruit')!.click();
 
     expect(choice('Recruit')?.disabled).toBe(true);
+    expect(effect('Recruit')).toBe(`Needs fame 31. Alderwyn has ${mine.fame}`);
+    expect(effect('Banish')).toBe('He leaves Aureth for good');
     expect(choice('Release')?.disabled).toBe(false);
     expect(world.isHeld(marven)).toBe(true);
   });

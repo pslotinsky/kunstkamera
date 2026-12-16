@@ -1,0 +1,69 @@
+@use "@/ui/common/kit";
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc((100% - 1.4rem) / 5));
+  gap: 0.35rem;
+  justify-content: var(--picker-justify, start);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.unit {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.35rem 0.15rem 0.3rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--button);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+
+  &:hover {
+    border-color: var(--edge-bright);
+  }
+}
+
+.selected,
+.selected:hover {
+  @include kit.selected;
+}
+
+.portrait {
+  width: 3.2rem;
+  height: 3.2rem;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.name {
+  max-width: 100%;
+  font-size: var(--type-caption);
+  line-height: var(--leading-tight);
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.strength {
+  @include kit.figures;
+
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: var(--type-caption);
+}
+
+.icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}

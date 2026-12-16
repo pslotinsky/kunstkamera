@@ -2,6 +2,7 @@ import { html, type TemplateResult } from 'lit-html';
 
 import type { TradeDirection } from '@/core/commands/province/TradeCommand';
 import { localization } from '@/ui/common/i18n/i18n';
+import type { LedgerView } from '@/ui/common/Ledger/LedgerView';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
@@ -14,12 +15,16 @@ interface TradeDialogContext {
 
 export class TradeDialogView extends CommandDialogView<
   TradeDialogContext,
-  { amount: AmountFieldView }
+  { amount: AmountFieldView; ledger: LedgerView }
 > {
-  public showDirection(direction: TradeDirection | undefined): void {
+  public showDirection(
+    direction: TradeDirection | undefined,
+    rate: string,
+  ): void {
     this.title.textContent = direction
       ? localization.text.commands.trade.titles[direction]
       : '';
+    this.rate.textContent = rate;
   }
 
   public setRange(
@@ -43,8 +48,10 @@ export class TradeDialogView extends CommandDialogView<
   protected renderBody(): TemplateResult {
     return html`
       <h2 class=${styles.title} data-title></h2>
+      <p class=${styles.context} data-rate></p>
       <p class=${styles.prompt} data-range></p>
       ${this.views.amount.template}
+      ${this.views.ledger.template}
       <div class="${styles.actions} ${styles.footer}">
         <button
           class=${styles.button}
@@ -68,6 +75,10 @@ export class TradeDialogView extends CommandDialogView<
 
   private get title(): HTMLElement {
     return this.element.querySelector<HTMLElement>('[data-title]')!;
+  }
+
+  private get rate(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-rate]')!;
   }
 
   private get range(): HTMLElement {

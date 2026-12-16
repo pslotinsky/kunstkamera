@@ -72,17 +72,27 @@ export class Localization {
   }
 
   public async setLanguage(language: Language): Promise<void> {
+    if (await this.useLanguage(language)) {
+      this.setting.store(language);
+    }
+  }
+
+  public async useLanguage(language: Language): Promise<boolean> {
     this.requested = language;
     await this.load(language);
 
-    if (this.requested === language && language !== this.language) {
+    const isSwitched =
+      this.requested === language && language !== this.language;
+
+    if (isSwitched) {
       this.language = language;
-      this.setting.store(language);
       this.markDocument();
       this.listeners.forEach((listener) => {
         listener(language);
       });
     }
+
+    return isSwitched;
   }
 
   public onChange(listener: LanguageListener, signal?: AbortSignal): void {
@@ -154,13 +164,7 @@ export class Localization {
 
   private get names(): Map<string, ProseName> {
     const catalog = this.text;
-    const cached = this.nameTables.get(catalog);
-
-    if (cached) {
-      return cached;
-    }
-
-    const table = nameTable(catalog);
+    const table = this.nameTables.get(catalog) ?? nameTable(catalog);
 
     this.nameTables.set(catalog, table);
 

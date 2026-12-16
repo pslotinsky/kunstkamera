@@ -1,0 +1,136 @@
+@use "@/ui/common/kit";
+
+.picker {
+  --columns: 1;
+
+  display: grid;
+  gap: 0.4rem;
+  max-height: 23rem;
+  margin-right: -0.75rem;
+  padding-right: 0.75rem;
+  overflow-y: auto;
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.general,
+.heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) repeat(var(--columns), auto);
+  align-items: center;
+  gap: 0 0.8rem;
+  min-width: 0;
+  padding: 0.4rem 0.8rem 0.4rem 0.45rem;
+  border: 1px solid transparent;
+}
+
+.general {
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: var(--button);
+  border-color: var(--edge);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+
+  &:hover {
+    border-color: var(--edge-bright);
+  }
+}
+
+.heading {
+  padding-block: 0;
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+
+  @include kit.small-caps;
+
+  > * {
+    grid-row: auto;
+  }
+}
+
+.tabular .general,
+.tabular .heading {
+  grid-template-columns: auto minmax(0, 1fr) repeat(var(--columns), 2.25rem);
+  column-gap: 0.6rem;
+}
+
+.selected,
+.selected:hover {
+  @include kit.selected;
+}
+
+.portrait,
+.spacer {
+  grid-row: span 2;
+  width: 2.9rem;
+}
+
+.portrait {
+  height: 2.9rem;
+  object-fit: cover;
+  border: 1px solid var(--trim-dim);
+  border-radius: 2px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figure,
+.column {
+  @include kit.figures;
+
+  grid-row: span 2;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.figure {
+  font-size: var(--type-label);
+}
+
+.column {
+  grid-row: auto;
+}
+
+.short {
+  color: var(--loss);
+}
+
+.arrow {
+  margin: 0 0.2em;
+  color: var(--trim);
+}
+
+.gain {
+  color: var(--gain);
+  font-weight: 600;
+}
+
+.loss {
+  color: var(--loss);
+  font-weight: 600;
+}

@@ -5,6 +5,8 @@ import type {
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
 import { localization } from '@/ui/common/i18n/i18n';
+import { LedgerControl } from '@/ui/common/Ledger/LedgerControl';
+import type { LedgerIcon, LedgerRow } from '@/ui/common/Ledger/LedgerView';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -13,10 +15,20 @@ import { TradeDialogView } from './TradeDialogView';
 
 const DIRECTIONS: readonly TradeDirection[] = ['buy', 'sell'];
 
+const PAID_WITH: Readonly<Record<TradeDirection, LedgerIcon>> = {
+  buy: 'gold',
+  sell: 'food',
+};
+
+const PAID_IN: Readonly<Record<TradeDirection, LedgerIcon>> = {
+  buy: 'food',
+  sell: 'gold',
+};
+
 export class TradeDialogControl extends CommandDialogControl<
   TradeDialogView,
   TradeCommand,
-  { amount: AmountFieldControl }
+  { amount: AmountFieldControl; ledger: LedgerControl }
 > {
   private readonly world: World;
   private direction: TradeDirection | undefined = undefined;
@@ -27,6 +39,7 @@ export class TradeDialogControl extends CommandDialogControl<
       { name },
       {
         amount: new AmountFieldControl({ name: 'amount' }),
+        ledger: new LedgerControl({ name: 'exchange' }),
       },
     );
     this.world = world;
@@ -34,7 +47,7 @@ export class TradeDialogControl extends CommandDialogControl<
 
   public override get step(): CommandStep | undefined {
     const text = localization.text.commands.trade;
-    const prompt = text.prices[this.world.market.rate.name];
+    const prompt = this.describeRate();
     const choices = DIRECTIONS.map((value) => ({
       value,
       label: text.directions[value],
@@ -81,12 +94,48 @@ export class TradeDialogControl extends CommandDialogControl<
     const minimum = hasTrade ? command.getMinimumAmount(direction) : 0;
     const maximum = hasTrade ? command.getMaximumAmount(direction) : 0;
 
-    this.view.showDirection(direction);
+    this.view.showDirection(direction, this.describeRate());
     amount.setMax(maximum);
     this.view.setRange(direction, minimum, maximum);
+    this.view.enableConfirm(
+      hasTrade && command.canTrade(direction, amount.value),
+    );
+    this.controls.ledger.show(
+      hasTrade && amount.value > 0
+        ? this.describeExchange(command, direction, amount.value)
+        : [],
+    );
+  }
 
-    const canConfirm = hasTrade && command.canTrade(direction, amount.value);
+  private describeExchange(
+    command: TradeCommand,
+    direction: TradeDirection,
+    paid: number,
+  ): readonly LedgerRow[] {
+    const labels = localization.text.commands.ledger;
 
-    this.view.enableConfirm(canConfirm);
+    return [
+      {
+        label: labels.youPay,
+        icon: PAID_WITH[direction],
+        values: [{ amount: paid }],
+      },
+      {
+        label: labels.youGet,
+        icon: PAID_IN[direction],
+        values: [
+          { amount: command.getProceeds(direction, paid), isGain: true },
+        ],
+      },
+    ];
+  }
+
+  private describeRate(): string {
+    const { rate } = this.world.market;
+
+    return localization.text.commands.trade.prices[rate.name](
+      rate.gold,
+      rate.food,
+    );
   }
 }

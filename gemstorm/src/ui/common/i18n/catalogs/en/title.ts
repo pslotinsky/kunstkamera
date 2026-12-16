@@ -6,8 +6,8 @@ export const title = {
   loadGame: 'Load Game',
   options: 'Options',
   load: 'Load',
-  storageUnavailable: 'Saved games are unavailable in this browser.',
-  loadFailed: 'This saved game could not be loaded.',
+  storageUnavailable: 'Saved games are unavailable in this browser',
+  loadFailed: 'This saved game could not be loaded',
   continueDetails: (house: string, date: string): string =>
     `${house} · ${date}`,
   continueLabel: (house: string, date: string): string =>
@@ -17,12 +17,13 @@ export const title = {
   pressAnyKeyToSkip: 'Press any key to skip',
   developedBy: 'Developed by',
   story: {
-    oath: '{Malrec} of {Varrengard} swore to keep the seven Gems for all of Aureth. Instead he bent their power to his will, and the island groaned under his rule.',
+    oath: '{Malrec} of {Varrengard} swore to keep the seven Gems for all of Aureth. Instead he bent their power to his will, and the island groaned under his rule',
     storm:
-      'Then the Gemstorm broke. Wind and lightning tore the Gems from {Malrec}’s hands and scattered them across the island.',
-    dawn: 'Rival houses claimed the fallen Gems and called their Guardians to battle. The war for Aureth had begun.',
+      'Then the Gemstorm broke. Wind and lightning tore the Gems from {Malrec}’s hands and scattered them across the island',
+    dawn: 'Rival houses claimed the fallen Gems and called their Guardians to battle. The war for Aureth had begun',
   },
   slot: (number: number): string => `Slot ${number}`,
+  emptySlot: 'Empty slot',
   slotStatus: {
     empty: 'Empty',
     damaged: 'Unreadable save',

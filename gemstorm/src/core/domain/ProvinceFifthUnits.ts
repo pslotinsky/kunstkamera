@@ -4,9 +4,10 @@ import type { FifthUnit } from './FifthUnit';
 import { HiredUnit } from './HiredUnit';
 
 const FIFTH_UNIT_SLOTS = 5;
-const MAX_STATIONED_FIFTH_UNITS = 3;
 
 export class ProvinceFifthUnits {
+  public static readonly STATION_LIMIT = 3;
+
   private available: readonly HiredUnit[];
   private stationed: readonly FifthUnit[] = [];
 
@@ -33,7 +34,7 @@ export class ProvinceFifthUnits {
   }
 
   public get hasRoomForUnit(): boolean {
-    return this.stationed.length < MAX_STATIONED_FIFTH_UNITS;
+    return this.stationed.length < ProvinceFifthUnits.STATION_LIMIT;
   }
 
   public get canStation(): boolean {

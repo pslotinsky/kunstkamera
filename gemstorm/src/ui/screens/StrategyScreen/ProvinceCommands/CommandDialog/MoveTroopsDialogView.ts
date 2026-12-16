@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
-import type { DropdownView } from '@/ui/common/Dropdown/DropdownView';
+import type { FifthUnitPickerView } from '@/ui/common/FifthUnitPicker/FifthUnitPickerView';
 import { localization } from '@/ui/common/i18n/i18n';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
@@ -18,7 +18,7 @@ interface MoveTroopsDialogContext {
 }
 
 type MoveTroopsViews = Record<Resource, AmountFieldView> & {
-  readonly carry: DropdownView;
+  readonly carry: FifthUnitPickerView;
 };
 
 export class MoveTroopsDialogView extends CommandDialogView<

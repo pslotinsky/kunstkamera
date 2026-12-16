@@ -20,77 +20,89 @@
   margin-top: 0;
 }
 
-.back {
-  @include kit.quiet-button;
+.count {
+  margin-left: 0.4rem;
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: var(--type-label);
+  font-weight: 400;
 }
 
-.modes {
-  display: flex;
-  gap: 0.35rem;
-}
+.groupLabel {
+  @include kit.small-caps;
 
-.mode {
-  @include kit.quiet-button;
+  margin: 0 0 0.35rem;
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
 }
 
 .units {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  border-bottom: 1px solid var(--edge);
-  padding-bottom: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
 }
 
 .unit {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.6rem;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.6rem;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
   font: inherit;
-  color: inherit;
+  font-size: var(--type-label);
+  color: var(--ink);
   text-align: left;
   background: var(--button);
   border: 1px solid var(--edge);
-  border-radius: 4px 4px 0 0;
+  border-radius: 4px;
   cursor: pointer;
+
+  &:hover {
+    border-color: var(--edge-bright);
+  }
 }
 
-.unit:hover {
-  border-color: var(--edge-bright);
-}
-
-.selected {
+.selected,
+.selected:hover {
   @include kit.selected;
 }
 
 .thumb {
-  flex: 0 0 auto;
-  width: 32px;
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 4px;
-  image-rendering: pixelated;
+  grid-row: span 2;
+  width: 2.8rem;
+  height: 2.8rem;
+  object-fit: cover;
+  border-radius: 2px;
 }
 
 .unitName {
-  flex: 1 1 auto;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  color: var(--ink-soft);
+.cost,
+.here {
+  @include kit.figures;
+
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
 }
 
-.costIcon {
-  width: 14px;
-  height: 14px;
-  object-fit: contain;
-  image-rendering: pixelated;
+.here {
+  color: var(--gold-text);
+}
+
+.short {
+  color: var(--loss);
 }
 
 .empty {
+  margin: 0 0 0.6rem;
   font-size: var(--type-label);
   color: var(--ink-muted);
 }
@@ -147,15 +159,25 @@
 }
 
 .facts {
-  display: flex;
-  gap: 1rem;
+  @include kit.figures;
+
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0.15rem 1rem;
+  margin: 0.25rem 0 0;
   font-size: var(--type-label);
 }
 
-.fact {
+.factLabel {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  color: var(--ink-muted);
+}
+
+.factValue {
+  margin: 0;
 }
 
 .factIcon {

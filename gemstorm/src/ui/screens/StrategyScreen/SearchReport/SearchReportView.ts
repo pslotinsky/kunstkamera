@@ -1,10 +1,12 @@
 import { html, type TemplateResult } from 'lit-html';
 
+import searchIconUrl from '@/assets/icons/search.webp';
 import troopsIconUrl from '@/assets/icons/troops.webp';
 import type { FifthUnit } from '@/core/domain/FifthUnit';
 import type { SearchReportedEvent } from '@/core/events/SearchReportedEvent';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
+import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
 import { closeOnEscape } from '@/ui/common/closeOnEscape';
 import { localization } from '@/ui/common/i18n/i18n';
@@ -23,7 +25,13 @@ export class SearchReportView extends View<SearchReportContext> {
   public get template(): TemplateResult {
     return html`
       <section class="${styles.root} ${styles.hidden}" role="dialog" data-overlay>
-        <h2 class=${styles.title} data-title></h2>
+        <div class=${styles.notice}>
+          <img class=${styles.crest} data-crest alt="" />
+          <div>
+            <p class=${styles.eyebrow} data-eyebrow></p>
+            <h2 class=${styles.text} data-text></h2>
+          </div>
+        </div>
         <div class=${styles.body} data-units></div>
         <footer class=${styles.footer}>
           <button
@@ -31,7 +39,7 @@ export class SearchReportView extends View<SearchReportContext> {
             type="button"
             @click=${() => this.publish(new SearchReportDismissedEvent())}
           >
-            ${localization.text.common.close}
+            ${localization.text.common.continue}
           </button>
         </footer>
       </section>
@@ -41,17 +49,17 @@ export class SearchReportView extends View<SearchReportContext> {
   public showReport(event: SearchReportedEvent): void {
     const { province, units } = event;
     const messages = localization.text.reports.search;
-    const house = province.family
-      ? localization.name(province.family.name)
-      : '';
+    const { family } = province;
 
-    this.title.textContent = messages.title(
+    this.crest.src = family ? getFamilyCrestUrl(family) : searchIconUrl;
+    this.eyebrow.textContent = messages.eyebrow(
       localization.province(province),
-      house,
     );
-    this.units.innerHTML = units.length
-      ? units.map((unit) => this.renderUnit(unit)).join('')
-      : `<p class="${styles.empty}">${messages.noUnits}</p>`;
+    this.text.textContent = units.length
+      ? messages.stationed
+      : messages.noUnits;
+    this.units.innerHTML = units.map((unit) => this.renderUnit(unit)).join('');
+    this.units.hidden = units.length === 0;
     this.element.classList.remove(styles.hidden!);
     this.closeButton.focus();
   }
@@ -80,8 +88,16 @@ export class SearchReportView extends View<SearchReportContext> {
     `;
   }
 
-  private get title(): HTMLElement {
-    return this.element.querySelector<HTMLElement>('[data-title]')!;
+  private get crest(): HTMLImageElement {
+    return this.element.querySelector<HTMLImageElement>('[data-crest]')!;
+  }
+
+  private get eyebrow(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-eyebrow]')!;
+  }
+
+  private get text(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-text]')!;
   }
 
   private get units(): HTMLElement {

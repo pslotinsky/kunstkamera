@@ -31,8 +31,10 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
             ?checked=${master.isEnabled}
             @change=${(event: Event) => this.changeMute(event)} />
         </label>
-        ${views.music.template}
-        ${views.sfx.template}
+        <div class=${styles.channels}>
+          ${views.music.template}
+          ${views.sfx.template}
+        </div>
         <div class=${styles.languageRow}>
           <span id="options-language">${text.language}</span>
           <div class=${styles.languages} role="group"
@@ -45,7 +47,7 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
           <input type="checkbox" class=${styles.checkbox} data-intro-toggle
             @change=${(event: Event) => this.toggleIntro(event)} />
         </label>
-        <form method="dialog">
+        <form class=${styles.footer} method="dialog">
           <button class=${styles.back}>${localization.text.common.back}</button>
         </form>
       </dialog>

@@ -101,8 +101,12 @@ function getSides(root: HTMLElement): string[] {
   return [...root.querySelectorAll('[data-sides] > div')].map(readable);
 }
 
+function getFood(root: HTMLElement): string[] {
+  return [...root.querySelectorAll('[data-tally="food"]')].map(readable);
+}
+
 function getTroops(root: HTMLElement): string[] {
-  return [...root.querySelectorAll('[data-troops]')].map(readable);
+  return [...root.querySelectorAll('[data-tally="troops"]')].map(readable);
 }
 
 describe('BattleReportControl', () => {
@@ -163,7 +167,7 @@ describe('BattleReportControl', () => {
 
     expect(getTitle(root)).toBe('Battle for Pineward');
     expect(root.querySelector('[data-war]')!.textContent).toBe(
-      'Stormmere attacks Pineward, held by Emberholt.',
+      'Stormmere attacks Pineward, held by Emberholt',
     );
     expect(getSides(root)[0]).toBe('Marven victor');
   });
@@ -187,6 +191,15 @@ describe('BattleReportControl', () => {
 
     expect(getSides(root)).toEqual(['Avar victor', 'Marven surrendered']);
     expect(getTroops(root)).toEqual(['200 → 200', '200 → 200']);
+  });
+
+  it('shows the food each side brought and kept after a fought battle', () => {
+    const { show } = setup();
+
+    expect(getFood(show())).toEqual(['400 → 400', '400 → 400']);
+    expect(
+      getFood(show(undefined, null, undefined, false, 'surrender')),
+    ).toEqual([]);
   });
 
   it('plays the fanfare when your won war is reported', () => {

@@ -208,6 +208,8 @@ describe('Campaign outcome', () => {
     if (succession instanceof Coronation) {
       const crown = new CrownCommand({ world, events });
 
+      expect(succession.getHome(heirs[1]!)).toBe(heirProvince);
+      expect(succession.getInheritedFame(heirs[1]!)).toBe(99);
       crown.crown(succession, heirs[1]!);
       execute({ world, events }, crown);
     }

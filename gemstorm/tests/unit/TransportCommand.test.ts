@@ -31,6 +31,30 @@ function createFixture(options: { readonly rivalReceiver?: boolean } = {}) {
 }
 
 describe('TransportCommand', () => {
+  it('foresees both stocks for sending and receiving', () => {
+    const { target, command } = createFixture();
+    const cargo = { gold: 30, food: 40 };
+
+    command.destination = target.number;
+    command.direction = 'send';
+
+    expect(command.foresee(cargo)).toEqual({
+      current: {
+        gold: { before: 100, after: 70 },
+        food: { before: 100, after: 60 },
+      },
+      other: {
+        gold: { before: 100, after: 130 },
+        food: { before: 100, after: 140 },
+      },
+    });
+
+    command.direction = 'receive';
+
+    expect(command.foresee(cargo)?.current.gold.after).toBe(130);
+    expect(command.foresee(cargo)?.other.food.after).toBe(60);
+  });
+
   it('sends gold and food to the chosen province at goodwill 0', () => {
     const { source, target, command } = createFixture();
 

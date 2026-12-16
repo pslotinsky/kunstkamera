@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
-import type { DropdownView } from '@/ui/common/Dropdown/DropdownView';
+import type { FifthUnitPickerView } from '@/ui/common/FifthUnitPicker/FifthUnitPickerView';
 import { localization } from '@/ui/common/i18n/i18n';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
@@ -16,7 +16,7 @@ interface AttackDialogContext {
 type AttackViews = {
   readonly troops: AmountFieldView;
   readonly food: AmountFieldView;
-  readonly unit: DropdownView;
+  readonly unit: FifthUnitPickerView;
 };
 
 export class AttackDialogView extends CommandDialogView<
@@ -63,6 +63,10 @@ export class AttackDialogView extends CommandDialogView<
     );
   }
 
+  public showUnitChoice(visible: boolean): void {
+    this.unitSection.classList.toggle(styles.hidden!, !visible);
+  }
+
   public enableConfirm(enabled: boolean): void {
     this.confirmButton.disabled = !enabled;
   }
@@ -80,7 +84,7 @@ export class AttackDialogView extends CommandDialogView<
           <p class=${styles.prompt} data-food-prompt></p>
           ${this.views.food.template}
         </div>
-        <div class=${styles.section}>
+        <div class=${styles.section} data-unit-section>
           <p class=${styles.prompt}>
             ${localization.text.commands.bringFifthUnit}
           </p>
@@ -127,6 +131,10 @@ export class AttackDialogView extends CommandDialogView<
 
   private get foodPrompt(): HTMLElement {
     return this.element.querySelector<HTMLElement>('[data-food-prompt]')!;
+  }
+
+  private get unitSection(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-unit-section]')!;
   }
 
   private get figures(): HTMLElement {

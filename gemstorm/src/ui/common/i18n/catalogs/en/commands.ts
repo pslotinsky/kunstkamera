@@ -7,7 +7,7 @@ export const commands = {
     askAdvisor: (advisor: string): string => `Ask ${advisor} for advice`,
   },
   info: {
-    selectProvince: 'Select a province.',
+    selectProvince: 'Select a province',
     crest: (house: string): string => `${house} crest`,
     resources: 'Resources',
     development: 'Development',
@@ -51,6 +51,19 @@ export const commands = {
     figures: (gold: number, days: number): string =>
       `Deployment ${gold} gold · supply ${days} ${pluralEn(days, 'day', 'days')}`,
   },
+  ledger: {
+    cost: 'Cost',
+    troops: 'Troops',
+    gold: 'Gold',
+    food: 'Food',
+    loyalty: 'Loyalty',
+    youPay: 'You pay',
+    youGet: 'You get',
+    full: '(full)',
+    of: (total: number): string => `of ${total}`,
+    charisma: (name: string): string => `${name}'s charisma`,
+    chance: (percent: number): string => `· ${percent}% chance`,
+  },
   recruit: {
     title: 'Recruit',
     notEnoughGold: 'Not enough gold to recruit',
@@ -64,11 +77,16 @@ export const commands = {
     title: 'Hire Monster',
     modes: { hire: 'Hire', dismiss: 'Dismiss' },
     empty: {
-      hire: 'Nothing to hire here.',
-      dismiss: 'No units to dismiss.',
+      hire: 'Nothing to hire here',
     },
+    full: 'No room for another unit',
+    forHire: 'For hire',
+    stationedHere: 'Stationed here',
+    stationed: 'stationed',
+    stationedCount: (count: number, limit: number): string =>
+      `· ${count} of ${limit} stationed`,
+    price: (gold: number): string => `${gold} gold`,
     categories: { monster: 'Monster', mercenary: 'Mercenary' },
-    gold: 'gold',
     strength: 'Strength',
     cost: 'Cost',
     attackRange: 'Attack range',
@@ -79,9 +97,12 @@ export const commands = {
   },
   trade: {
     prices: {
-      low: 'The prices are low.',
-      average: 'The prices are average.',
-      high: 'The prices are high.',
+      low: (gold: number, food: number): string =>
+        `Prices are low: ${gold} gold buys ${food} food`,
+      average: (gold: number, food: number): string =>
+        `Prices are fair: ${gold} gold buys ${food} food`,
+      high: (gold: number, food: number): string =>
+        `Prices are high: ${gold} gold buy ${food} food`,
     },
     directions: { buy: 'Buy', sell: 'Sell' },
     titles: { buy: 'Buy food', sell: 'Sell food' },
@@ -95,8 +116,6 @@ export const commands = {
     title: 'Give Food',
     prompt: 'Give how much food?',
     notEnough: "You don't have enough food",
-    training: (amount: number): string =>
-      `Give ${amount} Food to train the governor's Charisma?`,
   },
   transport: {
     directions: { send: 'Send', receive: 'Receive' },
@@ -118,31 +137,32 @@ export const commands = {
       ownCharisma: number,
       ownGems: number,
     ): string =>
-      `${ruler} has ${charisma} Charisma and ${gems} Gems. Your ruler has ${ownCharisma} Charisma and ${ownGems} Gems.`,
+      `${ruler} has ${charisma} Charisma and ${gems} Gems. Your ruler has ${ownCharisma} Charisma and ${ownGems} Gems`,
     peace: (house: string, ally: string): string =>
-      `Peace holds between ${house} and ${ally}.`,
+      `Peace holds between ${house} and ${ally}`,
     breakAlliance: 'Break the alliance?',
     breakOrReplace:
-      'Break the alliance? Choose another house on the map to offer a new pact.',
+      'Break the alliance? Choose another house on the map to offer a new pact',
   },
   negotiate: {
     where: 'Send an envoy where?',
     title: (province: string): string => `Send an envoy to ${province}`,
     missions: { defection: 'Defection', surrender: 'Surrender' },
-    noOne: 'No one here will hear your envoy.',
+    noOne: 'No one here will hear your envoy',
     demand: (house: string, demander: string): string =>
-      `Demand that ${house} yield all its lands and gems to ${demander}.`,
+      `Demand that ${house} yield all its lands and gems to ${demander}`,
     candidate: (
       general: string,
       posting: string,
       war: number,
       charisma: number,
-    ): string => `${general} — ${posting} · WAR ${war} CHA ${charisma}`,
+    ): string =>
+      `${general} — ${posting} · WAR\u00A0${war} CHA\u00A0${charisma}`,
     lordOf: (province: string): string => `lord of ${province}`,
     noProvince: 'no province',
   },
   infiltration: {
-    agents: 'Your agents take the rest of the month.',
+    agents: 'Your agents take the rest of the month',
     sabotageWhere: 'Sabotage whose land?',
     sabotageTitle: (province: string): string => `Sabotage ${province}`,
     plunderWhere: 'Plunder whose land?',
@@ -153,8 +173,8 @@ export const commands = {
     you: 'You',
     vassal: 'Vassal',
     lord: 'Lord',
-    noVassals: 'No vassals.',
-    noLords: 'No lords to move.',
+    noVassals: 'No vassals',
+    noLords: 'No lords to move',
     noLord: 'No lord',
     lordFrom: (lord: string, province: string): string =>
       `${lord} — ${province}`,
@@ -162,13 +182,19 @@ export const commands = {
     whoShallRule: 'Who shall rule?',
   },
   entrust: {
-    title: (province: string, lord: string): string =>
-      `Entrust ${province} to Lord ${lord}`,
-    modes: { entrust: 'Entrust', cancel: 'Cancel' },
+    title: (province: string): string => `Entrust ${province}`,
+    willRule: (lord: string, province: string): string =>
+      `Lord ${lord} will rule ${province} on his own, and you won't give it orders each month`,
+    rules: (lord: string): string =>
+      `Lord ${lord} rules it on his own. Take it back under your orders?`,
+    willRunItself: (province: string): string =>
+      `${province} will run itself, and you won't give it orders each month`,
+    runsItself: 'It runs itself. Take it back under your orders?',
+    actions: { entrust: 'Entrust', cancel: 'Take back' },
   },
   search: {
     where: 'Spy on whose land?',
     title: (province: string): string => `Spy on ${province}`,
-    cost: 'A spy takes 5 gold and the rest of the month.',
+    cost: 'A spy takes 5 gold and the rest of the month',
   },
 };

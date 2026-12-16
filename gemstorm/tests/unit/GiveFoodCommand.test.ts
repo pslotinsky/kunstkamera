@@ -36,6 +36,24 @@ function createFixture(options: FixtureOptions = {}) {
 describe('GiveFoodCommand', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('foresees the loyalty a gift reaches and who would train', () => {
+    const { province, command, governor } = createFixture({ charisma: 90 });
+    const foreseen = command.getLoyaltyAfter(50);
+    command.food = 50;
+
+    command.execute();
+
+    expect(foreseen).toBe(25);
+    expect(province.development.loyalty).toBe(foreseen);
+    expect(command.trainee).toBe(governor);
+  });
+
+  it('caps the foreseen loyalty at the maximum', () => {
+    const { command } = createFixture({ charisma: 90, loyalty: 95 });
+
+    expect(command.getLoyaltyAfter(100)).toBe(100);
+  });
+
   it('spends food, raises loyalty by the governor charm, and records the deed', () => {
     const { events, province, command } = createFixture({ charisma: 90 });
     const published: object[] = [];

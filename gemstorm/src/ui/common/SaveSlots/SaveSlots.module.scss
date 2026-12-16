@@ -19,6 +19,10 @@
   object-fit: contain;
 }
 
+.vacant {
+  color: var(--ink-muted);
+}
+
 .slots {
   display: grid;
   gap: 0.6rem;

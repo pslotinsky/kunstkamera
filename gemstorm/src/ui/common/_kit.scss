@@ -177,23 +177,29 @@
 
 @mixin dialog-action {
   min-width: 7rem;
-  min-height: 3rem;
+  min-height: 2.75rem;
 
-  @include framed-button;
+  @include gold-button;
 }
 
 @mixin framed-button($font-size: var(--type-body)) {
+  @include gold-button($font-size);
+  @include double-trim;
+
+  border-width: 2px;
+  border-radius: 8px;
+}
+
+@mixin gold-button($font-size: var(--type-body)) {
   padding: 0 1.25rem;
   font: inherit;
   font-size: $font-size;
   font-weight: 600;
   color: var(--gold-text);
   background: var(--surface-700);
-  border-radius: 8px;
+  border: 1px solid var(--trim);
+  border-radius: 6px;
   cursor: pointer;
-  @include double-trim;
-
-  border-width: 2px;
   transition:
     background-color 120ms ease-out,
     border-color 120ms ease-out;
@@ -225,17 +231,22 @@
   }
 }
 
-@mixin small-caps($tracking: var(--tracking-label)) {
+@mixin small-caps($tracking: var(--tracking-label), $leading: 1.3) {
   font-variant: small-caps;
   letter-spacing: $tracking;
 
   &:lang(ru) {
-    letter-spacing: normal;
+    font-variant: normal;
+    font-size-adjust: cap-height 0.48;
+    line-height: $leading;
+    text-transform: uppercase;
+    translate: 0 0.12em;
+    letter-spacing: 0.02em;
   }
 }
 
-@mixin label {
-  @include small-caps;
+@mixin label($leading: 1.3) {
+  @include small-caps($leading: $leading);
 
   font-weight: 500;
 }

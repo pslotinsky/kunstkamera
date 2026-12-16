@@ -34,21 +34,15 @@
 }
 
 .warning {
-  margin: 0 0 var(--space-group);
+  margin: 0;
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1rem;
+.footer {
+  @include kit.dialog-footer;
 }
 
 .action {
-  @include kit.framed-button;
-
-  flex: 1;
-  min-height: 4.25rem;
+  @include kit.dialog-action;
 }
 
 .hidden {

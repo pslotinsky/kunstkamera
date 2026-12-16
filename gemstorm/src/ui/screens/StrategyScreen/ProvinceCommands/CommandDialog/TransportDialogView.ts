@@ -2,6 +2,7 @@ import { html, type TemplateResult } from 'lit-html';
 
 import type { TransportDirection } from '@/core/commands/province/TransportCommand';
 import { localization } from '@/ui/common/i18n/i18n';
+import type { LedgerView } from '@/ui/common/Ledger/LedgerView';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
@@ -23,7 +24,7 @@ interface TransportDialogContext {
 
 export class TransportDialogView extends CommandDialogView<
   TransportDialogContext,
-  { gold: AmountFieldView; food: AmountFieldView }
+  { gold: AmountFieldView; food: AmountFieldView; ledger: LedgerView }
 > {
   public showTarget(
     direction: TransportDirection | undefined,
@@ -57,6 +58,7 @@ export class TransportDialogView extends CommandDialogView<
       <div>
         ${this.renderAmount('gold')} ${this.renderAmount('food')}
       </div>
+      ${this.views.ledger.template}
       <div class="${styles.actions} ${styles.footer}">
         <button
           class=${styles.button}

@@ -1,16 +1,12 @@
-import type {
-  HireMode,
-  HireMonsterCommand,
-} from '@/core/commands/province/HireMonsterCommand';
+import type { HireMonsterCommand } from '@/core/commands/province/HireMonsterCommand';
 import type { HiredUnit } from '@/core/domain/HiredUnit';
-import type { World } from '@/core/domain/World';
-import { localization } from '@/ui/common/i18n/i18n';
+import { ProvinceFifthUnits } from '@/core/domain/ProvinceFifthUnits';
 
 import { CommandDialogControl } from './CommandDialogControl';
-import { HireModeSelectedEvent } from './HireModeSelectedEvent';
 import {
   HireMonsterDialogView,
-  type UnitDetail,
+  type HireRoster,
+  type UnitFocus,
 } from './HireMonsterDialogView';
 import { UnitFocusedEvent } from './UnitFocusedEvent';
 
@@ -18,72 +14,77 @@ export class HireMonsterDialogControl extends CommandDialogControl<
   HireMonsterDialogView,
   HireMonsterCommand
 > {
-  private readonly world: World;
-  private mode: HireMode = 'hire';
   private focused: string | undefined = undefined;
 
-  public constructor(name: string, world: World) {
+  public constructor(name: string) {
     super(HireMonsterDialogView, { name });
-    this.world = world;
   }
 
   public override open(command: HireMonsterCommand): void {
     super.open(command);
-    this.setMode('hire');
+    this.focus(
+      command.hireableUnits[0]?.name ?? command.stationedUnits[0]?.name,
+    );
   }
 
   protected override onMount(): void {
     this.subscribe(UnitFocusedEvent, (event) => this.focus(event.name));
-    this.subscribe(HireModeSelectedEvent, (event) => this.setMode(event.mode));
   }
 
   protected override setupCommand(command: HireMonsterCommand): void {
-    if (this.focused) {
-      if (this.mode === 'dismiss') {
-        command.dismiss(this.focused);
-      } else {
-        command.hire(this.focused);
-      }
+    const focus = this.describeFocus();
+
+    if (focus?.mode === 'dismiss') {
+      command.dismiss(focus.unit.name);
+    } else if (focus) {
+      command.hire(focus.unit.name);
     }
-  }
-
-  private setMode(mode: HireMode): void {
-    this.mode = mode;
-    this.view.showMode(mode);
-
-    const units = this.units();
-
-    this.view.showUnits(units, mode);
-    this.focus(units[0]?.name);
   }
 
   private focus(name: string | undefined): void {
+    const roster = this.describeRoster();
+
     this.focused = name;
 
-    if (name) {
-      this.view.focusUnit(name);
+    if (roster) {
+      this.view.showRoster(roster, name);
     }
 
-    this.view.showDetail(name ? this.buildDetail(name) : undefined);
+    this.view.showFocus(this.describeFocus());
   }
 
-  private units(): readonly HiredUnit[] {
-    return this.mode === 'dismiss'
-      ? (this.command?.stationedUnits ?? [])
-      : (this.command?.hireableUnits ?? []);
-  }
+  private describeRoster(): HireRoster | undefined {
+    const { command } = this;
 
-  private buildDetail(name: string): UnitDetail | undefined {
-    const province = this.world.turnQueue.current;
-    const unit = this.units().find((candidate) => candidate.name === name);
-
-    return province && unit
+    return command
       ? {
-          unit,
-          actionLabel: localization.text.commands.hireMonster.modes[this.mode],
-          enabled:
-            this.mode === 'dismiss' || province.resources.gold >= unit.cost,
+          offers: command.hireableUnits.map((unit) => ({
+            unit,
+            isAffordable: command.canAfford(unit),
+          })),
+          stationed: command.stationedUnits,
+          stationedCount: command.stationedCount,
+          limit: ProvinceFifthUnits.STATION_LIMIT,
+          isFull: command.isGarrisonFull,
         }
       : undefined;
+  }
+
+  private describeFocus(): UnitFocus | undefined {
+    const { command } = this;
+    const stationed = this.findFocused(command?.stationedUnits ?? []);
+    const offered = this.findFocused(command?.hireableUnits ?? []);
+    const hire: UnitFocus | undefined =
+      command && offered
+        ? { unit: offered, mode: 'hire', canAct: command.canAfford(offered) }
+        : undefined;
+
+    return stationed
+      ? { unit: stationed, mode: 'dismiss', canAct: true }
+      : hire;
+  }
+
+  private findFocused(units: readonly HiredUnit[]): HiredUnit | undefined {
+    return units.find((unit) => unit.name === this.focused);
   }
 }

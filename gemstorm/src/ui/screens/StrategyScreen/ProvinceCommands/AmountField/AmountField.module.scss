@@ -12,7 +12,9 @@
 }
 
 .options .button {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  padding-inline: 0.3rem;
+  white-space: nowrap;
 }
 
 .input {

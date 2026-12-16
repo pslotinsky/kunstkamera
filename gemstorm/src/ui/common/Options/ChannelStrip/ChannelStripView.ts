@@ -28,20 +28,21 @@ export class ChannelStripView extends View<ChannelStripContext> {
   public get template(): TemplateResult {
     const { channel, name, label } = this.context;
     const sliderId = `${name}-volume`;
+    const toggleId = `${name}-enabled`;
     const percent = Math.round(channel.volume * FULL_PERCENT);
 
     return html`
       <div class=${styles.root} data-channel=${name}>
         <div class=${styles.heading}>
-          <label class=${styles.toggle}>
-            <input type="checkbox" class=${styles.checkbox} data-toggle
-              ?checked=${channel.isEnabled}
+          <label class=${styles.label} for=${toggleId}>${label}</label>
+          <span class=${styles.controls}>
+            <output class=${styles.volume} for=${sliderId} data-value>
+              ${percent}%
+            </output>
+            <input id=${toggleId} type="checkbox" class=${styles.checkbox}
+              data-toggle ?checked=${channel.isEnabled}
               @change=${(event: Event) => this.changeMute(event)} />
-            ${label}
-          </label>
-          <output class=${styles.volume} for=${sliderId} data-value>
-            ${percent}%
-          </output>
+          </span>
         </div>
         <input id=${sliderId} type="range" class=${styles.slider} data-slider
           aria-label=${localization.text.options.volume(label)} min="0" max=${FULL_PERCENT}

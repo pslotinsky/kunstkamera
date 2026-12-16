@@ -4,8 +4,7 @@ import type { FifthUnit } from '@/core/domain/FifthUnit';
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
-import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
-import { toUnitOptions } from '@/ui/common/Dropdown/dropdown-options';
+import { FifthUnitPickerControl } from '@/ui/common/FifthUnitPicker/FifthUnitPickerControl';
 import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
@@ -15,7 +14,7 @@ import { CommandDialogControl } from './CommandDialogControl';
 type AttackControls = {
   readonly troops: AmountFieldControl;
   readonly food: AmountFieldControl;
-  readonly unit: DropdownControl;
+  readonly unit: FifthUnitPickerControl;
 };
 
 export class AttackDialogControl extends CommandDialogControl<
@@ -33,7 +32,7 @@ export class AttackDialogControl extends CommandDialogControl<
       {
         troops: new AmountFieldControl({ name: 'troops' }),
         food: new AmountFieldControl({ name: 'food' }),
-        unit: new DropdownControl({ name: 'unit' }),
+        unit: new FifthUnitPickerControl({ name: 'unit' }),
       },
     );
     this.world = world;
@@ -76,7 +75,10 @@ export class AttackDialogControl extends CommandDialogControl<
     const maxTroops = current?.resources.troops ?? 0;
     const maxFood = current?.resources.food ?? 0;
 
-    this.controls.unit.setOptions(toUnitOptions(this.availableUnits()));
+    const units = this.availableUnits();
+
+    this.controls.unit.setUnits(units);
+    this.view.showUnitChoice(units.length > 0);
     this.controls.troops.setMax(maxTroops);
     this.controls.food.setMax(maxFood);
     this.view.setTroopsRange(maxTroops);
@@ -108,10 +110,7 @@ export class AttackDialogControl extends CommandDialogControl<
   private buildForce(): AttackForce {
     const troops = this.controls.troops.value;
     const food = this.controls.food.value;
-    const selected = this.controls.unit.value;
-    const unit = this.availableUnits().find(
-      (candidate) => candidate.name === selected,
-    );
+    const unit = this.controls.unit.value;
 
     return { troops, food, unit };
   }

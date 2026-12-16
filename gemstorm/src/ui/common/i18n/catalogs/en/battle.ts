@@ -11,7 +11,7 @@ export const battle = {
   day: (day: number): string => `Day ${day}`,
   supplyDays: (days: number): string =>
     `${days} ${pluralEn(days, 'day', 'days')}`,
-  chooseUnit: 'Choose a unit to order.',
+  chooseUnit: 'Choose a unit to order',
   moveWhere: (unit: string, cell: string): string =>
     `${unit} at ${cell} — move where?`,
   moveOrStrike: (unit: string, cell: string): string =>
@@ -20,9 +20,9 @@ export const battle = {
     `${unit} at ${cell} — strike whom?`,
   fenceWhere: (unit: string, cell: string): string =>
     `${unit} at ${cell} — fence where?`,
-  fenceUp: 'The fence is up.',
-  fenceDown: 'The fence comes down.',
-  couldNotManage: (unit: string): string => `${unit} could not manage it.`,
+  fenceUp: 'The fence is up',
+  fenceDown: 'The fence comes down',
+  couldNotManage: (unit: string): string => `${unit} could not manage it`,
   goHome: 'Abandon the field and go home?',
   fleeTo: 'Abandon the field and flee to',
   handOver: 'Let the computer fight the rest of this battle?',

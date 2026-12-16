@@ -590,7 +590,7 @@ describe('BattleScreenControl', () => {
 
     expect(battle.turn).toBe(BattleSide.defender);
     expect(root.querySelector('[data-prompt]')!.textContent).toBe(
-      'Choose a unit to order.',
+      'Choose a unit to order',
     );
 
     orderButton(root, 'done').click();

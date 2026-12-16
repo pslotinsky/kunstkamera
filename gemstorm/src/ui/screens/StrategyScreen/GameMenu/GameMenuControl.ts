@@ -1,3 +1,6 @@
+import { ProvinceUpdatedEvent } from '@/core/events/ProvinceUpdatedEvent';
+import { TurnEndedEvent } from '@/core/events/TurnEndedEvent';
+import { TurnStartedEvent } from '@/core/events/TurnStartedEvent';
 import type { SaveSlot } from '@/core/saves/GameSaves';
 import { TurnHold } from '@/core/TurnHold';
 import { Control } from '@/lib/Control';
@@ -16,10 +19,12 @@ import { ReplaceConfirmedEvent } from './events/ReplaceConfirmedEvent';
 import { SaveGameChosenEvent } from './events/SaveGameChosenEvent';
 import { GameMenuView } from './GameMenuView';
 import type { GameMenuContext, GameMenuControls } from './types';
+import { UnsavedProgress } from './UnsavedProgress';
 
 export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
   private readonly turnHold: TurnHold;
   private replacement?: SaveSlot | undefined;
+  private readonly unsaved = new UnsavedProgress();
 
   public constructor(context: GameMenuContext) {
     super(GameMenuView, context, {
@@ -29,6 +34,7 @@ export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
       }),
       saveSlots: new SaveSlotsControl({
         canChoose: ({ status }) => status !== 'unavailable',
+        namesHouse: true,
       }),
       saveDetails: new SaveDetailsControl(),
     });
@@ -49,12 +55,35 @@ export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
 
   protected override onMount(): void {
     this.subscribe(OptionsChosenEvent, () => this.controls.options.show());
-    this.subscribe(QuitChosenEvent, () => this.view.askToConfirm());
+    this.subscribe(QuitChosenEvent, () => this.view.askToConfirm(this.unsaved));
+    this.context.events.subscribe(
+      TurnStartedEvent,
+      (event) => this.watchTurn(event),
+      this.signal,
+    );
+    this.context.events.subscribe(
+      TurnEndedEvent,
+      ({ turnNumber }) => this.unsaved.endTurn(turnNumber),
+      this.signal,
+    );
+    this.context.events.subscribe(
+      ProvinceUpdatedEvent,
+      () => this.unsaved.recordChange(),
+      this.signal,
+    );
     this.subscribe(MenuClosedEvent, () => this.turnHold.release());
     this.subscribe(SaveGameChosenEvent, () => this.showSlots());
     this.subscribe(ReplaceConfirmedEvent, () => this.replace());
     this.subscribe(MenuBackEvent, () => this.goBack());
     this.controls.saveSlots.onSelect((slot) => this.chooseSlot(slot));
+  }
+
+  private watchTurn({ turnNumber, province }: TurnStartedEvent): void {
+    if (this.context.world.isPlayerRun(province)) {
+      this.unsaved.followTurn(turnNumber);
+    } else {
+      this.unsaved.ignoreTurn();
+    }
   }
 
   private showSlots(focused?: SaveSlot): void {
@@ -77,14 +106,17 @@ export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
   }
 
   private save(slot: SaveSlot): void {
-    const { saves, world, isSaveBlocked } = this.context;
-
-    if (isSaveBlocked()) {
-      return;
+    if (!this.context.isSaveBlocked()) {
+      this.write(slot);
     }
+  }
+
+  private write(slot: SaveSlot): void {
+    const { saves, world } = this.context;
 
     if (saves.save(slot.number, world)) {
       this.replacement = undefined;
+      this.unsaved.clear();
       this.view.finishSave(slot.number);
     } else {
       this.view.showSaveMessage(localization.text.reports.menu.saveFailed);

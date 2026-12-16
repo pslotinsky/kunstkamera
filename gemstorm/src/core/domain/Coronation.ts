@@ -18,8 +18,8 @@ export class Coronation {
   public readonly deposed: General;
   public readonly heirs: readonly General[];
   public readonly provinces: readonly Province[];
+  public readonly deposedFame: number;
   public heir: General | undefined;
-  private readonly deposedFame: number;
 
   public constructor(params: CoronationParams) {
     this.family = params.family;
@@ -33,12 +33,34 @@ export class Coronation {
     return this.family.isEqual(family) && this.heirs.length > 1;
   }
 
+  public get requiredCharisma(): number {
+    return this.deposed.stats.charisma;
+  }
+
+  public keepsFame(heir: General): boolean {
+    return heir.stats.charisma >= this.requiredCharisma;
+  }
+
+  public getInheritedFame(heir: General): number {
+    return this.keepsFame(heir)
+      ? this.deposedFame
+      : Math.floor(this.deposedFame / REDUCED_FAME_DIVISOR);
+  }
+
+  public getHome(heir: General): Province | undefined {
+    return (
+      this.provinces.find((province) => province.ruledBy(heir)) ??
+      this.provinces.find((province) => province.isHome) ??
+      this.provinces[0]
+    );
+  }
+
   public crown(heir: General): void {
     if (!isDefined(this.heir) && this.heirs.includes(heir)) {
-      const home = this.findHome(heir);
+      const home = this.getHome(heir);
 
       this.reassignProvinces(heir);
-      this.family.crown(heir, this.inheritedFame(heir));
+      this.family.crown(heir, this.getInheritedFame(heir));
       heir.renounceHouse();
       if (isDefined(home)) {
         this.family.moveHome(home);
@@ -48,25 +70,11 @@ export class Coronation {
     }
   }
 
-  private findHome(heir: General): Province | undefined {
-    return (
-      this.provinces.find((province) => province.ruledBy(heir)) ??
-      this.provinces.find((province) => province.isHome) ??
-      this.provinces[0]
-    );
-  }
-
   private reassignProvinces(heir: General): void {
     for (const province of this.provinces) {
       if (province.ruledBy(this.deposed)) {
         province.assignGovernor(heir);
       }
     }
-  }
-
-  private inheritedFame(heir: General): number {
-    return heir.stats.charisma >= this.deposed.stats.charisma
-      ? this.deposedFame
-      : Math.floor(this.deposedFame / REDUCED_FAME_DIVISOR);
   }
 }

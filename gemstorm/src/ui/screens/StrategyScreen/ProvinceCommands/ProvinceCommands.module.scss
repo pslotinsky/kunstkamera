@@ -77,7 +77,7 @@
 }
 
 .tile span {
-  @include kit.label;
+  @include kit.label($leading: var(--leading-tight));
 
   display: flex;
   align-items: center;

@@ -20,9 +20,8 @@ import { VassalOfferedEvent } from '@/core/events/VassalOfferedEvent';
 import { TurnHold } from '@/core/TurnHold';
 import { Control } from '@/lib/Control';
 import type { EventClass } from '@/lib/EventBus';
-import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
-import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
-import type { DropdownOption } from '@/ui/common/Dropdown/DropdownView';
+import { GeneralPickerControl } from '@/ui/common/GeneralPicker/GeneralPickerControl';
+import type { GeneralStat } from '@/ui/common/GeneralPicker/GeneralPickerView';
 import { localization } from '@/ui/common/i18n/i18n';
 import { BattleReportClosedEvent } from '@/ui/screens/StrategyScreen/BattleReport/BattleReportClosedEvent';
 import { CaptiveDialogToggledEvent } from '@/ui/screens/StrategyScreen/CaptiveDialog/CaptiveDialogToggledEvent';
@@ -64,7 +63,7 @@ export class AnnouncementsControl extends Control<
 
   public constructor(context: AnnouncementsContext) {
     super(AnnouncementsView, context, {
-      recipient: new DropdownControl({ name: 'recipient' }),
+      recipient: new GeneralPickerControl({ name: 'recipient' }),
     });
     this.executor = new CommandExecutor(context);
     this.grantArtifact = new GrantArtifactCommand(context);
@@ -84,6 +83,7 @@ export class AnnouncementsControl extends Control<
     this.onWorldEvent(CaptiveJudgedEvent, (event) => this.announce(event));
     this.onWorldEvent(AllianceOfferedEvent, (event) => this.announce(event));
     this.onWorldEvent(VassalOfferedEvent, (event) => this.announce(event));
+    this.controls.recipient.onChange(() => this.showHeirOutcome());
     this.onWorldEvent(SearchReportedEvent, () => this.holdForReport(true));
     this.onWorldEvent(SearchReportClosedEvent, () => this.holdForReport(false));
     this.onWorldEvent(BattleReportedEvent, () => this.holdForReport(true));
@@ -112,36 +112,63 @@ export class AnnouncementsControl extends Control<
   }
 
   private isNews(event: Announced): boolean {
-    const { player } = this.context.world;
+    return (
+      this.isHouseAffair(event) ||
+      this.isNotableIncident(event) ||
+      this.isOwnDeath(event) ||
+      this.isOwnLordJudged(event) ||
+      this.isOnOwnLand(event)
+    );
+  }
 
-    if (
+  private isHouseAffair(event: Announced): boolean {
+    return (
       event instanceof SuccessionReportedEvent ||
       event instanceof AllianceOfferedEvent ||
       event instanceof VassalOfferedEvent
-    ) {
-      return true;
-    }
+    );
+  }
 
-    if (event instanceof IncidentReportedEvent) {
-      return (
-        (event.incident.family?.isEqual(player) ?? false) ||
-        event.incident.definition.kind === 'disaster'
-      );
-    }
-
-    if (event instanceof GeneralDiedEvent) {
-      return event.family?.isEqual(player) ?? false;
-    }
-
-    if (event instanceof CaptiveJudgedEvent) {
-      const { captive } = event;
-
-      return captive.belongsTo(player) && !captive.isHeldBy(player);
-    }
+  private isNotableIncident(event: Announced): boolean {
+    const { player } = this.context.world;
 
     return (
-      event.province.belongsTo(player) ||
-      (event instanceof MissionReportedEvent && this.isAimedAtPlayer(event))
+      event instanceof IncidentReportedEvent &&
+      ((event.incident.family?.isEqual(player) ?? false) ||
+        event.incident.definition.kind === 'disaster')
+    );
+  }
+
+  private isOwnDeath(event: Announced): boolean {
+    const { player } = this.context.world;
+
+    return (
+      event instanceof GeneralDiedEvent &&
+      (event.family?.isEqual(player) ?? false)
+    );
+  }
+
+  private isOwnLordJudged(event: Announced): boolean {
+    const { player } = this.context.world;
+
+    return (
+      event instanceof CaptiveJudgedEvent &&
+      event.captive.belongsTo(player) &&
+      !event.captive.isHeldBy(player)
+    );
+  }
+
+  private isOnOwnLand(event: Announced): boolean {
+    const { player } = this.context.world;
+    const happensInProvince =
+      event instanceof UnitDesertedEvent ||
+      event instanceof ArtifactFoundEvent ||
+      event instanceof MissionReportedEvent;
+
+    return (
+      happensInProvince &&
+      (event.province.belongsTo(player) ||
+        (event instanceof MissionReportedEvent && this.isAimedAtPlayer(event)))
     );
   }
 
@@ -274,45 +301,89 @@ export class AnnouncementsControl extends Control<
     ) {
       this.offerHeirs(outcome);
       this.view.askForHeir(succession, pending);
+      this.showHeirOutcome();
     } else {
       this.view.showSuccession(succession, pending);
     }
   }
 
   private offerHeirs(coronation: Coronation): void {
-    const { date } = this.context.world;
-
-    this.controls.recipient.setOptions(
-      coronation.heirs.map((heir) =>
-        this.buildOption(
-          heir,
-          localization.text.reports.announcements.heirAge(heir.getAgeAt(date)),
-        ),
-      ),
+    this.controls.recipient.setChoices(
+      coronation.heirs.map((heir) => ({
+        general: heir,
+        caption: this.describeLord(heir),
+        stats: this.describeStats(heir, coronation),
+      })),
     );
-    const [firstHeir] = coronation.heirs;
+    this.controls.recipient.select(coronation.heirs[0]);
+  }
 
-    this.controls.recipient.setValue(firstHeir?.name ?? '');
+  private showHeirOutcome(): void {
+    const head = this.queue[0];
+    const heir = this.controls.recipient.value;
+
+    if (
+      head instanceof SuccessionReportedEvent &&
+      head.outcome instanceof Coronation &&
+      heir
+    ) {
+      this.view.showHeirOutcome(head.outcome, heir);
+    }
   }
 
   private offerRecipients(found: ArtifactFoundEvent): void {
-    const { characteristic } = found.artifact;
+    const { artifact } = found;
 
-    this.controls.recipient.setOptions(
-      this.members.map((member) =>
-        this.buildOption(member, String(member.stats.get(characteristic))),
-      ),
+    this.controls.recipient.setChoices(
+      this.members.map((member) => ({
+        general: member,
+        caption: this.describeLord(member),
+        change: {
+          before: member.stats.get(artifact.characteristic),
+          after: member.getStatWith(artifact),
+        },
+      })),
     );
-    this.controls.recipient.setValue(this.defaultRecipient(found).name);
+    this.controls.recipient.select(this.defaultRecipient(found));
   }
 
-  private buildOption(general: General, note: string): DropdownOption {
-    return {
-      value: general.name,
-      label: localization.name(general.name),
-      icon: getGeneralPortraitUrl(general),
-      note,
-    };
+  private describeLord(member: General): string {
+    const { world } = this.context;
+    const { announcements } = localization.text.reports;
+    const age = announcements.heirAge(member.getAgeAt(world.date));
+
+    return `${this.describeRole(member)} · ${age}`;
+  }
+
+  private describeRole(member: General): string {
+    const { world } = this.context;
+    const messages = localization.text.reports.announcements.role;
+    const province = world.map.getGovernedProvince(member);
+    const post = province
+      ? messages.governs(localization.province(province))
+      : messages.atCourt;
+
+    return world.player.isRuler(member)
+      ? messages.rules(localization.name(world.player.name))
+      : post;
+  }
+
+  private describeStats(
+    heir: General,
+    coronation: Coronation,
+  ): readonly GeneralStat[] {
+    const labels = localization.text.reports.family;
+    const { stats } = heir;
+
+    return [
+      { label: labels.intelligence, value: stats.intelligence },
+      { label: labels.war, value: stats.war },
+      {
+        label: labels.charisma,
+        value: stats.charisma,
+        isShort: !coronation.keepsFame(heir),
+      },
+    ];
   }
 
   private defaultRecipient(found: ArtifactFoundEvent): General {
@@ -326,7 +397,7 @@ export class AnnouncementsControl extends Control<
   private findChosen(candidates: readonly General[]): General | undefined {
     const chosen = this.controls.recipient.value;
 
-    return candidates.find((candidate) => candidate.name === chosen);
+    return candidates.find((candidate) => chosen?.isEqual(candidate));
   }
 
   private get members(): readonly General[] {

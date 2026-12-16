@@ -21,7 +21,6 @@ import { Collection } from '@/lib/Collection';
 const START_MONTH = 1;
 const BIRTH_MONTH = 1;
 
-// TODO: replaced by the family chosen at new-game setup (feature 16)
 const DEFAULT_PLAYER_FAMILY = 'Alderwyn';
 
 export interface CampaignStart {

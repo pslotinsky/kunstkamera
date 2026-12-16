@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { WorldFactory } from '@/core/WorldFactory';
 
-const { map } = new WorldFactory().create();
+const { map, generals } = new WorldFactory().create();
 
 describe('WorldMap', () => {
   it('lists each owning house once, leaving neutral provinces out', () => {
@@ -14,6 +14,15 @@ describe('WorldMap', () => {
       expect.arrayContaining(owned.map((province) => province.family)),
     );
     expect(owners).not.toContain(undefined);
+  });
+
+  it('finds the province a lord governs, and none for a lord at court', () => {
+    expect(map.getGovernedProvince(generals.getOrFail('Tharen'))?.name).toBe(
+      'Whitehaven',
+    );
+    expect(
+      map.getGovernedProvince(generals.getOrFail('Nemer')),
+    ).toBeUndefined();
   });
 
   it('getProvince returns the province and throws on an unknown number', () => {

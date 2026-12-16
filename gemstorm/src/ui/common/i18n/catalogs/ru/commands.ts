@@ -2,6 +2,9 @@ import { pluralRu } from '@/lib/string/pluralRu';
 
 import type { commands as source } from '../en/commands';
 
+const rate = (gold: number, food: number): string =>
+  `за ${gold}\u00A0${pluralRu(gold, 'золотой', 'золотых', 'золотых')} — ${food}\u00A0${pluralRu(food, 'мера', 'меры', 'мер')} провизии`;
+
 export const commands: typeof source = {
   panel: {
     menu: 'Меню',
@@ -9,7 +12,7 @@ export const commands: typeof source = {
     askAdvisor: (advisor) => `Спросить совета: ${advisor}`,
   },
   info: {
-    selectProvince: 'Выберите провинцию.',
+    selectProvince: 'Выберите провинцию',
     crest: (house) => `Герб: ${house}`,
     resources: 'Ресурсы',
     development: 'Развитие',
@@ -29,9 +32,9 @@ export const commands: typeof source = {
     defeat: (house) => `Поражение — ${house}`,
   },
   fractions: {
-    some: 'Мало',
-    half: 'Средне',
-    most: 'Много',
+    some: 'Часть',
+    half: 'Половина',
+    most: 'Почти всё',
     all: 'Всё',
   },
   amounts: {
@@ -47,7 +50,20 @@ export const commands: typeof source = {
     ordersFrom: (general) => `Приказ отдаёт: ${general}`,
     ledBy: (general) => `Во главе: ${general}`,
     figures: (gold, days) =>
-      `Снаряжение похода:\nзолота ${gold}, провизии на ${days} ${pluralRu(days, 'день', 'дня', 'дней')}`,
+      `Сборы: ${gold}\u00A0золота · провизии на\u00A0${days}\u00A0${pluralRu(days, 'день', 'дня', 'дней')}`,
+  },
+  ledger: {
+    cost: 'Цена',
+    troops: 'Войска',
+    gold: 'Золото',
+    food: 'Провизия',
+    loyalty: 'Верность',
+    youPay: 'Вы платите',
+    youGet: 'Вы получаете',
+    full: '(предел)',
+    of: (total) => `из ${total}`,
+    charisma: (name) => `Харизма: ${name}`,
+    chance: (percent) => `· шанс ${percent}%`,
   },
   recruit: {
     title: 'Набор войск',
@@ -62,11 +78,15 @@ export const commands: typeof source = {
     title: 'Нанять чудище',
     modes: { hire: 'Нанять', dismiss: 'Распустить' },
     empty: {
-      hire: 'Здесь некого нанять.',
-      dismiss: 'Некого распустить.',
+      hire: 'Здесь некого нанять',
     },
+    full: 'Места для нового отряда нет',
+    forHire: 'Можно нанять',
+    stationedHere: 'Стоят здесь',
+    stationed: 'на постое',
+    stationedCount: (count, limit) => `· на постое ${count} из ${limit}`,
+    price: (gold) => `${gold} золота`,
     categories: { monster: 'Чудище', mercenary: 'Наёмники' },
-    gold: 'золото',
     strength: 'Сила',
     cost: 'Цена',
     attackRange: 'Дальность атаки',
@@ -77,9 +97,9 @@ export const commands: typeof source = {
   },
   trade: {
     prices: {
-      low: 'Цены низкие.',
-      average: 'Цены обычные.',
-      high: 'Цены высокие.',
+      low: (gold, food) => `Цены низкие: ${rate(gold, food)}`,
+      average: (gold, food) => `Цены обычные: ${rate(gold, food)}`,
+      high: (gold, food) => `Цены высокие: ${rate(gold, food)}`,
     },
     directions: { buy: 'Купить', sell: 'Продать' },
     titles: { buy: 'Покупка провизии', sell: 'Продажа провизии' },
@@ -91,7 +111,6 @@ export const commands: typeof source = {
     title: 'Раздать еду',
     prompt: 'Сколько еды раздать?',
     notEnough: 'Еды недостаточно',
-    training: (amount) => `Раздать ${amount} еды, чтобы развить харизму лорда?`,
   },
   transport: {
     directions: { send: 'Отправить', receive: 'Получить' },
@@ -107,26 +126,26 @@ export const commands: typeof source = {
     which: 'С каким домом заключить союз?',
     title: (house) => `Союз с домом ${house}`,
     comparison: (ruler, charisma, gems, ownCharisma, ownGems) =>
-      `${ruler}: харизма ${charisma}, самоцветов ${gems}. Ваш правитель: харизма ${ownCharisma}, самоцветов ${ownGems}.`,
-    peace: (house, ally) => `Дома ${house} и ${ally} хранят мир.`,
+      `${ruler}: харизма ${charisma}, самоцветов: ${gems}. Ваш правитель: харизма ${ownCharisma}, самоцветов: ${ownGems}`,
+    peace: (house, ally) => `Дома ${house} и ${ally} хранят мир`,
     breakAlliance: 'Разорвать союз?',
     breakOrReplace:
-      'Разорвать союз? Выберите на карте другой дом, чтобы предложить новый договор.',
+      'Разорвать союз? Выберите на карте другой дом, чтобы предложить новый договор',
   },
   negotiate: {
     where: 'Куда отправить посла?',
     title: (province) => `Посол в провинцию ${province}`,
     missions: { defection: 'Вербовка', surrender: 'Капитуляция' },
-    noOne: 'Здесь никто не выслушает вашего посла.',
+    noOne: 'Здесь никто не выслушает вашего посла',
     demand: (house, demander) =>
-      `Потребовать, чтобы дом ${house} уступил все свои земли и самоцветы дому ${demander}.`,
+      `Потребовать, чтобы дом ${house} уступил все свои земли и самоцветы дому ${demander}`,
     candidate: (general, posting, war, charisma) =>
-      `${general} — ${posting} · БОЙ ${war} ХАР ${charisma}`,
+      `${general} — ${posting} · Бой\u00A0${war} · Хар\u00A0${charisma}`,
     lordOf: (province) => `лорд провинции ${province}`,
     noProvince: 'без провинции',
   },
   infiltration: {
-    agents: 'Агенты будут заняты до конца месяца.',
+    agents: 'Агенты будут заняты до конца месяца',
     sabotageWhere: 'Где учинить диверсию?',
     sabotageTitle: (province) => `Диверсия в провинции ${province}`,
     plunderWhere: 'Чьи земли разграбить?',
@@ -137,20 +156,27 @@ export const commands: typeof source = {
     you: 'Вы',
     vassal: 'Вассал',
     lord: 'Лорд',
-    noVassals: 'Нет вассалов.',
-    noLords: 'Некого переместить.',
+    noVassals: 'Нет вассалов',
+    noLords: 'Некого переместить',
     noLord: 'Нет лорда',
     lordFrom: (lord, province) => `${lord} — ${province}`,
     moveYourself: 'Переехать самому?',
     whoShallRule: 'Кому править?',
   },
   entrust: {
-    title: (province, lord) => `Поручить провинцию ${province} лорду ${lord}`,
-    modes: { entrust: 'Поручить', cancel: 'Отменить' },
+    title: (province) => `Поручить провинцию ${province}`,
+    willRule: (lord, province) =>
+      `Лорд ${lord} будет править провинцией ${province} сам, и отдавать ей приказы каждый месяц вам не придётся`,
+    rules: (lord) =>
+      `Лорд ${lord} правит здесь сам. Вернуть провинцию под ваши приказы?`,
+    willRunItself: (province) =>
+      `Провинция ${province} будет жить своим умом, и отдавать ей приказы каждый месяц вам не придётся`,
+    runsItself: 'Провинция живёт своим умом. Вернуть её под ваши приказы?',
+    actions: { entrust: 'Поручить', cancel: 'Вернуть' },
   },
   search: {
     where: 'Чьи земли разведать?',
     title: (province) => `Разведка провинции ${province}`,
-    cost: 'Лазутчик стоит 5 золота и будет занят до конца месяца.',
+    cost: 'Лазутчик стоит 5 золота и будет занят до конца месяца',
   },
 };

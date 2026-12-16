@@ -71,13 +71,19 @@ export class General {
   }
 
   public receive(artifact: Artifact): void {
-    this.changeStats({
-      [artifact.characteristic]: artifact.bonus,
-    });
+    this.stats = this.withArtifact(artifact);
+  }
+
+  public getStatWith(artifact: Artifact): number {
+    return this.withArtifact(artifact).get(artifact.characteristic);
   }
 
   public changeStats(changes: CharacteristicsValues): void {
-    this.stats = this.stats.increase(changes);
+    this.stats = this.foreseeStats(changes);
+  }
+
+  public foreseeStats(changes: CharacteristicsValues): Characteristics {
+    return this.stats.increase(changes);
   }
 
   public loseWar(amount: number): void {
@@ -106,5 +112,9 @@ export class General {
       war: amount,
       charisma: amount,
     });
+  }
+
+  private withArtifact(artifact: Artifact): Characteristics {
+    return this.foreseeStats({ [artifact.characteristic]: artifact.bonus });
   }
 }

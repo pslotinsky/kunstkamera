@@ -13,6 +13,7 @@ import { QuitConfirmedEvent } from './events/QuitConfirmedEvent';
 import { ReplaceConfirmedEvent } from './events/ReplaceConfirmedEvent';
 import { SaveGameChosenEvent } from './events/SaveGameChosenEvent';
 import type { GameMenuContext, GameMenuViews } from './types';
+import type { UnsavedProgress } from './UnsavedProgress';
 
 import styles from './GameMenu.module.scss';
 
@@ -58,40 +59,38 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
           </nav>
           <section class=${styles.hidden} data-menu-page="slots">
             ${this.views.saveSlots.template}
-            <div class=${styles.actions}>
+            <footer class=${styles.footer}>
               <button class=${styles.action} type="button" data-back
                 @click=${() => this.publish(new MenuBackEvent())}>
                 ${back}
               </button>
-            </div>
+            </footer>
           </section>
           <section class=${styles.hidden} data-menu-page="replace">
             ${this.views.saveDetails.template}
-            <div class=${styles.actions}>
-              <button class=${styles.action} type="button" data-cancel
-                @click=${() => this.publish(new MenuBackEvent())}>
-                ${back}
-              </button>
+            <footer class=${styles.footer}>
               <button class=${styles.action} type="button"
                 @click=${() => this.publish(new ReplaceConfirmedEvent())}>
                 ${messages.replace}
               </button>
-            </div>
-          </section>
-          <section class=${styles.hidden} data-confirm data-menu-page="confirm">
-            <p class=${styles.warning}>
-              ${messages.quitWarning}
-            </p>
-            <div class=${styles.actions}>
-              <button class=${styles.action} type="button" data-stay
+              <button class=${styles.action} type="button" data-cancel
                 @click=${() => this.publish(new MenuBackEvent())}>
                 ${back}
               </button>
+            </footer>
+          </section>
+          <section class=${styles.hidden} data-confirm data-menu-page="confirm">
+            <p class=${styles.warning} data-quit-warning></p>
+            <footer class=${styles.footer}>
               <button class=${styles.action} type="button"
                 @click=${() => this.publish(new QuitConfirmedEvent())}>
                 ${messages.quit}
               </button>
-            </div>
+              <button class=${styles.action} type="button" data-stay
+                @click=${() => this.publish(new MenuBackEvent())}>
+                ${back}
+              </button>
+            </footer>
           </section>
           <p class=${styles.message} role="status" data-save-message></p>
         </dialog>
@@ -123,7 +122,8 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
     this.showPage('choices', `[data-${focus}]`);
   }
 
-  public askToConfirm(): void {
+  public askToConfirm(progress: UnsavedProgress): void {
+    this.find('[data-quit-warning]').textContent = this.describeLoss(progress);
     this.showPage('confirm', '[data-stay]');
   }
 
@@ -174,6 +174,15 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
 
   public showSaveMessage(message: string): void {
     this.find('[data-save-message]').textContent = message;
+  }
+
+  private describeLoss({ turns, hasChanges }: UnsavedProgress): string {
+    const messages = localization.text.reports.menu;
+    const changes = hasChanges
+      ? messages.unsavedChanges
+      : messages.nothingUnsaved;
+
+    return turns > 0 ? messages.unsavedTurns(turns) : changes;
   }
 
   private showPage(page: MenuPage, focus?: string): void {

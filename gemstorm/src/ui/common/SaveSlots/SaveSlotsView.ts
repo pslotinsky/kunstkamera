@@ -14,6 +14,7 @@ import styles from './SaveSlots.module.scss';
 
 export interface SaveSlotsContext {
   readonly canChoose: (slot: SaveSlot) => boolean;
+  readonly namesHouse?: boolean;
 }
 
 export class SaveSlotsView extends View<SaveSlotsContext> {
@@ -48,12 +49,44 @@ export class SaveSlotsView extends View<SaveSlotsContext> {
         ? this.renderCampaign(slot.summary)
         : text.slotStatus[status];
     const pressed = isDefined(selected) ? number === selected : nothing;
+    const content = this.context.namesHouse
+      ? this.renderHouse(slot)
+      : html`<span>${text.slot(number)}</span> ${label}`;
 
     return html`<button class=${styles.slot} type="button" data-slot=${number}
       aria-pressed=${pressed} ?disabled=${!this.context.canChoose(slot)}
       @click=${() => this.publish(new SaveSlotSelectedEvent(slot))}>
-      <span>${text.slot(number)}</span> ${label}
+      ${content}
     </button>`;
+  }
+
+  private renderHouse(slot: SaveSlot): TemplateResult {
+    return slot.status === 'ready'
+      ? this.renderHouseCampaign(slot.summary)
+      : this.renderVacancy(slot.status);
+  }
+
+  private renderVacancy(
+    status: Exclude<SaveSlot['status'], 'ready'>,
+  ): TemplateResult {
+    const text = localization.text.title;
+
+    return html`<span class=${styles.vacant}>
+      ${status === 'empty' ? text.emptySlot : text.slotStatus[status]}
+    </span>`;
+  }
+
+  private renderHouseCampaign(summary: SaveSummary): TemplateResult {
+    const { family, date } = summary;
+
+    return html`
+      <span class=${styles.campaign}>
+        <img class=${styles.crest} src=${getFamilyCrestUrl({ name: family })} alt=""
+          @error=${hideBrokenImage} />
+        <span>${localization.name(family)}</span>
+      </span>
+      <span class=${styles.date}>${localization.date(date)}</span>
+    `;
   }
 
   private renderCampaign({ family, date }: SaveSummary): TemplateResult {

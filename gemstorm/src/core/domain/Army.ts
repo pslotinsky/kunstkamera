@@ -35,6 +35,7 @@ export class Army {
   public readonly commander: General;
   public readonly unit: FifthUnit | undefined;
   public readonly committedTroops: number;
+  public readonly committedFood: number;
   public readonly remotelyCommanded: boolean;
   public troops: number;
   public food: number;
@@ -42,6 +43,7 @@ export class Army {
   public constructor(params: ArmyParams) {
     this.commander = params.commander;
     this.committedTroops = params.troops;
+    this.committedFood = params.food;
     this.troops = params.troops;
     this.food = params.food;
     this.unit = params.unit;
@@ -52,12 +54,13 @@ export class Army {
     const copy = new Army({
       commander: this.commander,
       troops: this.committedTroops,
-      food: this.food,
+      food: this.committedFood,
       unit: this.unit,
       remotelyCommanded: this.remotelyCommanded,
     });
 
     copy.troops = this.troops;
+    copy.food = this.food;
 
     return copy;
   }

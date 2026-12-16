@@ -11,6 +11,8 @@ export type Disposal = 'recruit' | 'release' | 'banish';
 
 export type DisposalOutcome = 'joined' | 'released' | 'banished';
 
+export type RecruitObstacle = 'fame' | 'ruler';
+
 const REQUIRED_FAME: Readonly<Record<RecruitClass, number>> = {
   0: 51,
   1: 31,
@@ -26,14 +28,31 @@ export class Captivity {
   }
 
   public canRecruit(captive: Captive): boolean {
-    const { general, house, captor } = captive;
-    const hasRequiredFame = captor.fame >= REQUIRED_FAME[general.recruitClass];
-    const isProtectedRuler =
+    return !isDefined(this.getRecruitObstacle(captive));
+  }
+
+  public getRequiredFame(captive: Captive): number {
+    return REQUIRED_FAME[captive.general.recruitClass];
+  }
+
+  public getRecruitObstacle(captive: Captive): RecruitObstacle | undefined {
+    return this.isProtectedRuler(captive)
+      ? 'ruler'
+      : this.lacksFame(captive)
+        ? 'fame'
+        : undefined;
+  }
+
+  private isProtectedRuler(captive: Captive): boolean {
+    return (
       captive.isRuler &&
       (captive.belongsTo(this.world.player) ||
-        this.world.getHeirs(house).length > 0);
+        this.world.getHeirs(captive.house).length > 0)
+    );
+  }
 
-    return hasRequiredFame && !isProtectedRuler;
+  private lacksFame(captive: Captive): boolean {
+    return captive.captor.fame < this.getRequiredFame(captive);
   }
 
   public recruit(captive: Captive): boolean {

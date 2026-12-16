@@ -50,7 +50,7 @@ export class CommandDialogsControl extends Control<
       attackDialog: new AttackDialogControl('attack', world),
       recruitDialog: new RecruitDialogControl('recruit', world),
       moveTroopsDialog: new MoveTroopsDialogControl('move-troops', world),
-      hireMonsterDialog: new HireMonsterDialogControl('hire-monster', world),
+      hireMonsterDialog: new HireMonsterDialogControl('hire-monster'),
       developDialog: new DevelopDialogControl('develop'),
       tradeDialog: new TradeDialogControl('trade', world),
       giveFoodDialog: new GiveFoodDialogControl('give-food'),
