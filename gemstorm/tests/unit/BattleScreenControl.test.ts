@@ -20,6 +20,7 @@ import {
   makeProvince,
   makeBattle as makeShared,
   makeWorld,
+  ReadySprites,
 } from './factories';
 
 const SKYREACH = 22;
@@ -63,6 +64,7 @@ function mountScreen() {
     world,
     events,
     sounds: new SoundBoard(),
+    sprites: new ReadySprites(),
   });
   const container = document.createElement('div');
 

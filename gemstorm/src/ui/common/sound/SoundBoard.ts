@@ -1,6 +1,5 @@
 import type { ZZFX } from 'zzfx';
 
-import type { RangePattern } from '@/core/domain/Unit';
 import { getPublicAssetUrl } from '@/ui/common/art/getPublicAssetUrl';
 
 import { SoundChannel } from './SoundChannel';
@@ -72,12 +71,7 @@ const SAMPLE_BANK: Readonly<Record<string, SampleCue>> = {
   glitter: { files: spread('glitter', 2), volume: 0.5 },
 };
 
-const STRIKE_CUES: Readonly<Record<RangePattern, string>> = {
-  short: 'melee',
-  long: 'ranged',
-  circular: 'magic',
-  largest: 'magic',
-};
+export type StrikeSound = 'melee' | 'ranged' | 'magic';
 
 interface ZzfxNote {
   readonly params: readonly number[];
@@ -242,11 +236,9 @@ export class SoundBoard {
     }
   }
 
-  public playStrike(range: RangePattern): void {
-    const cue = STRIKE_CUES[range];
-
-    if (this.hasSample(cue)) {
-      this.playSample(cue);
+  public playStrike(sound: StrikeSound): void {
+    if (this.hasSample(sound)) {
+      this.playSample(sound);
     } else if (this.hasSample('strike')) {
       this.playSample('strike');
     } else if (this.zzfx) {

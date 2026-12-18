@@ -42,18 +42,18 @@ export class AppControl extends Control<AppView, AppControls> {
   }
 
   private startCampaign(start: CampaignStart): void {
-    const { sounds, saves } = this.context;
-    const campaign = CampaignControl.create(start, sounds, saves);
+    const { sounds, sprites, saves } = this.context;
+    const campaign = CampaignControl.create(start, sounds, sprites, saves);
 
     this.mountCampaign(campaign);
   }
 
   private loadCampaign(slot: SlotNumber): boolean {
-    const { sounds, saves } = this.context;
+    const { sounds, sprites, saves } = this.context;
     const world = saves.load(slot);
 
     if (isDefined(world)) {
-      const campaign = CampaignControl.resume(world, sounds, saves);
+      const campaign = CampaignControl.resume(world, sounds, sprites, saves);
 
       this.controls.titleScreen.hide();
       this.mountCampaign(campaign);
@@ -63,10 +63,10 @@ export class AppControl extends Control<AppView, AppControls> {
   }
 
   private resumeCampaign(): void {
-    const { world, sounds, saves } = this.context;
+    const { world, sounds, sprites, saves } = this.context;
 
     if (isDefined(world)) {
-      this.mountCampaign(CampaignControl.resume(world, sounds, saves));
+      this.mountCampaign(CampaignControl.resume(world, sounds, sprites, saves));
     }
   }
 

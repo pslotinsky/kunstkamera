@@ -28,11 +28,13 @@ import {
 } from '@/core/domain/InvasionReport';
 import { Province } from '@/core/domain/Province';
 import { Resources } from '@/core/domain/Resources';
+import type { Unit } from '@/core/domain/Unit';
 import { World } from '@/core/domain/World';
 import { WorldMap } from '@/core/domain/WorldMap';
 import { GameSaves } from '@/core/saves/GameSaves';
 import { Collection } from '@/lib/Collection';
 import { EventBus } from '@/lib/EventBus';
+import { AttackSprites } from '@/ui/common/AttackScene/sprites/AttackSprites';
 
 interface GeneralParams {
   readonly name?: string | undefined;
@@ -344,4 +346,10 @@ export function blockSaves(): GameSaves {
   vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
 
   return new GameSaves();
+}
+
+export class ReadySprites extends AttackSprites {
+  public override whenReady(_units: readonly Unit[], then: () => void): void {
+    then();
+  }
 }

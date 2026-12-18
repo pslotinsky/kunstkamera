@@ -6,11 +6,12 @@ import { GameSaves } from '@/core/saves/GameSaves';
 import { WorldFactory } from '@/core/WorldFactory';
 import { AppControl } from '@/ui/app/App/AppControl';
 import { CampaignControl } from '@/ui/app/Campaign/CampaignControl';
+import { AttackSprites } from '@/ui/common/AttackScene/sprites/AttackSprites';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import { STORY } from '@/ui/screens/TitleScreen/Prologue/story';
 import { BURST_AT_MS } from '@/ui/screens/TitleScreen/Scene/GemScattering';
 
-import { blockSaves } from './factories';
+import { blockSaves, ReadySprites } from './factories';
 
 let shell: AppControl | undefined;
 const browserStorage = globalThis.localStorage;
@@ -26,7 +27,11 @@ function browserSaves(): GameSaves {
 function mountApp(saves = browserSaves()): void {
   const container = document.createElement('div');
   document.body.append(container);
-  shell = new AppControl({ sounds: new SoundBoard(), saves });
+  shell = new AppControl({
+    sounds: new SoundBoard(),
+    sprites: new ReadySprites(),
+    saves,
+  });
   shell.mount(container);
 }
 
@@ -413,6 +418,7 @@ describe('AppControl', () => {
         advisor: expect.objectContaining({ name: 'Vesha' }),
       },
       expect.anything(),
+      expect.any(AttackSprites),
       expect.any(GameSaves),
     );
     expect(advisorSelect().checkVisibility()).toBe(false);

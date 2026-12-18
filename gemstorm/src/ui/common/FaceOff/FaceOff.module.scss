@@ -14,14 +14,14 @@ $crest-height: 32px;
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
-    height: 22rem;
+    height: 20.5rem;
     content: "";
     background: var(--scene) center top / 100% auto no-repeat;
     mask-image: linear-gradient(
       to bottom,
       #000 9.5rem,
       rgb(0 0 0 / 25%) 17.5rem,
-      transparent 22rem
+      transparent 20.5rem
     );
   }
 }

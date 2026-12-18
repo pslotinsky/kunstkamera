@@ -1,0 +1,209 @@
+@use "@/ui/common/kit";
+
+.root {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  height: 100vh;
+}
+
+.index {
+  overflow-y: auto;
+  padding: 1rem 0.75rem 2rem;
+  border-right: 1px solid var(--trim-dim);
+}
+
+.title {
+  margin: 0;
+  padding: 0 0.5rem 1rem;
+  color: var(--gold-text);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0.5rem 1rem;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.label,
+.check {
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+}
+
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.select {
+  padding: 0.2rem 1.6rem 0.2rem 0.55rem;
+  font: inherit;
+  color: var(--ink);
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b08d48' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 0.5rem center / 0.65rem auto no-repeat;
+  border: 1px solid var(--trim-dim);
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--trim);
+  }
+
+  option {
+    color: var(--ink);
+    background: var(--surface-800);
+  }
+}
+
+.groupTitle {
+  margin: 0 0 0.3rem;
+  padding: 0 0.5rem;
+  color: var(--ink);
+  font-size: var(--type-caption);
+  font-weight: 400;
+
+  @include kit.engraved;
+}
+
+.striker,
+.button {
+  font: inherit;
+  color: var(--ink-muted);
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.striker {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.striker:hover,
+.button:hover {
+  color: var(--ink);
+}
+
+.striker[aria-current="true"] {
+  @include kit.selected;
+}
+
+.main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-width: 0;
+}
+
+.stage {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: 1920px;
+  height: 1080px;
+  margin: auto;
+  overflow: hidden;
+  container-type: size;
+  zoom: var(--frame-scale, 1);
+}
+
+.transport {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem 0;
+  border-top: 1px solid var(--trim-dim);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border-color: var(--trim-dim);
+}
+
+.stepIcon {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.backward {
+  scale: -1 1;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  padding-bottom: 1.4rem;
+}
+
+.timeline {
+  width: 100%;
+  margin: 0.4rem 0 0;
+}
+
+.cues {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0;
+  left: 0.5rem;
+  height: 1.2rem;
+}
+
+.cue {
+  position: absolute;
+  color: var(--gold-text);
+  font-size: var(--type-caption);
+  white-space: nowrap;
+}
+
+.clock {
+  min-width: 13rem;
+  padding-top: 0.3rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+
+  div {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+  }
+}

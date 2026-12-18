@@ -3,6 +3,7 @@ import './style.scss';
 import { GameSaves } from '@/core/saves/GameSaves';
 import { AppControl } from '@/ui/app/App/AppControl';
 import { SoundDirector } from '@/ui/app/SoundDirector';
+import { AttackSprites } from '@/ui/common/AttackScene/sprites/AttackSprites';
 import { localization } from '@/ui/common/i18n/i18n';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import { SoundSettings } from '@/ui/common/sound/SoundSettings';
@@ -13,6 +14,7 @@ if (!app) {
 }
 
 const sounds = new SoundBoard();
+const sprites = new AttackSprites();
 
 new SoundSettings(sounds).restore();
 
@@ -23,7 +25,7 @@ await localization.restore();
 
 const saves = new GameSaves();
 const director = new SoundDirector({ sounds });
-let shell = new AppControl({ sounds, saves });
+let shell = new AppControl({ sounds, sprites, saves });
 
 shell.mount(openHost(app));
 director.listen();
@@ -33,6 +35,7 @@ localization.onChange(() => {
   shell.unmount();
   shell = new AppControl({
     sounds,
+    sprites,
     saves,
     world,
     opening: world ? 'hidden' : 'options',

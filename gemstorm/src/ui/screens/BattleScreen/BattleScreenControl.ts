@@ -69,6 +69,7 @@ export class BattleScreenControl extends Control<
     this.refuges = invasion?.getRetreatProvinces(this.side) ?? [];
     this.battle = battle;
     this.auto = undefined;
+    this.context.sprites.prepare(battle.units.map((unit) => unit.unit));
     this.offerRefuges(invasion?.chooseRefuge(this.side));
     this.skipping = false;
     this.clearOrder();
