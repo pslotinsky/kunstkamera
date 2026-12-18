@@ -4,7 +4,7 @@ export const options: typeof source = {
   heading: 'Настройки',
   allSounds: 'Все звуки',
   music: 'Музыка',
-  soundEffects: 'Звуковые эффекты',
+  soundEffects: 'Эффекты',
   language: 'Язык',
   playIntro: 'Показывать вступление',
   volume: (channel) => `Громкость: ${channel}`,

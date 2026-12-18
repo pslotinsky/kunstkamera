@@ -39,10 +39,10 @@ export class PrologueControl extends Control<PrologueView> {
     handlers.onAct('night');
   }
 
-  public stop(): void {
+  public stop(isCut = false): void {
     this.cancelTimer();
     this.handlers = undefined;
-    this.view.hide();
+    this.view.hide(isCut);
   }
 
   protected override onMount(): void {
@@ -100,7 +100,7 @@ export class PrologueControl extends Control<PrologueView> {
   private finish(completed: boolean): void {
     const handlers = this.handlers;
 
-    this.stop();
+    this.stop(!completed);
     handlers?.onDone(completed);
   }
 

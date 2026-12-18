@@ -10,6 +10,8 @@ import type { SceneControl } from './Scene/SceneControl';
 
 export type TitleOpening = 'intro' | 'options' | 'hidden';
 
+export type MenuEntrance = 'afterIntro' | 'skippedIntro' | 'plain';
+
 export interface TitleScreenContext {
   readonly sounds: SoundBoard;
   readonly saves: GameSaves;

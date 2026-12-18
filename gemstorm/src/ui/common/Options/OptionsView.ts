@@ -25,13 +25,13 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
       <dialog class=${styles.root} aria-labelledby="options-heading"
         @close=${() => this.publish(new OptionsClosedEvent())}>
         <h2 id="options-heading" class=${styles.heading}>${text.heading}</h2>
-        <label class=${styles.masterToggle}>
-          <span>${text.allSounds}</span>
-          <input type="checkbox" class=${styles.checkbox}
-            ?checked=${master.isEnabled}
-            @change=${(event: Event) => this.changeMute(event)} />
-        </label>
-        <div class=${styles.channels}>
+        <div class=${styles.sounds}>
+          <label class=${styles.masterToggle}>
+            <span>${text.allSounds}</span>
+            <input type="checkbox" role="switch" class=${styles.masterSwitch}
+              data-master-toggle ?checked=${master.isEnabled}
+              @change=${(event: Event) => this.changeMute(event)} />
+          </label>
           ${views.music.template}
           ${views.sfx.template}
         </div>
@@ -44,7 +44,7 @@ export class OptionsView extends View<OptionsContext, OptionsViews> {
         </div>
         <label class=${styles.introToggle}>
           <span>${text.playIntro}</span>
-          <input type="checkbox" class=${styles.checkbox} data-intro-toggle
+          <input type="checkbox" role="switch" class=${styles.switch} data-intro-toggle
             @change=${(event: Event) => this.toggleIntro(event)} />
         </label>
         <form class=${styles.footer} method="dialog">

@@ -34,6 +34,7 @@ const ICON_URLS: Readonly<Record<LedgerIcon, string>> = {
 
 export class LedgerView extends View<LedgerContext> {
   protected readonly rootClass = styles.ledger!;
+  private isPending = false;
 
   protected override get rootSelector(): string {
     return `[data-ledger="${this.context.name}"]`;
@@ -48,8 +49,10 @@ export class LedgerView extends View<LedgerContext> {
   public showRows(
     rows: readonly LedgerRow[],
     headings: readonly string[],
+    isPending: boolean,
   ): void {
     this.element.classList.toggle(styles.columns!, headings.length > 1);
+    this.isPending = isPending;
     render(
       rows.length > 0
         ? html`
@@ -82,11 +85,17 @@ export class LedgerView extends View<LedgerContext> {
       ${row.values.map(
         (value) => html`
           <span class=${styles.value}>
-            ${isTable ? nothing : icon}${this.renderValue(value)}
+            ${isTable ? nothing : icon}${
+              this.isPending ? this.renderPending() : this.renderValue(value)
+            }
           </span>
         `,
       )}
     `;
+  }
+
+  private renderPending(): TemplateResult {
+    return html`<span class=${styles.muted}>—</span>`;
   }
 
   private renderValue(value: LedgerValue): TemplateResult {

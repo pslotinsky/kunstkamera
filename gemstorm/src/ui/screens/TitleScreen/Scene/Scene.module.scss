@@ -417,7 +417,10 @@ $painting-height: 941;
 
 .instant {
   .nightSky,
+  .stormSky,
+  .stormCloud,
   .overlay,
+  .beacon,
   .layer {
     transition: none;
   }

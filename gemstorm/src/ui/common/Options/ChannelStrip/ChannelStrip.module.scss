@@ -1,47 +1,28 @@
 @use "@/ui/common/kit";
 
 .root {
-  display: block;
-}
-
-.heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+  display: contents;
 }
 
 .label {
+  padding-left: 1.25rem;
+  color: var(--ink-soft);
   cursor: pointer;
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.checkbox {
-  @include kit.checkbox;
 }
 
 .volume {
   @include kit.figures;
 
+  min-width: 3.2em;
   color: var(--ink-soft);
   font-size: var(--type-label);
+  text-align: right;
+}
+
+.switch {
+  @include kit.switch;
 }
 
 .slider {
-  display: block;
-  width: 100%;
-  height: 28px;
-  margin: 0.25rem 0 0.75rem;
-  accent-color: var(--trim);
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
+  @include kit.slider;
 }

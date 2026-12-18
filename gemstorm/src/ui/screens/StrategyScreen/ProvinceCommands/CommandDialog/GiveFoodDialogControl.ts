@@ -25,7 +25,7 @@ export class GiveFoodDialogControl extends CommandDialogControl<
   public override open(command: GiveFoodCommand): void {
     this.amount = undefined;
     this.view.showAmounts(command.foodStock);
-    this.controls.ledger.clear();
+    this.controls.ledger.showPending(this.describeOutcome(command, 0));
     super.open(command);
   }
 

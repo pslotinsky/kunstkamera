@@ -18,7 +18,24 @@
   margin: 0 0 var(--space-group);
 }
 
-.masterToggle,
+.sounds {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 0.9rem 1rem;
+  align-items: center;
+}
+
+.masterToggle {
+  display: contents;
+  cursor: pointer;
+}
+
+.masterSwitch {
+  @include kit.switch;
+
+  grid-column: 4;
+}
+
 .introToggle,
 .languageRow {
   display: flex;
@@ -27,20 +44,13 @@
   gap: 1.5rem;
 }
 
-.masterToggle,
 .introToggle {
   cursor: pointer;
 }
 
-.channels {
-  margin: 0.75rem 0 0 0.4rem;
-  padding-left: 1.1rem;
-  border-left: 1px solid var(--trim-dim);
-}
-
 .languageRow {
-  margin-top: 0.75rem;
-  padding-top: 1.25rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
   border-top: 1px solid var(--trim-dim);
 }
 
@@ -61,8 +71,8 @@
   margin-top: 1rem;
 }
 
-.checkbox {
-  @include kit.checkbox;
+.switch {
+  @include kit.switch;
 }
 
 .footer {

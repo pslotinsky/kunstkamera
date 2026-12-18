@@ -18,9 +18,7 @@ function mount(sounds = new SoundBoard()) {
 }
 
 function masterToggle(): HTMLInputElement {
-  return document.querySelector<HTMLInputElement>(
-    'dialog > label input[type="checkbox"]',
-  )!;
+  return document.querySelector<HTMLInputElement>('[data-master-toggle]')!;
 }
 
 function toggle(channel: string): HTMLInputElement {

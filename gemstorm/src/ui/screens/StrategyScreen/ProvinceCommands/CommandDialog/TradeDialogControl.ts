@@ -100,11 +100,25 @@ export class TradeDialogControl extends CommandDialogControl<
     this.view.enableConfirm(
       hasTrade && command.canTrade(direction, amount.value),
     );
-    this.controls.ledger.show(
-      hasTrade && amount.value > 0
-        ? this.describeExchange(command, direction, amount.value)
-        : [],
-    );
+    this.showExchange(command, direction, amount.value);
+  }
+
+  private showExchange(
+    command: TradeCommand | undefined,
+    direction: TradeDirection | undefined,
+    paid: number,
+  ): void {
+    const { ledger } = this.controls;
+    const rows =
+      isDefined(command) && isDefined(direction)
+        ? this.describeExchange(command, direction, paid)
+        : [];
+
+    if (paid > 0) {
+      ledger.show(rows);
+    } else {
+      ledger.showPending(rows);
+    }
   }
 
   private describeExchange(
@@ -113,6 +127,7 @@ export class TradeDialogControl extends CommandDialogControl<
     paid: number,
   ): readonly LedgerRow[] {
     const labels = localization.text.commands.ledger;
+    const proceeds = command.getProceeds(direction, paid);
 
     return [
       {
@@ -123,19 +138,12 @@ export class TradeDialogControl extends CommandDialogControl<
       {
         label: labels.youGet,
         icon: PAID_IN[direction],
-        values: [
-          { amount: command.getProceeds(direction, paid), isGain: true },
-        ],
+        values: [{ amount: proceeds, isGain: proceeds > 0 }],
       },
     ];
   }
 
   private describeRate(): string {
-    const { rate } = this.world.market;
-
-    return localization.text.commands.trade.prices[rate.name](
-      rate.gold,
-      rate.food,
-    );
+    return localization.text.commands.trade.prices[this.world.market.rate.name];
   }
 }

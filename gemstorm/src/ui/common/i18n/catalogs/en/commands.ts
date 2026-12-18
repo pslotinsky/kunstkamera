@@ -84,7 +84,7 @@ export const commands = {
     stationedHere: 'Stationed here',
     stationed: 'stationed',
     stationedCount: (count: number, limit: number): string =>
-      `· ${count} of ${limit} stationed`,
+      `${count} of ${limit} stationed`,
     price: (gold: number): string => `${gold} gold`,
     categories: { monster: 'Monster', mercenary: 'Mercenary' },
     strength: 'Strength',
@@ -97,12 +97,9 @@ export const commands = {
   },
   trade: {
     prices: {
-      low: (gold: number, food: number): string =>
-        `Prices are low: ${gold} gold buys ${food} food`,
-      average: (gold: number, food: number): string =>
-        `Prices are fair: ${gold} gold buys ${food} food`,
-      high: (gold: number, food: number): string =>
-        `Prices are high: ${gold} gold buy ${food} food`,
+      low: 'Prices are low',
+      average: 'Prices are fair',
+      high: 'Prices are high',
     },
     directions: { buy: 'Buy', sell: 'Sell' },
     titles: { buy: 'Buy food', sell: 'Sell food' },

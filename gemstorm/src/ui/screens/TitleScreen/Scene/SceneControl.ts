@@ -36,12 +36,12 @@ export class SceneControl extends Control<SceneView> {
     this.refresh();
   }
 
-  public showPrologue(act?: PrologueAct): void {
+  public showPrologue(act?: PrologueAct, isCut = false): void {
     const reducedMotion = this.reducedMotion?.matches ?? false;
 
     this.prologue = act;
     this.refresh();
-    this.view.showPrologue(act, reducedMotion);
+    this.view.showPrologue(act, reducedMotion || isCut, isCut);
     this.cancelCues();
 
     if (act === 'storm' && !reducedMotion) {

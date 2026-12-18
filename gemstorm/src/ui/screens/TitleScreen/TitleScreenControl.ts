@@ -16,7 +16,11 @@ import { LoadPickerClosedEvent } from './events/LoadPickerClosedEvent';
 import { PrologueControl } from './Prologue/PrologueControl';
 import { SceneControl } from './Scene/SceneControl';
 import { TitleScreenView } from './TitleScreenView';
-import type { TitleScreenContext, TitleScreenControls } from './types';
+import type {
+  MenuEntrance,
+  TitleScreenContext,
+  TitleScreenControls,
+} from './types';
 
 type LoadCampaign = (slot: SlotNumber) => boolean;
 
@@ -45,7 +49,7 @@ export class TitleScreenControl extends Control<
   }
 
   public show(): void {
-    this.reveal(false);
+    this.reveal('plain');
   }
 
   public hide(): void {
@@ -93,20 +97,22 @@ export class TitleScreenControl extends Control<
       prologue.play({
         onAct: (act) => scene.showPrologue(act),
         onBegin: () => this.context.sounds.playMusic('intro', 'title'),
-        onDone: (completed) => this.reveal(completed),
+        onDone: (completed) =>
+          this.reveal(completed ? 'afterIntro' : 'skippedIntro'),
       });
     } else {
       this.show();
     }
   }
 
-  private reveal(afterIntro: boolean): void {
+  private reveal(entrance: MenuEntrance): void {
     const { prologue, scene } = this.controls;
+    const isCut = entrance === 'skippedIntro';
 
-    prologue.stop();
-    scene.showPrologue();
+    prologue.stop(isCut);
+    scene.showPrologue(undefined, isCut);
     this.context.sounds.playMusic('title');
-    this.view.showMenu(afterIntro);
+    this.view.showMenu(entrance);
     this.view.show();
     this.refreshSaves();
     this.view.focusMainMenu();

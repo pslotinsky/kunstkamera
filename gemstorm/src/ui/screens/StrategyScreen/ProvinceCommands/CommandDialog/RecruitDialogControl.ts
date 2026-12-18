@@ -55,9 +55,13 @@ export class RecruitDialogControl extends CommandDialogControl<
     const province = this.world.turnQueue.current;
     const recruits = this.controls.troops.value;
 
-    this.controls.ledger.show(
-      province && recruits > 0 ? this.describeOutcome(province, recruits) : [],
-    );
+    const rows = province ? this.describeOutcome(province, recruits) : [];
+
+    if (recruits > 0) {
+      this.controls.ledger.show(rows);
+    } else {
+      this.controls.ledger.showPending(rows);
+    }
   }
 
   private describeOutcome(

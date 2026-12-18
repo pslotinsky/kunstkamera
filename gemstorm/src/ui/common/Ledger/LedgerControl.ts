@@ -11,10 +11,13 @@ export class LedgerControl extends Control<LedgerView> {
     rows: readonly LedgerRow[],
     headings: readonly string[] = [],
   ): void {
-    this.view.showRows(rows, headings);
+    this.view.showRows(rows, headings, false);
   }
 
-  public clear(): void {
-    this.view.showRows([], []);
+  public showPending(
+    rows: readonly LedgerRow[],
+    headings: readonly string[] = [],
+  ): void {
+    this.view.showRows(rows, headings, true);
   }
 }

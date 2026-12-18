@@ -33,22 +33,19 @@ export class ChannelStripView extends View<ChannelStripContext> {
 
     return html`
       <div class=${styles.root} data-channel=${name}>
-        <div class=${styles.heading}>
-          <label class=${styles.label} for=${toggleId}>${label}</label>
-          <span class=${styles.controls}>
-            <output class=${styles.volume} for=${sliderId} data-value>
-              ${percent}%
-            </output>
-            <input id=${toggleId} type="checkbox" class=${styles.checkbox}
-              data-toggle ?checked=${channel.isEnabled}
-              @change=${(event: Event) => this.changeMute(event)} />
-          </span>
-        </div>
+        <label class=${styles.label} for=${toggleId}>${label}</label>
         <input id=${sliderId} type="range" class=${styles.slider} data-slider
+          style="--fill: ${percent}%"
           aria-label=${localization.text.options.volume(label)} min="0" max=${FULL_PERCENT}
           value=${percent}
           @input=${(event: Event) => this.changeVolume(event)}
           @change=${() => this.publish(new VolumeDragEndedEvent())} />
+        <output class=${styles.volume} for=${sliderId} data-value>
+          ${percent}%
+        </output>
+        <input id=${toggleId} type="checkbox" role="switch" class=${styles.switch}
+          data-toggle ?checked=${channel.isEnabled}
+          @change=${(event: Event) => this.changeMute(event)} />
       </div>
     `;
   }
@@ -74,6 +71,7 @@ export class ChannelStripView extends View<ChannelStripContext> {
       const percent = event.currentTarget.valueAsNumber;
 
       this.value.value = `${percent}%`;
+      this.slider.style.setProperty('--fill', `${percent}%`);
       this.publish(new VolumeChangedEvent(percent / FULL_PERCENT));
     }
   }

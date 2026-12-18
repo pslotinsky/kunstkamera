@@ -2,9 +2,6 @@ import { pluralRu } from '@/lib/string/pluralRu';
 
 import type { commands as source } from '../en/commands';
 
-const rate = (gold: number, food: number): string =>
-  `за ${gold}\u00A0${pluralRu(gold, 'золотой', 'золотых', 'золотых')} — ${food}\u00A0${pluralRu(food, 'мера', 'меры', 'мер')} провизии`;
-
 export const commands: typeof source = {
   panel: {
     menu: 'Меню',
@@ -84,7 +81,7 @@ export const commands: typeof source = {
     forHire: 'Можно нанять',
     stationedHere: 'Стоят здесь',
     stationed: 'на постое',
-    stationedCount: (count, limit) => `· на постое ${count} из ${limit}`,
+    stationedCount: (count, limit) => `на постое ${count} из ${limit}`,
     price: (gold) => `${gold} золота`,
     categories: { monster: 'Чудище', mercenary: 'Наёмники' },
     strength: 'Сила',
@@ -97,9 +94,9 @@ export const commands: typeof source = {
   },
   trade: {
     prices: {
-      low: (gold, food) => `Цены низкие: ${rate(gold, food)}`,
-      average: (gold, food) => `Цены обычные: ${rate(gold, food)}`,
-      high: (gold, food) => `Цены высокие: ${rate(gold, food)}`,
+      low: 'Цены низкие',
+      average: 'Цены обычные',
+      high: 'Цены высокие',
     },
     directions: { buy: 'Купить', sell: 'Продать' },
     titles: { buy: 'Покупка провизии', sell: 'Продажа провизии' },

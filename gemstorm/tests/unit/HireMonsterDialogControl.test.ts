@@ -47,7 +47,7 @@ describe('Hire Monster dialog', () => {
     expect(names('[data-offers]')).toEqual(['Bugbear', 'Fachan']);
     expect(names('[data-stationed]')).toEqual(['Grimhides']);
     expect(container.querySelector('[data-count]')?.textContent).toBe(
-      '· 1 of 3 stationed',
+      '1 of 3 stationed',
     );
     expect(unit('Bugbear').getAttribute('aria-pressed')).toBe('true');
     expect(action().textContent?.trim()).toBe('Hire');

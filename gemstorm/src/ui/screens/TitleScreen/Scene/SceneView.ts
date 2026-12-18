@@ -64,8 +64,9 @@ export class SceneView extends View<SceneContext> {
   public showPrologue(
     act: PrologueAct | undefined,
     reducedMotion: boolean,
+    isCut = false,
   ): void {
-    const fallsAtOnce = act === 'night';
+    const fallsAtOnce = act === 'night' || isCut;
 
     this.element.classList.toggle(styles.instant!, fallsAtOnce);
     this.element.classList.toggle(styles.night!, act !== undefined);

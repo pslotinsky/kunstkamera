@@ -154,10 +154,13 @@ export class TransportDialogControl extends CommandDialogControl<
       })),
     }));
 
-    this.controls.ledger.show(
-      balances.length > 0 ? rows : [],
-      balances.map((balance) => localization.name(balance.name)),
-    );
+    const headings = balances.map((balance) => localization.name(balance.name));
+
+    if (this.hasCargo) {
+      this.controls.ledger.show(rows, headings);
+    } else {
+      this.controls.ledger.showPending(rows, headings);
+    }
   }
 
   private describeBalances(): readonly ProvinceBalance[] {
@@ -165,7 +168,7 @@ export class TransportDialogControl extends CommandDialogControl<
     const { target } = this;
     const forecast = this.command?.foresee(this.cargo);
 
-    return here && target && forecast && this.hasCargo
+    return here && target && forecast
       ? [
           { name: here.name, stock: forecast.current },
           { name: target.name, stock: forecast.other },

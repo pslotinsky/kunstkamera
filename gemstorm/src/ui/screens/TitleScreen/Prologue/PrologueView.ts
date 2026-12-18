@@ -72,8 +72,9 @@ export class PrologueView extends View {
     this.element.classList.remove(styles.waiting!);
   }
 
-  public hide(): void {
+  public hide(isCut = false): void {
     this.beat = undefined;
+    this.element.classList.toggle(styles.cut!, isCut);
     this.element.hidden = true;
   }
 

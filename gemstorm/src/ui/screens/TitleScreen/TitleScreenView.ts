@@ -14,7 +14,11 @@ import { LoadConfirmedEvent } from './events/LoadConfirmedEvent';
 import { LoadGameChosenEvent } from './events/LoadGameChosenEvent';
 import { LoadPickerClosedEvent } from './events/LoadPickerClosedEvent';
 import { NewGameChosenEvent } from './events/NewGameChosenEvent';
-import type { TitleScreenContext, TitleScreenViews } from './types';
+import type {
+  MenuEntrance,
+  TitleScreenContext,
+  TitleScreenViews,
+} from './types';
 
 import styles from './TitleScreen.module.scss';
 
@@ -90,10 +94,11 @@ export class TitleScreenView extends View<
     return !this.element.classList.contains(styles.hidden!);
   }
 
-  public showMenu(afterIntro: boolean): void {
+  public showMenu(entrance: MenuEntrance): void {
     const menu = this.find('[data-title-menu]');
 
-    menu.classList.toggle(styles.afterIntro!, afterIntro);
+    menu.classList.toggle(styles.afterIntro!, entrance === 'afterIntro');
+    menu.classList.toggle(styles.cut!, entrance === 'skippedIntro');
     menu.hidden = false;
   }
 
