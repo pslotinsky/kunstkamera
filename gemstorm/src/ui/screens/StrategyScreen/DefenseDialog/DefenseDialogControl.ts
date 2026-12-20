@@ -1,7 +1,6 @@
 import { CommandExecutor } from '@/core/CommandExecutor';
 import { DefendCommand } from '@/core/commands/DefendCommand';
 import type { DefenderAnswer } from '@/core/domain/DefensePolicy';
-import type { FifthUnit } from '@/core/domain/FifthUnit';
 import type { DefenseChoice, Invasion } from '@/core/domain/Invasion';
 import type { Province } from '@/core/domain/Province';
 import { DefenseRequestedEvent } from '@/core/events/DefenseRequestedEvent';
@@ -12,13 +11,16 @@ import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
 import {
   findOptionProvince,
   toProvinceOptions,
-  toUnitOptions,
 } from '@/ui/common/Dropdown/dropdown-options';
+import { FaceOffControl } from '@/ui/common/FaceOff/FaceOffControl';
+import { FifthUnitPickerControl } from '@/ui/common/FifthUnitPicker/FifthUnitPickerControl';
+import { localization } from '@/ui/common/i18n/i18n';
 import { TargetingEndedEvent } from '@/ui/screens/StrategyScreen/ProvinceCommands/TargetingEndedEvent';
 import { TargetingStartedEvent } from '@/ui/screens/StrategyScreen/ProvinceCommands/TargetingStartedEvent';
 
 import { AnswerChosenEvent } from './AnswerChosenEvent';
 import {
+  DEFENSE_HEADING_ID,
   type DefenseDialogContext,
   type DefenseDialogControls,
   DefenseDialogView,
@@ -39,7 +41,11 @@ export class DefenseDialogControl extends Control<
 
   public constructor(context: DefenseDialogContext) {
     super(DefenseDialogView, context, {
-      unit: new DropdownControl({ name: 'unit' }),
+      faceOff: new FaceOffControl({
+        name: 'defense',
+        headingId: DEFENSE_HEADING_ID,
+      }),
+      unit: new FifthUnitPickerControl({ name: 'unit', canLeaveEmpty: false }),
       refuge: new DropdownControl({ name: 'refuge' }),
     });
     this.executor = new CommandExecutor(context);
@@ -71,13 +77,60 @@ export class DefenseDialogControl extends Control<
   private open(invasion: Invasion): void {
     this.invasion = invasion;
     this.turnHold.hold();
+    this.showFaceOff(invasion);
     this.offerUnits(invasion);
     this.view.askForAnswer(invasion);
   }
 
+  private showFaceOff(invasion: Invasion): void {
+    const { attacker, defender, source, target } = invasion;
+    const messages = localization.text.reports.defense;
+    const labels = localization.text.reports.battle;
+
+    this.controls.faceOff.show({
+      heading: messages.attackOn,
+      province: target,
+      attacker: {
+        commander: attacker.commander,
+        family: source.family,
+        showsHouse: false,
+        caption: messages.from(localization.name(source.name)),
+        tone: 'neutral',
+      },
+      defender: {
+        commander: defender.commander,
+        family: target.family,
+        showsHouse: defender.remotelyCommanded,
+        caption: defender.remotelyCommanded
+          ? messages.garrison
+          : messages.governor,
+        tone: 'neutral',
+      },
+      rows: [
+        {
+          name: 'troops',
+          label: labels.troops,
+          attacker: { before: attacker.troops },
+          defender: { before: defender.troops },
+        },
+        {
+          name: 'food',
+          label: labels.food,
+          attacker: undefined,
+          defender: { before: defender.food },
+        },
+      ],
+    });
+  }
+
   private offerUnits(invasion: Invasion): void {
-    this.controls.unit.setOptions(toUnitOptions(invasion.defendingUnits));
-    this.controls.unit.setValue(invasion.defender.unit?.name ?? '');
+    const units = invasion.defendingUnits;
+
+    this.controls.unit.setUnits(units);
+    this.controls.unit.select(invasion.defender.unit);
+    this.view.showUnitChoice(
+      units.length > 0 && invasion.answers.includes('fight'),
+    );
   }
 
   private answer(answer: DefenderAnswer): void {
@@ -88,7 +141,7 @@ export class DefenseDialogControl extends Control<
     } else if (invasion) {
       this.settle(invasion, {
         answer,
-        unit: this.findChosenUnit(invasion),
+        unit: this.controls.unit.value,
         refuge: invasion.refuges[0],
       });
     }
@@ -149,11 +202,5 @@ export class DefenseDialogControl extends Control<
     }
 
     this.turnHold.release();
-  }
-
-  private findChosenUnit(invasion: Invasion): FifthUnit | undefined {
-    const chosen = this.controls.unit.value;
-
-    return invasion.defendingUnits.find((unit) => unit.name === chosen);
   }
 }

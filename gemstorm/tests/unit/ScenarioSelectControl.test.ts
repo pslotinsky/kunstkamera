@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SCENARIOS } from '@/config/scenarios';
+import { localization } from '@/ui/common/i18n/i18n';
 import { ScenarioSelectControl } from '@/ui/screens/NewGameScreen/ScenarioSelect/ScenarioSelectControl';
 
 let select: ScenarioSelectControl | undefined;
@@ -55,8 +56,10 @@ describe('ScenarioSelectControl', () => {
     const [first] = SCENARIOS;
 
     expect(mounted.scenario).toBe(first);
-    expect(scenarioButton(1).textContent).toContain(first!.name);
-    expect(text('[data-description]')).toBe(first!.description);
+    const words = localization.scenario(first!.number);
+
+    expect(scenarioButton(1).textContent).toContain(words?.name);
+    expect(text('[data-description]')).toBe(words?.description);
   });
 
   it('labels the map with the start date and scenario name of the click', () => {
@@ -68,8 +71,10 @@ describe('ScenarioSelectControl', () => {
     expect(text('[data-plaque="date"] [data-title]')).toBe(
       `Month 1, ${second.year}`,
     );
-    expect(text('[data-map-title]')).toBe(second.name);
-    expect(text('[data-description]')).toBe(second.description);
+    const words = localization.scenario(second.number);
+
+    expect(text('[data-map-title]')).toBe(words?.name);
+    expect(text('[data-description]')).toBe(words?.description);
   });
 
   it('shows the starting crests of the scenario that is clicked', () => {

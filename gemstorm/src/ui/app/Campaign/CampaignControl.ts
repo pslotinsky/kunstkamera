@@ -8,6 +8,7 @@ import { type CampaignStart, WorldFactory } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
 import { EventBus } from '@/lib/EventBus';
 import { CampaignSoundDirector } from '@/ui/app/Campaign/CampaignSoundDirector';
+import type { AttackSprites } from '@/ui/common/AttackScene/sprites/AttackSprites';
 import type { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import { BattleScreenControl } from '@/ui/screens/BattleScreen/BattleScreenControl';
 import { StrategyScreenControl } from '@/ui/screens/StrategyScreen/StrategyScreenControl';
@@ -21,10 +22,16 @@ export class CampaignControl extends Control<CampaignView, CampaignControls> {
   public static create(
     start: CampaignStart,
     sounds: SoundBoard,
+    sprites: AttackSprites,
     saves: GameSaves,
   ): CampaignControl {
     const world = new WorldFactory().create(start);
-    const context = CampaignControl.createContext(world, sounds, saves);
+    const context = CampaignControl.createContext(
+      world,
+      sounds,
+      sprites,
+      saves,
+    );
 
     return new CampaignControl(context, (engine) => engine.start());
   }
@@ -32,9 +39,15 @@ export class CampaignControl extends Control<CampaignView, CampaignControls> {
   public static resume(
     world: World,
     sounds: SoundBoard,
+    sprites: AttackSprites,
     saves: GameSaves,
   ): CampaignControl {
-    const context = CampaignControl.createContext(world, sounds, saves);
+    const context = CampaignControl.createContext(
+      world,
+      sounds,
+      sprites,
+      saves,
+    );
 
     return new CampaignControl(context, (engine) => engine.resume());
   }
@@ -42,12 +55,13 @@ export class CampaignControl extends Control<CampaignView, CampaignControls> {
   private static createContext(
     world: World,
     sounds: SoundBoard,
+    sprites: AttackSprites,
     saves: GameSaves,
   ): CampaignContext {
     const events = new EventBus();
     const commands = createCommandGroups({ world, events });
 
-    return { world, events, commands, sounds, saves };
+    return { world, events, commands, sounds, sprites, saves };
   }
 
   private readonly engine: WorldEngine;
@@ -66,11 +80,16 @@ export class CampaignControl extends Control<CampaignView, CampaignControls> {
         world: context.world,
         events: context.events,
         sounds: context.sounds,
+        sprites: context.sprites,
       }),
     });
     this.engine = engine;
     this.opening = opening;
     this.director = new CampaignSoundDirector(context);
+  }
+
+  public get world(): World {
+    return this.context.world;
   }
 
   public onQuit(handler: () => void): void {

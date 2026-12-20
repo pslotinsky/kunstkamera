@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import { SceneControl } from '@/ui/screens/TitleScreen/Scene/SceneControl';
 
 const FRAME_ID = 17;
@@ -25,7 +26,7 @@ function mount(reducedMotion = false): SceneControl {
   );
   const container = document.createElement('div');
   document.body.append(container);
-  scene = new SceneControl();
+  scene = new SceneControl({ sounds: new SoundBoard() });
   scene.mount(container);
 
   return scene;
@@ -126,6 +127,24 @@ describe('SceneControl', () => {
     moveMouse(1000, 250);
 
     expect(requestFrame).not.toHaveBeenCalled();
+  });
+
+  it('keeps the sky moving but ignores the mouse during the prologue', () => {
+    const mounted = mount();
+    mounted.showPrologue('dawn');
+
+    moveMouse(1000, 250);
+    runFrames(200);
+
+    const root = document.querySelector('[data-depth]')!.parentElement!;
+    const isPaused = [...root.classList].some((name) =>
+      name.includes('paused'),
+    );
+
+    expect(isPaused).toBe(false);
+    for (const offset of layerOffsets()) {
+      expect(offset).toBe(0);
+    }
   });
 
   it('ignores the mouse while paused', () => {

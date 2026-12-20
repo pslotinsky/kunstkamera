@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import {
   type CommandDialogContext,
@@ -10,13 +11,15 @@ import {
 import styles from './CommandDialog.module.scss';
 
 export interface InfiltrationDialogContext extends CommandDialogContext {
-  readonly question: string;
-  readonly aim: (target: Province) => string;
+  readonly question: () => string;
+  readonly aim: (target: string) => string;
 }
 
 export class InfiltrationDialogView extends CommandDialogView<InfiltrationDialogContext> {
   public showTarget(target: Province | undefined): void {
-    this.targetPrompt.textContent = target ? this.context.aim(target) : '';
+    this.targetPrompt.textContent = target
+      ? this.context.aim(localization.province(target))
+      : '';
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -27,7 +30,7 @@ export class InfiltrationDialogView extends CommandDialogView<InfiltrationDialog
     return html`
       <h2 class=${styles.title} data-target></h2>
       <p class="${styles.prompt} ${styles.section}">
-        Your agents take the rest of the month.
+        ${localization.text.commands.infiltration.agents}
       </p>
       <div class="${styles.actions} ${styles.footer}">
         <button
@@ -37,14 +40,14 @@ export class InfiltrationDialogView extends CommandDialogView<InfiltrationDialog
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

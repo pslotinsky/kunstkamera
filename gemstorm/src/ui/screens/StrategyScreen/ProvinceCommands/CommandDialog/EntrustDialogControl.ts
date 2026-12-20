@@ -3,10 +3,10 @@ import type {
   EntrustMode,
 } from '@/core/commands/province/EntrustCommand';
 import type { Province } from '@/core/domain/Province';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogControl } from './CommandDialogControl';
 import { EntrustDialogView } from './EntrustDialogView';
-import { EntrustModeSelectedEvent } from './EntrustModeSelectedEvent';
 
 export class EntrustDialogControl extends CommandDialogControl<
   EntrustDialogView,
@@ -26,7 +26,7 @@ export class EntrustDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Which territory?';
+    return localization.text.commands.whichProvince;
   }
 
   public override pickTarget(province: Province): void {
@@ -41,13 +41,6 @@ export class EntrustDialogControl extends CommandDialogControl<
     }
   }
 
-  protected override onMount(): void {
-    this.subscribe(EntrustModeSelectedEvent, (event) => {
-      this.mode = event.mode;
-      this.update();
-    });
-  }
-
   protected override setupCommand(command: EntrustCommand): void {
     if (this.target && this.mode === 'entrust') {
       command.entrust(this.target);
@@ -57,10 +50,6 @@ export class EntrustDialogControl extends CommandDialogControl<
   }
 
   private update(): void {
-    this.view.showTarget(this.target);
-
-    if (this.target) {
-      this.view.showMode(this.mode, this.target.isEntrusted);
-    }
+    this.view.showTarget(this.target, this.mode);
   }
 }

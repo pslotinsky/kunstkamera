@@ -12,6 +12,7 @@ import { View } from '@/lib/View';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
 import { unitPiece } from '@/ui/common/art/unitPiece';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { ActionCancelledEvent } from './ActionCancelledEvent';
 import { AutoChosenEvent } from './AutoChosenEvent';
@@ -98,6 +99,8 @@ export class BattleScreenView extends View<
   }
 
   private renderOrders(): TemplateResult {
+    const { battle, common } = localization.text;
+
     return html`
           <span class=${styles.orders}>
             <button
@@ -105,41 +108,43 @@ export class BattleScreenView extends View<
               data-order="retreat"
               @click=${() => this.publish(new RetreatChosenEvent())}
             >
-              Retreat
-            </button>
-            <button
-              type="button"
-              data-order="confirm"
-              @click=${() => this.publish(new RetreatConfirmedEvent())}
-            >
-              Retreat
+              ${battle.retreat}
             </button>
             <button
               type="button"
               data-order="auto"
               @click=${() => this.publish(new AutoChosenEvent())}
             >
-              Auto
-            </button>
-            <button
-              type="button"
-              data-order="hand-over"
-              @click=${() => this.publish(new AutoConfirmedEvent())}
-            >
-              Auto
+              ${battle.auto}
             </button>
             <button
               type="button"
               data-order="stay"
               @click=${() => this.publish(new ActionCancelledEvent())}
             >
-              Stay
+              ${common.nay}
+            </button>
+            <button
+              type="button"
+              data-order="confirm"
+              @click=${() => this.publish(new RetreatConfirmedEvent())}
+            >
+              ${common.yea}
+            </button>
+            <button
+              type="button"
+              data-order="hand-over"
+              @click=${() => this.publish(new AutoConfirmedEvent())}
+            >
+              ${common.yea}
             </button>
           </span>
     `;
   }
 
   private renderActions(): TemplateResult {
+    const { battle, common } = localization.text;
+
     return html`
           <span class=${styles.actions}>
             <button
@@ -147,35 +152,35 @@ export class BattleScreenView extends View<
               data-order="fence"
               @click=${() => this.publish(new FenceChosenEvent())}
             >
-              Fence
+              ${battle.fence}
             </button>
             <button
               type="button"
               data-order="cancel"
               @click=${() => this.publish(new ActionCancelledEvent())}
             >
-              Cancel
+              ${common.back}
             </button>
             <button
               type="button"
               data-order="wait"
               @click=${() => this.publish(new UnitWaitedEvent())}
             >
-              Wait
+              ${battle.wait}
             </button>
             <button
               type="button"
               data-order="done"
               @click=${() => this.publish(new TurnDoneEvent())}
             >
-              Done
+              ${common.done}
             </button>
             <button
               type="button"
               data-order="skip"
               @click=${() => this.publish(new SkipChosenEvent())}
             >
-              Skip
+              ${battle.skip}
             </button>
           </span>
     `;
@@ -196,14 +201,14 @@ export class BattleScreenView extends View<
     this.element.style.setProperty('--columns', String(this.columns));
     this.element.style.setProperty('--rows', String(this.rows));
     this.fitStage();
-    this.place.textContent = battle.field.name;
+    this.place.textContent = localization.name(battle.field.name);
     for (const side of SIDES) {
       this.showCommander(side, battle.getArmy(side));
     }
   }
 
   public showClock(clock: BattleClock): void {
-    this.clock.textContent = `Day ${clock.day}`;
+    this.clock.textContent = localization.text.battle.day(clock.day);
   }
 
   public showArmies(battle: Battle): void {
@@ -213,27 +218,37 @@ export class BattleScreenView extends View<
   }
 
   public askForUnit(): void {
-    this.ask('Choose a unit to order.', IDLE);
+    this.ask(localization.text.battle.chooseUnit, IDLE);
   }
 
   public askForOrder(unit: BattleUnit, armed: boolean, builds: boolean): void {
-    const asked = armed ? 'move, or strike whom?' : 'move where?';
+    const { battle } = localization.text;
+    const name = localization.name(unit.name);
+    const asked = armed
+      ? battle.moveOrStrike(name, unit.cell.name)
+      : battle.moveWhere(name, unit.cell.name);
 
-    this.ask(
-      `${unit.name} at ${unit.cell.name} — ${asked}`,
-      this.listOrders(unit, builds),
-    );
+    this.ask(asked, this.listOrders(unit, builds));
   }
 
   public askForStrike(unit: BattleUnit, builds: boolean): void {
     this.ask(
-      `${unit.name} at ${unit.cell.name} — strike whom?`,
+      localization.text.battle.strikeWhom(
+        localization.name(unit.name),
+        unit.cell.name,
+      ),
       this.listOrders(unit, builds),
     );
   }
 
   public askForSite(unit: BattleUnit): void {
-    this.ask(`${unit.name} at ${unit.cell.name} — fence where?`, SITING);
+    this.ask(
+      localization.text.battle.fenceWhere(
+        localization.name(unit.name),
+        unit.cell.name,
+      ),
+      SITING,
+    );
   }
 
   private listOrders(unit: BattleUnit, builds: boolean): readonly Order[] {
@@ -243,17 +258,19 @@ export class BattleScreenView extends View<
   }
 
   public showWork(unit: BattleUnit, done: boolean, watching = false): void {
+    const { battle } = localization.text;
     const told = done
-      ? 'The fence is up.'
-      : `${unit.name} could not manage it.`;
+      ? battle.fenceUp
+      : battle.couldNotManage(localization.name(unit.name));
 
     this.ask(told, watching ? WATCHING : IDLE);
   }
 
   public showBreaking(unit: BattleUnit, done: boolean, watching = false): void {
+    const { battle } = localization.text;
     const told = done
-      ? 'The fence comes down.'
-      : `${unit.name} could not manage it.`;
+      ? battle.fenceDown
+      : battle.couldNotManage(localization.name(unit.name));
 
     this.ask(told, watching ? WATCHING : IDLE);
   }
@@ -263,32 +280,35 @@ export class BattleScreenView extends View<
   }
 
   public askToRetreat(): void {
-    this.ask('Abandon the field and go home?', LEAVING);
+    this.ask(localization.text.battle.goHome, LEAVING);
   }
 
   public askToFlee(): void {
-    this.ask('Abandon the field and flee to', LEAVING);
+    this.ask(localization.text.battle.fleeTo, LEAVING);
     this.refuge.classList.remove(styles.gone!);
   }
 
   public askToHandOver(): void {
-    this.ask('Let the computer fight the rest of this battle?', HANDING_OVER);
+    this.ask(localization.text.battle.handOver, HANDING_OVER);
   }
 
   public showHandedOver(commander: string): void {
-    this.ask(`${commander} fights on alone…`, PLAYING_ITSELF);
+    this.ask(
+      localization.text.battle.fightsAlone(localization.name(commander)),
+      PLAYING_ITSELF,
+    );
   }
 
   public showWalking(): void {
-    this.ask('Moving…', WATCHING);
+    this.ask(localization.text.battle.moving, WATCHING);
   }
 
   public showClashing(): void {
-    this.ask('Blows fall…', WATCHING);
+    this.ask(localization.text.battle.blowsFall, WATCHING);
   }
 
   public showEnemyTurn(): void {
-    this.ask('The enemy is moving…', WATCHING);
+    this.ask(localization.text.battle.enemyMoving, WATCHING);
   }
 
   private fitStage(): void {
@@ -311,6 +331,8 @@ export class BattleScreenView extends View<
   }
 
   private renderSide(side: BattleSide, tone: string): TemplateResult {
+    const { food } = localization.text.battle;
+
     return html`
       <aside class="${styles.side} ${tone}">
         <div class=${styles.heraldry}>
@@ -319,9 +341,9 @@ export class BattleScreenView extends View<
         </div>
         <span class=${styles.commander} data-commander=${side}></span>
         <span class=${styles.supply} data-supply=${side}>
-          <img class=${styles.foodIcon} src=${foodIconUrl} alt="Food" title="Food" />
+          <img class=${styles.foodIcon} src=${foodIconUrl} alt=${food} title=${food} />
           <span data-food=${side}></span> ·
-          <span data-days=${side}></span> days
+          <span data-days=${side}></span>
         </span>
         <hr class=${styles.divider} />
         <ul class=${styles.roster} data-roster=${side}></ul>
@@ -342,7 +364,7 @@ export class BattleScreenView extends View<
     return html`
       <li class="${styles.unit} ${fallen}">
         <img class=${styles.unitIcon} src=${unitPiece(unit, Facing.south)} alt="" />
-        <span class=${styles.unitName}>${unit.name}</span>
+        <span class=${styles.unitName}>${localization.name(unit.name)}</span>
         <span class=${styles.strength}>${unit.strength}</span>
       </li>
     `;
@@ -365,7 +387,7 @@ export class BattleScreenView extends View<
     const family = this.context.world.findFamilyOf(army.commander);
     const crest = this.crestOf(side);
 
-    this.commanderOf(side).textContent = army.commander.name;
+    this.commanderOf(side).textContent = localization.name(army.commander.name);
     this.portraitOf(side).src = getGeneralPortraitUrl(army.commander);
     crest.classList.toggle(styles.gone!, !family);
 
@@ -378,7 +400,9 @@ export class BattleScreenView extends View<
     const army = battle.getArmy(side);
 
     this.spendFood(side, army.food);
-    this.daysOf(side).textContent = String(army.supplyDays);
+    this.daysOf(side).textContent = localization.text.battle.supplyDays(
+      army.supplyDays,
+    );
     this.showRoster(side, battle);
   }
 

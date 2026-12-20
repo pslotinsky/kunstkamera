@@ -18,9 +18,7 @@ function mount(sounds = new SoundBoard()) {
 }
 
 function masterToggle(): HTMLInputElement {
-  return document.querySelector<HTMLInputElement>(
-    'dialog > label input[type="checkbox"]',
-  )!;
+  return document.querySelector<HTMLInputElement>('[data-master-toggle]')!;
 }
 
 function toggle(channel: string): HTMLInputElement {
@@ -106,7 +104,7 @@ describe('OptionsControl', () => {
     expect(slider('sfx').disabled).toBe(false);
   });
 
-  it('previews an effect when the SFX slider is released', () => {
+  it('previews an effect when the sound effects slider is released', () => {
     const { sounds } = mount();
     const click = vi.spyOn(sounds, 'playClick').mockImplementation(() => {});
 
@@ -132,5 +130,18 @@ describe('OptionsControl', () => {
     expect(restored.music.volume).toBe(0.35);
     expect(restored.sfx.isEnabled).toBe(false);
     expect(restored.master.isEnabled).toBe(false);
+  });
+
+  it('shows and remembers whether the intro plays', () => {
+    mount();
+    const intro = document.querySelector<HTMLInputElement>(
+      '[data-intro-toggle]',
+    )!;
+
+    expect(intro.checked).toBe(true);
+
+    intro.click();
+
+    expect(localStorage.getItem('gemstorm.intro')).toBe('off');
   });
 });

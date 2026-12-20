@@ -2,10 +2,7 @@ import type { Scenario } from './scenarios';
 
 export const SCENARIO_4: Scenario = {
   number: 4,
-  name: 'Gemstorm',
   year: 216,
-  description:
-    'The war nears its end. Rhovan has betrayed Avar for Varrengard, Tavren of Sunhallow claims its bloodline, and Kestrel founds Blackharbor without a Gem.',
   playableFamilies: ['Stormmere', 'Alderwyn', 'Sunhallow', 'Blackharbor'],
   generals: [
     {

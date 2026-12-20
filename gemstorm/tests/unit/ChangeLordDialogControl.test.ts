@@ -43,7 +43,7 @@ describe('Change Lord dialog', () => {
     click('[data-action="confirm"]');
 
     expect(estate.isRemotelyRuled).toBe(true);
-    expect(control.step?.prompt).toBe('Which territory?');
+    expect(control.step?.prompt).toBe('Which province?');
     expect(home.actionCount).toBe(0);
 
     control.chooseTarget(estate);

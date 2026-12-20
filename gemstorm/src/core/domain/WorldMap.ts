@@ -1,6 +1,7 @@
 import type { Collection } from '@/lib/Collection';
 
 import type { Family } from './Family';
+import type { General } from './General';
 import type { Province } from './Province';
 
 export class WorldMap {
@@ -16,6 +17,10 @@ export class WorldMap {
 
   public getFamilyProvinces(family: Family): readonly Province[] {
     return this.provinces.filter((province) => province.belongsTo(family));
+  }
+
+  public getGovernedProvince(general: General): Province | undefined {
+    return this.provinces.find((province) => province.ruledBy(general));
   }
 
   public getOwners(): readonly Family[] {

@@ -5,7 +5,6 @@
 
   display: flex;
   gap: 1.25rem;
-  padding: 1.5rem;
 }
 
 .hidden {
@@ -29,27 +28,21 @@
 }
 
 .heading {
-  @include kit.display-type;
-
-  margin: 0;
-  color: var(--gold-text);
-  font-size: 1.9rem;
-  font-weight: 600;
-  line-height: 1.1;
+  @include kit.dialog-title;
 }
 
 .title {
   color: var(--ink-soft);
-  font-size: 1.2rem;
+  font-size: var(--type-label);
   font-weight: 400;
 }
 
 .line {
   margin: 0;
   color: var(--ink);
-  font-size: 1.3rem;
+  font-size: var(--type-body);
   font-style: italic;
-  line-height: 1.4;
+  line-height: var(--leading-text);
 }
 
 .actions {
@@ -60,9 +53,5 @@
 }
 
 .action {
-  @include kit.framed-button;
-
-  min-width: 9rem;
-  min-height: 3.5rem;
-  font-size: 1.3rem;
+  @include kit.dialog-action;
 }

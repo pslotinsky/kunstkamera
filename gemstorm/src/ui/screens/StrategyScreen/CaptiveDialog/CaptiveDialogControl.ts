@@ -8,17 +8,20 @@ import { TurnReleasedEvent } from '@/core/events/TurnReleasedEvent';
 import { TurnHold } from '@/core/TurnHold';
 import { Control } from '@/lib/Control';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { BattleReportClosedEvent } from '@/ui/screens/StrategyScreen/BattleReport/BattleReportClosedEvent';
 
 import { CaptiveDialogToggledEvent } from './CaptiveDialogToggledEvent';
 import {
   type CaptiveDialogContext,
   CaptiveDialogView,
+  type RecruitCheck,
 } from './CaptiveDialogView';
 import { CaptiveDismissedEvent } from './CaptiveDismissedEvent';
 import { DisposalChosenEvent } from './DisposalChosenEvent';
 import { RansomAnsweredEvent } from './RansomAnsweredEvent';
 import { RansomCurrencyChosenEvent } from './RansomCurrencyChosenEvent';
+import { RansomWaivedEvent } from './RansomWaivedEvent';
 
 export class CaptiveDialogControl extends Control<CaptiveDialogView> {
   private readonly executor: CommandExecutor;
@@ -57,6 +60,7 @@ export class CaptiveDialogControl extends Control<CaptiveDialogView> {
     this.subscribe(RansomAnsweredEvent, ({ accepted }) =>
       this.answer(accepted),
     );
+    this.subscribe(RansomWaivedEvent, () => this.waive());
   }
 
   private open(): void {
@@ -120,8 +124,15 @@ export class CaptiveDialogControl extends Control<CaptiveDialogView> {
     } else if (isDefined(ransom)) {
       this.view.showRansomDemand(captive, ransom);
     } else {
-      this.view.showDisposals(captive, this.judge.canRecruit(captive));
+      this.view.showDisposals(captive, this.checkRecruit(captive));
     }
+  }
+
+  private checkRecruit(captive: Captive): RecruitCheck {
+    return {
+      obstacle: this.judge.getRecruitObstacle(captive),
+      requiredFame: this.judge.getRequiredFame(captive),
+    };
   }
 
   private demand(currency: RansomCurrency): void {
@@ -136,10 +147,22 @@ export class CaptiveDialogControl extends Control<CaptiveDialogView> {
       } else if (this.ransom.outcome === 'declined') {
         this.view.showDisposals(
           captive,
-          this.judge.canRecruit(captive),
-          `${captive.house.name} refused the ransom`,
+          this.checkRecruit(captive),
+          localization.text.reports.captive.ransomRefused(
+            localization.name(captive.house.name),
+          ),
         );
       }
+    }
+  }
+
+  private waive(): void {
+    const { captive } = this;
+
+    if (isDefined(captive) && captive.isHeldBy(this.context.world.player)) {
+      this.ransom.waive(captive);
+      this.executor.execute(this.ransom);
+      this.showChoices(captive);
     }
   }
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CalendarDate } from '@/core/domain/CalendarDate';
 import { ProvinceEventResolver } from '@/core/domain/province-events/ProvinceEventResolver';
 import { IncidentReportedEvent } from '@/core/events/IncidentReportedEvent';
+import { en } from '@/ui/common/i18n/catalogs/en';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import { StrategyScreenControl } from '@/ui/screens/StrategyScreen/StrategyScreenControl';
 
@@ -122,10 +123,10 @@ function setup() {
 describe('Event province focus', () => {
   it('focuses the displayed incident instead of leaving the previous enemy turn in the panel', () => {
     const fixture = setup();
-    expect(fixture.provinceName()).toBe('1: Alderpass');
+    expect(fixture.provinceName()).toBe(en.common.province(1, 'Alderpass'));
     fixture.announce(fixture.home);
 
-    expect(fixture.provinceName()).toBe('2: Ulster');
+    expect(fixture.provinceName()).toBe(en.common.province(2, 'Ulster'));
     expect(
       fixture.container
         .querySelector('.province[data-province="2"]')
@@ -134,7 +135,7 @@ describe('Event province focus', () => {
     expect(fixture.title()).toContain('Ulster');
     expect(fixture.world.turnQueue.current).toBe(fixture.enemy);
     fixture.proceed();
-    expect(fixture.provinceName()).toBe('1: Alderpass');
+    expect(fixture.provinceName()).toBe(en.common.province(1, 'Alderpass'));
     expect(
       fixture.container
         .querySelector('.province[data-province="1"]')
@@ -148,8 +149,8 @@ describe('Event province focus', () => {
     fixture.announce(fixture.home);
     expect(fixture.title()).toContain('Alderpass');
     fixture.proceed();
-    expect(fixture.provinceName()).toBe('2: Ulster');
+    expect(fixture.provinceName()).toBe(en.common.province(2, 'Ulster'));
     fixture.proceed();
-    expect(fixture.provinceName()).toBe('1: Alderpass');
+    expect(fixture.provinceName()).toBe(en.common.province(1, 'Alderpass'));
   });
 });

@@ -151,6 +151,19 @@ describe('Captivity', () => {
     expect(captivity.recruit(hold(darian))).toBe(false);
   });
 
+  it('names what stands in the way of recruiting', () => {
+    const { captivity, hold, mine, rival, darian } = setup({ recruitClass: 1 });
+    rival.enlist(makeGeneral({ lineage: rival.name }));
+
+    expect(captivity.getRequiredFame(hold())).toBe(31);
+    expect(captivity.getRecruitObstacle(hold())).toBe('fame');
+    expect(captivity.getRecruitObstacle(hold(darian))).toBe('ruler');
+
+    mine.gainFame(11);
+
+    expect(captivity.getRecruitObstacle(hold())).toBeUndefined();
+  });
+
   it('returns a released lord to court and puts his province under direct rule', () => {
     const { captivity, hold, marven, rival, ostgard } = setup();
 

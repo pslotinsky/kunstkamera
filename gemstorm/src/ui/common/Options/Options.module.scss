@@ -1,46 +1,84 @@
 @use "@/ui/common/kit";
 
 .root {
-  @include kit.dialog(38rem);
+  @include kit.dialog(30rem);
 
   margin: 0;
-  padding: 2rem 2.5rem;
-  font-size: 1.5rem;
-  line-height: 1.45;
+  font-size: var(--type-body);
+  line-height: var(--leading-text);
 
   &::backdrop {
-    background: #020b1b99;
+    background: var(--scrim);
   }
 }
 
 .heading {
-  @include kit.display-type;
+  @include kit.dialog-title;
 
-  margin: 0 0 1.5rem;
-  color: var(--gold-text);
-  font-size: 2.5rem;
+  margin: 0 0 var(--space-group);
+}
+
+.sounds {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 0.9rem 1rem;
+  align-items: center;
 }
 
 .masterToggle {
+  display: contents;
+  cursor: pointer;
+}
+
+.masterSwitch {
+  @include kit.switch;
+
+  grid-column: 4;
+}
+
+.introToggle,
+.languageRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  margin: 1.5rem 0;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--trim-dim);
+}
+
+.introToggle {
   cursor: pointer;
 }
 
-.checkbox {
-  @include kit.checkbox;
+.languageRow {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--trim-dim);
+}
+
+.languages {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.language {
+  @include kit.quiet-button;
+}
+
+.currentLanguage {
+  @include kit.selected;
+}
+
+.introToggle {
+  margin-top: 1rem;
+}
+
+.switch {
+  @include kit.switch;
+}
+
+.footer {
+  @include kit.dialog-footer;
 }
 
 .back {
-  @include kit.framed-button;
-
-  display: block;
-  min-width: 130px;
-  min-height: 4.25rem;
-  margin: 1.5rem 0 0 auto;
+  @include kit.dialog-action;
 }

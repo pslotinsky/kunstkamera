@@ -37,4 +37,11 @@ describe('SoundChannel', () => {
     expect(music.isAudible).toBe(false);
     expect(music.isAdjustable).toBe(false);
   });
+
+  it('starts at the volume it was given', () => {
+    const music = new SoundChannel(0.5, undefined, 0.6);
+
+    expect(music.volume).toBe(0.6);
+    expect(music.level).toBe(0.3);
+  });
 });

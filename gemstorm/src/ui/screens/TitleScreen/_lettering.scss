@@ -1,0 +1,11 @@
+@mixin game-title($size) {
+  margin: 0;
+  font: 600 #{$size} / 1 var(--font-display);
+  font-variant: small-caps;
+  letter-spacing: -0.025em;
+  color: var(--gold-text);
+  background: linear-gradient(#fff1c5 15%, #eec975 50%, #ad7131 90%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(2px 4px 1px #1c2940) drop-shadow(0 0 6px #05142a);
+}

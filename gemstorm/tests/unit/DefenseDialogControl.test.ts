@@ -88,11 +88,16 @@ describe('DefenseDialogControl', () => {
   afterEach(() => document.body.replaceChildren());
 
   it('offers only the answers the province can give', () => {
-    const { button } = setup({ troops: 0, refuges: 1 });
+    const { button, root } = setup({ troops: 0, refuges: 1 });
 
-    expect(button('[data-answer="fight"]').disabled).toBe(true);
-    expect(button('[data-answer="retreat"]').disabled).toBe(false);
-    expect(button('[data-answer="surrender"]').disabled).toBe(false);
+    expect(button('[data-answer="fight"]').hidden).toBe(true);
+    expect(button('[data-answer="retreat"]').hidden).toBe(false);
+    expect(button('[data-answer="surrender"]').hidden).toBe(false);
+    expect(
+      root
+        .querySelector('[data-unit-choice]')!
+        .classList.contains(styles.hidden!),
+    ).toBe(true);
   });
 
   it('fights with the Fifth Unit standing in the province', () => {
@@ -107,6 +112,17 @@ describe('DefenseDialogControl', () => {
     expect(published.some((event) => event instanceof TurnEndedEvent)).toBe(
       false,
     );
+  });
+
+  it('keeps the Fifth Unit on the field when its tile is clicked again', () => {
+    const { button, published } = setup();
+
+    button('[data-unit="Grimhides"]').click();
+    button('[data-answer="fight"]').click();
+
+    const started = published[0] as BattleStartedEvent;
+
+    expect(started.battle.defender.unit?.name).toBe('Grimhides');
   });
 
   it('asks where to flee when there is more than one refuge, then ends the turn', () => {

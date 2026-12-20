@@ -100,7 +100,7 @@ describe('AdviceControl', () => {
 
     expect(isPanelOpen()).toBe(true);
     expect(document.querySelector('[data-line]')?.textContent).toBe(
-      '“Frostbreak has no lord. March in and plant our banner.”',
+      '“Frostbreak has no lord. March in and plant our banner”',
     );
   });
 

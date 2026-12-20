@@ -1,7 +1,7 @@
 @mixin panel {
   color: var(--ink);
   background: var(--surface-800);
-  border: 1px solid var(--frame-line);
+  border: 1px solid var(--edge);
   border-radius: 4px;
   box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.5);
 }
@@ -9,7 +9,7 @@
 @mixin card {
   padding: 0.6rem 0.75rem;
   background: var(--surface-700);
-  border: 1px solid var(--frame-line);
+  border: 1px solid var(--edge);
   border-radius: 4px;
 }
 
@@ -29,7 +29,7 @@
 @mixin display-type {
   font-family: var(--font-display);
   color: var(--ink);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-display);
 }
 
 @mixin selected {
@@ -37,8 +37,8 @@
   background: var(--surface-600);
   border-color: var(--trim);
   box-shadow:
-    inset 0 0 0 1px rgba(216, 181, 106, 0.35),
-    0 0 0.5rem rgba(216, 181, 106, 0.25);
+    inset 0 0 0 1px rgb(from var(--trim) r g b / 35%),
+    0 0 0.5rem rgb(from var(--trim) r g b / 25%);
 }
 
 @mixin ornate-corners($size: 56px) {
@@ -64,8 +64,40 @@
   translate: 0 -50%;
 }
 
-@mixin dialog($width: 30rem) {
+@mixin framed-corners($size: 30px, $layer: auto) {
+  &::after {
+    @include ornate-corners($size);
+
+    position: absolute;
+    inset: -3px;
+    z-index: $layer;
+  }
+}
+
+@mixin framed-panel($corners: true, $layer: auto) {
   @include panel;
+
+  border-color: var(--trim);
+  border-radius: 2px;
+
+  @if $corners {
+    @include framed-corners(30px, $layer);
+  }
+}
+
+@mixin screen-frame($inset: 1rem) {
+  @include double-trim;
+
+  position: absolute;
+  inset: $inset;
+  z-index: 1;
+  pointer-events: none;
+
+  @include framed-corners(56px);
+}
+
+@mixin dialog($width: 30rem) {
+  @include framed-panel;
 
   position: absolute;
   top: 50%;
@@ -73,18 +105,9 @@
   z-index: 4;
   width: min(#{$width}, calc(100% - 3rem));
   max-height: calc(100% - 3rem);
-  padding: 1rem 1.25rem 1.1rem;
-  font-size: 1.3rem;
-  border-color: var(--trim);
-  border-radius: 2px;
+  padding: var(--dialog-padding);
+  font-size: var(--type-body);
   transform: translate(-50%, -50%);
-
-  &::after {
-    @include ornate-corners(30px);
-
-    position: absolute;
-    inset: -3px;
-  }
 }
 
 @mixin divider {
@@ -92,7 +115,7 @@
   width: 100%;
   height: 0;
   margin: 0;
-  padding: var(--rule-space) 0;
+  padding: 1.5rem 0;
   overflow: visible;
   border: none;
 
@@ -103,34 +126,80 @@
   }
 }
 
-@mixin button {
-  padding: 0.65rem 1.1rem;
+@mixin quiet-button($compact: false) {
+  @if $compact {
+    min-width: 0;
+    padding: 0.25rem 0.6rem;
+  } @else {
+    min-width: 6rem;
+    padding: 0.35rem 1rem;
+  }
+
   color: var(--ink);
   font: inherit;
   background: var(--button);
-  border: 1px solid var(--trim);
-  border-radius: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
   cursor: pointer;
-  pointer-events: auto;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
 
-  &:hover,
-  &:focus-visible {
-    @include selected;
+  &:hover:not(:disabled) {
+    background-color: var(--button-hover);
+    border-color: var(--edge-bright);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
 }
 
-@mixin framed-button {
-  padding: 0 1.25rem;
-  font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
+@mixin dialog-title {
+  @include display-type;
+
+  margin: 0;
   color: var(--gold-text);
-  background: var(--surface-700);
-  border-radius: 8px;
-  cursor: pointer;
+  font-size: var(--type-heading);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+@mixin dialog-footer {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.6rem;
+  align-items: stretch;
+  margin-top: var(--space-group);
+}
+
+@mixin dialog-action {
+  min-width: 7rem;
+  min-height: 2.75rem;
+
+  @include gold-button;
+}
+
+@mixin framed-button($font-size: var(--type-body)) {
+  @include gold-button($font-size);
   @include double-trim;
 
   border-width: 2px;
+  border-radius: 8px;
+}
+
+@mixin gold-button($font-size: var(--type-body)) {
+  padding: 0 1.25rem;
+  font: inherit;
+  font-size: $font-size;
+  font-weight: 600;
+  color: var(--gold-text);
+  background: var(--surface-700);
+  border: 1px solid var(--trim);
+  border-radius: 6px;
+  cursor: pointer;
   transition:
     background-color 120ms ease-out,
     border-color 120ms ease-out;
@@ -145,29 +214,161 @@
     transform: translateY(1px);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--gold-text);
-    outline-offset: 4px;
-  }
-
   &:disabled {
     opacity: 0.5;
     cursor: default;
   }
 }
 
-@mixin checkbox {
-  width: 24px;
+@mixin switch {
+  position: relative;
+  flex: none;
+  width: 44px;
   height: 24px;
   margin: 0;
-  accent-color: var(--trim);
+  appearance: none;
+  background: var(--surface-900);
+  border: 1px solid var(--trim-dim);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+
+  &::after {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    content: "";
+    background: var(--ink-muted);
+    border-radius: 50%;
+    transition:
+      translate 120ms ease-out,
+      background-color 120ms ease-out;
+  }
+
+  &:checked {
+    background: rgb(from var(--trim) r g b / 25%);
+    border-color: var(--trim);
+
+    &::after {
+      translate: 20px 0;
+      background: var(--gold-text);
+    }
+  }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.5;
+    cursor: default;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--gold-text);
-    outline-offset: 4px;
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::after {
+      transition: none;
+    }
   }
+}
+
+@mixin slider-track {
+  height: 6px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--trim-dim),
+      var(--trim) var(--fill, 0%),
+      transparent var(--fill, 0%)
+    ),
+    var(--surface-600);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+
+@mixin slider-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--gold-text);
+  border: 2px solid var(--trim);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--surface-800);
+}
+
+@mixin slider {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    @include slider-track;
+  }
+
+  &::-moz-range-track {
+    @include slider-track;
+  }
+
+  &::-webkit-slider-thumb {
+    @include slider-thumb;
+
+    margin-top: -6px;
+    appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    @include slider-thumb;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+@mixin small-caps($tracking: var(--tracking-label), $leading: 1.3) {
+  font-variant: small-caps;
+  letter-spacing: $tracking;
+
+  &:lang(ru) {
+    font-variant: normal;
+    font-size-adjust: cap-height 0.48;
+    line-height: $leading;
+    text-transform: uppercase;
+    translate: 0 0.12em;
+    letter-spacing: 0.02em;
+  }
+}
+
+@mixin label($leading: 1.3) {
+  @include small-caps($leading: $leading);
+
+  font-weight: 500;
+}
+
+@mixin engraved {
+  text-transform: uppercase;
+  font-feature-settings: "case";
+  letter-spacing: var(--tracking-label);
+}
+
+@mixin meta {
+  font-size: var(--type-label);
+  line-height: var(--leading-snug);
+  color: var(--ink-muted);
+}
+
+@mixin figures {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

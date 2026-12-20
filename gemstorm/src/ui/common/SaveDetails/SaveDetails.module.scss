@@ -23,7 +23,7 @@
 
   > p {
     margin: 0;
-    line-height: 1.15;
+    line-height: var(--leading-tight);
   }
 }
 
@@ -31,28 +31,26 @@
   @include kit.display-type;
 
   color: var(--gold-text);
-  font-size: 1.9rem;
+  font-size: var(--type-heading);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-display);
 }
 
 .scenario {
   color: var(--ink-soft);
-  font-size: 1.25rem;
+  font-size: var(--type-body);
   font-style: italic;
 }
 
 .moment {
   margin-top: 0.2rem;
-  font-size: 1.15rem;
   font-weight: 500;
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
+  font-size: var(--type-label);
   color: var(--ink);
 }
 
 .savedAt {
-  font-size: 1rem;
+  font-size: var(--type-caption);
   color: var(--ink-muted);
 }
 

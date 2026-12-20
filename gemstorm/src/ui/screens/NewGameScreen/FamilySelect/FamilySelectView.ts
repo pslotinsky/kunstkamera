@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
 import { BackChosenEvent } from '@/ui/screens/NewGameScreen/events/BackChosenEvent';
 import { NextChosenEvent } from '@/ui/screens/NewGameScreen/events/NextChosenEvent';
 import layout from '@/ui/screens/NewGameScreen/NewGameScreen.module.scss';
@@ -19,6 +20,7 @@ export class FamilySelectView extends View<
 
   public get template(): TemplateResult {
     const { views } = this;
+    const text = localization.text.title;
 
     return html`
       <section class="${layout.root} ${layout.hidden}" data-new-game-step="family"
@@ -26,18 +28,18 @@ export class FamilySelectView extends View<
         <div class=${layout.frame} aria-hidden="true"></div>
         <div class=${layout.choices}>
           <header class=${layout.header}>
-            <h2 id="family-heading" class=${layout.heading}>Choose Family</h2>
+            <h2 id="family-heading" class=${layout.heading}>${text.chooseFamily}</h2>
           </header>
           ${views.houses.template}
           ${views.ruler.template}
           <div class=${layout.actions}>
             <button class=${layout.action}
               @click=${() => this.publish(new BackChosenEvent())}>
-              Back
+              ${localization.text.common.back}
             </button>
             <button class=${layout.action}
               @click=${() => this.publish(new NextChosenEvent())}>
-              Next
+              ${text.next}
             </button>
           </div>
         </div>

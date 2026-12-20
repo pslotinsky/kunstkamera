@@ -2,10 +2,7 @@ import type { Scenario } from './scenarios';
 
 export const SCENARIO_2: Scenario = {
   number: 2,
-  name: 'Embers of Rebellion',
   year: 206,
-  description:
-    'Five years on, Redwake has destroyed Emberholt, and Aldren has broken with Varrengard to found House Duskerran. Alderwyn and Stormmere fight on.',
   playableFamilies: ['Stormmere', 'Alderwyn', 'Redwake', 'Greyfen'],
   generals: [
     {

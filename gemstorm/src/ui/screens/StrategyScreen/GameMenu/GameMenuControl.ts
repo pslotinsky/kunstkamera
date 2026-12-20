@@ -1,7 +1,11 @@
+import { ProvinceUpdatedEvent } from '@/core/events/ProvinceUpdatedEvent';
+import { TurnEndedEvent } from '@/core/events/TurnEndedEvent';
+import { TurnStartedEvent } from '@/core/events/TurnStartedEvent';
 import type { SaveSlot } from '@/core/saves/GameSaves';
 import { TurnHold } from '@/core/TurnHold';
 import { Control } from '@/lib/Control';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { OptionsChosenEvent } from '@/ui/common/Options/events/OptionsChosenEvent';
 import { OptionsControl } from '@/ui/common/Options/OptionsControl';
 import { SaveDetailsControl } from '@/ui/common/SaveDetails/SaveDetailsControl';
@@ -15,18 +19,22 @@ import { ReplaceConfirmedEvent } from './events/ReplaceConfirmedEvent';
 import { SaveGameChosenEvent } from './events/SaveGameChosenEvent';
 import { GameMenuView } from './GameMenuView';
 import type { GameMenuContext, GameMenuControls } from './types';
-
-const SAVE_FAILED = 'The game could not be saved.';
+import { UnsavedProgress } from './UnsavedProgress';
 
 export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
   private readonly turnHold: TurnHold;
   private replacement?: SaveSlot | undefined;
+  private readonly unsaved = new UnsavedProgress();
 
   public constructor(context: GameMenuContext) {
     super(GameMenuView, context, {
-      options: new OptionsControl(context),
+      options: new OptionsControl({
+        sounds: context.sounds,
+        languageBlocked: () => context.isSaveBlocked(),
+      }),
       saveSlots: new SaveSlotsControl({
         canChoose: ({ status }) => status !== 'unavailable',
+        namesHouse: true,
       }),
       saveDetails: new SaveDetailsControl(),
     });
@@ -37,7 +45,7 @@ export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
     if (!this.view.isOpen) {
       this.replacement = undefined;
       this.turnHold.hold();
-      this.view.open(this.context.saveBlockReason());
+      this.view.open(this.context.isSaveBlocked());
     }
   }
 
@@ -47,12 +55,35 @@ export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
 
   protected override onMount(): void {
     this.subscribe(OptionsChosenEvent, () => this.controls.options.show());
-    this.subscribe(QuitChosenEvent, () => this.view.askToConfirm());
+    this.subscribe(QuitChosenEvent, () => this.view.askToConfirm(this.unsaved));
+    this.context.events.subscribe(
+      TurnStartedEvent,
+      (event) => this.watchTurn(event),
+      this.signal,
+    );
+    this.context.events.subscribe(
+      TurnEndedEvent,
+      ({ turnNumber }) => this.unsaved.endTurn(turnNumber),
+      this.signal,
+    );
+    this.context.events.subscribe(
+      ProvinceUpdatedEvent,
+      () => this.unsaved.recordChange(),
+      this.signal,
+    );
     this.subscribe(MenuClosedEvent, () => this.turnHold.release());
     this.subscribe(SaveGameChosenEvent, () => this.showSlots());
     this.subscribe(ReplaceConfirmedEvent, () => this.replace());
     this.subscribe(MenuBackEvent, () => this.goBack());
     this.controls.saveSlots.onSelect((slot) => this.chooseSlot(slot));
+  }
+
+  private watchTurn({ turnNumber, province }: TurnStartedEvent): void {
+    if (this.context.world.isPlayerRun(province)) {
+      this.unsaved.followTurn(turnNumber);
+    } else {
+      this.unsaved.ignoreTurn();
+    }
   }
 
   private showSlots(focused?: SaveSlot): void {
@@ -75,16 +106,20 @@ export class GameMenuControl extends Control<GameMenuView, GameMenuControls> {
   }
 
   private save(slot: SaveSlot): void {
-    const { saves, world, saveBlockReason } = this.context;
-    const reason = saveBlockReason();
+    if (!this.context.isSaveBlocked()) {
+      this.write(slot);
+    }
+  }
 
-    if (isDefined(reason)) {
-      this.view.showSaveMessage(reason);
-    } else if (saves.save(slot.number, world)) {
+  private write(slot: SaveSlot): void {
+    const { saves, world } = this.context;
+
+    if (saves.save(slot.number, world)) {
       this.replacement = undefined;
+      this.unsaved.clear();
       this.view.finishSave(slot.number);
     } else {
-      this.view.showSaveMessage(SAVE_FAILED);
+      this.view.showSaveMessage(localization.text.reports.menu.saveFailed);
     }
   }
 

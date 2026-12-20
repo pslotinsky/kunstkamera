@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { ADVISORS } from '@/config/advisors';
 import { SCENARIOS, type Scenario } from '@/config/scenarios';
+import { localization } from '@/ui/common/i18n/i18n';
 import { AdvisorSelectControl } from '@/ui/screens/NewGameScreen/AdvisorSelect/AdvisorSelectControl';
 
 const [SCENARIO] = SCENARIOS as [Scenario];
@@ -47,8 +48,10 @@ describe('AdvisorSelectControl', () => {
     document.querySelector<HTMLButtonElement>('[data-key="Quillon"]')!.click();
 
     expect(mounted.advisor.name).toBe('Quillon');
-    expect(text('[data-advisor-title]')).toBe(quillon.title);
-    expect(text('[data-saying]')).toBe(`“${quillon.saying}”`);
+    const words = localization.advisor(quillon.name);
+
+    expect(text('[data-advisor-title]')).toBe(words?.title);
+    expect(text('[data-saying]')).toBe(`“${words?.saying}”`);
   });
 
   it('summarises the chosen scenario and house, lighting the house’s lands', () => {
@@ -64,7 +67,9 @@ describe('AdvisorSelectControl', () => {
       ...document.querySelectorAll<SVGElement>('.province.highlighted'),
     ].map((region) => Number(region.dataset.province));
 
-    expect(text('[data-map-title]')).toBe(SCENARIO.name);
+    expect(text('[data-map-title]')).toBe(
+      localization.scenario(SCENARIO.number)?.name,
+    );
     expect(text('[data-map-caption]')).toBe(family);
     expect(highlighted.sort((left, right) => left - right)).toEqual(owned);
   });

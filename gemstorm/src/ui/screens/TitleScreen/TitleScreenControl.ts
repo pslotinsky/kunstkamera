@@ -1,21 +1,26 @@
 import type { SaveSlot, SlotNumber } from '@/core/saves/GameSaves';
 import { Control } from '@/lib/Control';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { OptionsChosenEvent } from '@/ui/common/Options/events/OptionsChosenEvent';
 import { OptionsClosedEvent } from '@/ui/common/Options/events/OptionsClosedEvent';
 import { OptionsControl } from '@/ui/common/Options/OptionsControl';
 import { SaveDetailsControl } from '@/ui/common/SaveDetails/SaveDetailsControl';
 import { SaveSlotsControl } from '@/ui/common/SaveSlots/SaveSlotsControl';
+import { IntroSetting } from '@/ui/common/settings/IntroSetting';
 
 import { ContinueChosenEvent } from './events/ContinueChosenEvent';
 import { LoadConfirmedEvent } from './events/LoadConfirmedEvent';
 import { LoadGameChosenEvent } from './events/LoadGameChosenEvent';
 import { LoadPickerClosedEvent } from './events/LoadPickerClosedEvent';
+import { PrologueControl } from './Prologue/PrologueControl';
 import { SceneControl } from './Scene/SceneControl';
 import { TitleScreenView } from './TitleScreenView';
-import type { TitleScreenContext, TitleScreenControls } from './types';
-
-const LOAD_FAILED = 'This saved game could not be loaded.';
+import type {
+  MenuEntrance,
+  TitleScreenContext,
+  TitleScreenControls,
+} from './types';
 
 type LoadCampaign = (slot: SlotNumber) => boolean;
 
@@ -29,7 +34,8 @@ export class TitleScreenControl extends Control<
 
   public constructor(context: TitleScreenContext) {
     super(TitleScreenView, context, {
-      scene: new SceneControl(),
+      scene: new SceneControl(context),
+      prologue: new PrologueControl(),
       options: new OptionsControl(context),
       saveSlots: new SaveSlotsControl({
         canChoose: ({ status }) => status === 'ready',
@@ -43,14 +49,15 @@ export class TitleScreenControl extends Control<
   }
 
   public show(): void {
-    this.view.show();
-    this.refreshSaves();
-    this.view.focusMainMenu();
-    this.controls.scene.setPaused(false);
+    this.reveal('plain');
   }
 
   public hide(): void {
-    this.controls.scene.setPaused(true);
+    const { prologue, scene } = this.controls;
+
+    scene.setPaused(true);
+    scene.showPrologue();
+    prologue.stop();
     this.view.hide();
   }
 
@@ -67,8 +74,49 @@ export class TitleScreenControl extends Control<
     window.addEventListener('storage', () => this.refreshWhileVisible(), {
       signal: this.signal,
     });
+    this.open();
+  }
+
+  private open(): void {
+    const opening = this.context.opening ?? 'intro';
+
+    if (opening === 'intro') {
+      this.openWithIntro();
+    } else if (opening === 'options') {
+      this.show();
+      this.openOptions();
+    } else {
+      this.hide();
+    }
+  }
+
+  private openWithIntro(): void {
+    const { prologue, scene } = this.controls;
+
+    if (new IntroSetting().isEnabled) {
+      prologue.play({
+        onAct: (act) => scene.showPrologue(act),
+        onBegin: () => this.context.sounds.playMusic('intro', 'title'),
+        onDone: (completed) =>
+          this.reveal(completed ? 'afterIntro' : 'skippedIntro'),
+      });
+    } else {
+      this.show();
+    }
+  }
+
+  private reveal(entrance: MenuEntrance): void {
+    const { prologue, scene } = this.controls;
+    const isCut = entrance === 'skippedIntro';
+
+    prologue.stop(isCut);
+    scene.showPrologue(undefined, isCut);
+    this.context.sounds.playMusic('title');
+    this.view.showMenu(entrance);
+    this.view.show();
     this.refreshSaves();
     this.view.focusMainMenu();
+    scene.setPaused(false);
   }
 
   private openOptions(): void {
@@ -101,7 +149,7 @@ export class TitleScreenControl extends Control<
 
     if (!isLoaded) {
       this.refreshSaves();
-      this.view.showTitleMessage(LOAD_FAILED);
+      this.view.showTitleMessage(localization.text.title.loadFailed);
     }
   }
 
@@ -126,7 +174,7 @@ export class TitleScreenControl extends Control<
     } else {
       this.refreshSaves();
       this.view.updateLoadPicker(this.slots, this.selected);
-      this.view.showLoadMessage(LOAD_FAILED);
+      this.view.showLoadMessage(localization.text.title.loadFailed);
     }
   }
 }

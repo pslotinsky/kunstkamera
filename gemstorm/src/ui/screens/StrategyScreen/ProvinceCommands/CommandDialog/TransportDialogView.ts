@@ -1,6 +1,8 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { TransportDirection } from '@/core/commands/province/TransportCommand';
+import { localization } from '@/ui/common/i18n/i18n';
+import type { LedgerView } from '@/ui/common/Ledger/LedgerView';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
@@ -22,22 +24,28 @@ interface TransportDialogContext {
 
 export class TransportDialogView extends CommandDialogView<
   TransportDialogContext,
-  { gold: AmountFieldView; food: AmountFieldView }
+  { gold: AmountFieldView; food: AmountFieldView; ledger: LedgerView }
 > {
   public showTarget(
     direction: TransportDirection | undefined,
     target: TransportTarget | undefined,
   ): void {
-    const place = target ? `${target.number}: ${target.name}` : '';
+    const text = localization.text.commands.transport;
+    const place = target
+      ? localization.text.common.province(
+          target.number,
+          localization.name(target.name),
+        )
+      : '';
 
     this.title.textContent =
-      direction === 'receive'
-        ? `Transport from ${place}`
-        : `Transport to ${place}`;
+      direction === 'receive' ? text.from(place) : text.to(place);
   }
 
   public setRange(resource: Resource, max: number): void {
-    this.range(resource).textContent = `How much ${resource} (0-${max})?`;
+    this.range(resource).textContent = localization.text.commands.amounts[
+      resource
+    ](0, max);
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -50,6 +58,7 @@ export class TransportDialogView extends CommandDialogView<
       <div>
         ${this.renderAmount('gold')} ${this.renderAmount('food')}
       </div>
+      ${this.views.ledger.template}
       <div class="${styles.actions} ${styles.footer}">
         <button
           class=${styles.button}
@@ -58,14 +67,14 @@ export class TransportDialogView extends CommandDialogView<
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

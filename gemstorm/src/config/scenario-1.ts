@@ -2,10 +2,7 @@ import type { Scenario } from './scenarios';
 
 export const SCENARIO_1: Scenario = {
   number: 1,
-  name: 'The Fractured Oath',
   year: 201,
-  description:
-    'Malrec of Varrengard swore to keep the seven Gems for all of Aureth, then ruled it through them. The Gemstorm has torn them from his hands, and Avar of Alderwyn and Darian of Stormmere rise against him.',
   playableFamilies: ['Alderwyn', 'Stormmere', 'Emberholt', 'Thornvale'],
   generals: [
     {

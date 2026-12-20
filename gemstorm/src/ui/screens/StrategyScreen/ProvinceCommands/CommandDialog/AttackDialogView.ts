@@ -1,7 +1,8 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
-import type { DropdownView } from '@/ui/common/Dropdown/DropdownView';
+import type { FifthUnitPickerView } from '@/ui/common/FifthUnitPicker/FifthUnitPickerView';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
@@ -15,7 +16,7 @@ interface AttackDialogContext {
 type AttackViews = {
   readonly troops: AmountFieldView;
   readonly food: AmountFieldView;
-  readonly unit: DropdownView;
+  readonly unit: FifthUnitPickerView;
 };
 
 export class AttackDialogView extends CommandDialogView<
@@ -23,7 +24,9 @@ export class AttackDialogView extends CommandDialogView<
   AttackViews
 > {
   public showTarget(target: Province | undefined): void {
-    this.targetPrompt.textContent = target ? `Attack ${target}` : '';
+    this.targetPrompt.textContent = target
+      ? localization.text.commands.attack.title(localization.province(target))
+      : '';
   }
 
   public showForm(visible: boolean): void {
@@ -31,21 +34,37 @@ export class AttackDialogView extends CommandDialogView<
   }
 
   public setTroopsRange(max: number): void {
-    this.troopsPrompt.textContent = `How many troops (1-${max})?`;
+    this.troopsPrompt.textContent = localization.text.commands.amounts.troops(
+      1,
+      max,
+    );
   }
 
   public showCommander(name: string, remote: boolean): void {
+    const text = localization.text.commands.attack;
+    const general = localization.name(name);
+
     this.commander.textContent = remote
-      ? `Orders from ${name}`
-      : `Led by ${name}`;
+      ? text.ordersFrom(general)
+      : text.ledBy(general);
   }
 
   public setFoodRange(min: number, max: number): void {
-    this.foodPrompt.textContent = `How much food (${min}-${max})?`;
+    this.foodPrompt.textContent = localization.text.commands.amounts.food(
+      min,
+      max,
+    );
   }
 
   public showFigures(gold: number, days: number): void {
-    this.figures.textContent = `Deployment ${gold} gold · supply ${days} days`;
+    this.figures.textContent = localization.text.commands.attack.figures(
+      gold,
+      days,
+    );
+  }
+
+  public showUnitChoice(visible: boolean): void {
+    this.unitSection.classList.toggle(styles.hidden!, !visible);
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -56,7 +75,7 @@ export class AttackDialogView extends CommandDialogView<
     return html`
       <h2 class=${styles.title} data-target></h2>
       <div class=${styles.hidden} data-form>
-        <p class="${styles.prompt} ${styles.section}" data-commander></p>
+        <p class=${styles.context} data-commander></p>
         <div class=${styles.section}>
           <p class=${styles.prompt} data-troops-prompt></p>
           ${this.views.troops.template}
@@ -65,11 +84,13 @@ export class AttackDialogView extends CommandDialogView<
           <p class=${styles.prompt} data-food-prompt></p>
           ${this.views.food.template}
         </div>
-        <div class=${styles.section}>
-          <p class=${styles.prompt}>Bring a 5th unit?</p>
+        <div class=${styles.section} data-unit-section>
+          <p class=${styles.prompt}>
+            ${localization.text.commands.bringFifthUnit}
+          </p>
           ${this.views.unit.template}
         </div>
-        <p class="${styles.prompt} ${styles.section}" data-figures></p>
+        <p class=${styles.figures} data-figures></p>
         <div class="${styles.actions} ${styles.footer}">
           <button
             class=${styles.button}
@@ -78,14 +99,14 @@ export class AttackDialogView extends CommandDialogView<
             disabled
             @click=${() => this.confirm()}
           >
-            Yea
+            ${localization.text.common.yea}
           </button>
           <button
             class=${styles.button}
             type="button"
             @click=${() => this.cancel()}
           >
-            Nay
+            ${localization.text.common.nay}
           </button>
         </div>
       </div>
@@ -110,6 +131,10 @@ export class AttackDialogView extends CommandDialogView<
 
   private get foodPrompt(): HTMLElement {
     return this.element.querySelector<HTMLElement>('[data-food-prompt]')!;
+  }
+
+  private get unitSection(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-unit-section]')!;
   }
 
   private get figures(): HTMLElement {

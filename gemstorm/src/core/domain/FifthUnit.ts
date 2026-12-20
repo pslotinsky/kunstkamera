@@ -6,19 +6,16 @@ const WITHDRAWAL_DIVISOR = 10;
 const STRENGTH_PER_WAR_LOSS = 50;
 
 export interface FifthUnitParams extends UnitParams {
-  readonly description: string;
   readonly strength: number;
 }
 
 export class FifthUnit extends Unit {
-  public readonly description: string;
   public readonly maximumStrength: number;
 
   protected currentStrength: number;
 
   public constructor(params: FifthUnitParams) {
     super(params);
-    this.description = params.description;
     this.maximumStrength = params.strength;
     this.currentStrength = params.strength;
   }

@@ -21,7 +21,6 @@ import { Collection } from '@/lib/Collection';
 const START_MONTH = 1;
 const BIRTH_MONTH = 1;
 
-// TODO: replaced by the family chosen at new-game setup (feature 16)
 const DEFAULT_PLAYER_FAMILY = 'Alderwyn';
 
 export interface CampaignStart {
@@ -42,7 +41,9 @@ export class WorldFactory {
     const playerFamily = start?.family ?? DEFAULT_PLAYER_FAMILY;
 
     if (!scenario.playableFamilies.includes(playerFamily)) {
-      throw new Error(`${playerFamily} is not playable in ${scenario.name}`);
+      throw new Error(
+        `${playerFamily} is not playable in scenario ${scenario.number}`,
+      );
     }
 
     const { generals, provinces, families } = this.populate(scenario);

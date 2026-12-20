@@ -11,8 +11,8 @@ import { SaveFile } from './SaveFile';
 export interface SaveSummary {
   readonly family: string;
   readonly ruler: string;
-  readonly scenario: string;
-  readonly date: string;
+  readonly scenario: number;
+  readonly date: CalendarDate;
   readonly province: string;
   readonly savedAt: number;
 }
@@ -49,8 +49,8 @@ export class SavedGame {
     return {
       family: data.player,
       ruler: house.ruler,
-      scenario: scenario.name,
-      date: new CalendarDate(data.date.year, data.date.month).toString(),
+      scenario: scenario.number,
+      date: new CalendarDate(data.date.year, data.date.month),
       province: province.name,
       savedAt,
     };

@@ -1,0 +1,97 @@
+@use "@/ui/common/kit";
+
+.root {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  height: 100vh;
+}
+
+.index {
+  overflow-y: auto;
+  padding: 1rem 0.75rem 2rem;
+  border-right: 1px solid var(--trim-dim);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 0.5rem 1rem;
+}
+
+.title {
+  margin: 0;
+  color: var(--gold-text);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.languages {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.language,
+.story {
+  font: inherit;
+  color: var(--ink-muted);
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.language {
+  padding: 0.25rem 0.7rem;
+  border-color: var(--trim-dim);
+}
+
+.language[aria-pressed="true"] {
+  @include kit.selected;
+}
+
+.group + .group {
+  margin-top: 1rem;
+}
+
+.groupTitle {
+  margin: 0 0 0.3rem;
+  padding: 0 0.5rem;
+  color: var(--ink);
+  font-size: var(--type-caption);
+  font-weight: 400;
+
+  @include kit.engraved;
+}
+
+.story {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.story:hover {
+  color: var(--ink);
+}
+
+.story[aria-current="true"] {
+  @include kit.selected;
+}
+
+.stage {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: 1920px;
+  height: 1080px;
+  margin: auto;
+  overflow: hidden;
+  container-type: size;
+  zoom: var(--frame-scale, 1);
+}

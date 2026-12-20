@@ -220,3 +220,11 @@ Hot-seat play: multiple human players sharing one game.
 - [ ] ~~hand a family to another human player~~ — cancelled
 - [ ] ~~take turns hot-seat, swapping control each turn~~ — cancelled
 - [ ] ~~drop a player and let the computer take over~~ — cancelled
+
+## 20. Languages
+
+Play the game in more than one language.
+
+- [x] choose the language in Options, starting from the browser's
+- [x] play every screen and message in Russian
+- [x] read translated names of houses, provinces, gems and places

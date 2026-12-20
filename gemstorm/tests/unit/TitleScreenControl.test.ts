@@ -14,6 +14,8 @@ function mount(saves = makeSaves().saves): void {
   document.body.append(container);
   title = new TitleScreenControl({ sounds: new SoundBoard(), saves });
   title.mount(container);
+  button('Press any key to skip').click();
+  button('Press any key to skip').click();
 }
 
 function button(label: string): HTMLButtonElement {

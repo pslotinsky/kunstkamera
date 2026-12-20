@@ -10,7 +10,7 @@ import { TradeDialogControl } from '@/ui/screens/StrategyScreen/ProvinceCommands
 import { makeFamily, makeProvince, makeWorld } from './factories';
 
 describe('Province economy dialogs', () => {
-  it('asks for confirmation before spending food at full Loyalty', () => {
+  it('selects an amount, shows what it does, and gives only on Yea', () => {
     const family = makeFamily();
     const province = makeProvince({ family, loyalty: 100, food: 80 });
     const context = makeWorld([province], family);
@@ -23,17 +23,21 @@ describe('Province economy dialogs', () => {
 
     const gift =
       container.querySelector<HTMLButtonElement>('[data-amount="20"]')!;
-    const confirmation = container.querySelector<HTMLElement>(
-      '[data-gift-confirmation]',
-    )!;
     const confirm = container.querySelector<HTMLButtonElement>(
       '[data-action="confirm"]',
     )!;
+    const ledger = () =>
+      container
+        .querySelector('[data-ledger]')
+        ?.textContent?.replace(/\s+/g, ' ');
 
-    expect(confirmation.hidden).toBe(true);
+    expect(confirm.disabled).toBe(true);
     gift.click();
 
-    expect(confirmation.hidden).toBe(false);
+    expect(gift.getAttribute('aria-pressed')).toBe('true');
+    expect(ledger()).toContain('Food 80→60');
+    expect(ledger()).toContain('Loyalty 100 (full)');
+    expect(ledger()).toContain('90% chance');
     expect(province.resources.food).toBe(80);
     confirm.click();
 

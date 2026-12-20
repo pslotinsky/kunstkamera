@@ -1,0 +1,45 @@
+.root {
+  --sky-sunrise: #e08a53;
+  --sky-noon: #6cadee;
+  --sky-sunset: #bf4d2b;
+  --sky-midnight: #0e1631;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.sky,
+.backdrop,
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.backdrop {
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+  image-rendering: pixelated;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.sunrise {
+  background-color: var(--sky-sunrise);
+}
+
+.noon {
+  background-color: var(--sky-noon);
+}
+
+.sunset {
+  background-color: var(--sky-sunset);
+}
+
+.midnight {
+  background-color: var(--sky-midnight);
+}

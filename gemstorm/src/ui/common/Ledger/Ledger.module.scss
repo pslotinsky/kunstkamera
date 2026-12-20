@@ -1,0 +1,68 @@
+@use "@/ui/common/kit";
+
+.ledger {
+  @include kit.figures;
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  margin-top: var(--space-group);
+  padding: 0.7rem 0.9rem;
+  font-size: var(--type-label);
+  background: var(--surface-900);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.columns {
+  grid-template-columns: 1fr auto auto;
+}
+
+.heading {
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+  text-align: right;
+}
+
+.label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--ink-muted);
+}
+
+.value {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.arrow {
+  margin: 0 0.2em;
+  color: var(--trim);
+}
+
+.gain {
+  color: var(--gain);
+  font-weight: 600;
+}
+
+.loss {
+  color: var(--loss);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--ink-muted);
+}

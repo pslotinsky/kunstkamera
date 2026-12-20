@@ -8,22 +8,15 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: calc(var(--rule-space) * 2);
-}
-
-.tiles::before {
-  @include kit.ornament-rule;
-
-  top: calc(var(--rule-space) * -1);
+  gap: 0.4rem;
 }
 
 .tiles ~ .tiles {
   margin-top: 0.5rem;
 }
 
-.tiles ~ .tiles::before {
-  content: none;
+.divider {
+  @include kit.divider;
 }
 
 .step {
@@ -38,7 +31,7 @@
 .prompt {
   margin: 0;
   color: var(--heading);
-  font-size: 1.25rem;
+  font-size: var(--type-body);
 }
 
 .choices {
@@ -51,7 +44,7 @@
   flex: 1 1 0;
   padding: 0.5rem;
   font: inherit;
-  font-size: 1.05rem;
+  font-size: var(--type-label);
   color: var(--ink-cool);
   background: var(--surface-700);
   border: 1px solid var(--edge);
@@ -84,13 +77,17 @@
 }
 
 .tile span {
+  @include kit.label($leading: var(--leading-tight));
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
   min-height: 2.2em;
-  font-size: 0.64rem;
-  font-weight: 500;
-  line-height: 1.1;
+  font-size: 1rem;
+  line-height: var(--leading-tight);
+  letter-spacing: 0;
   text-align: center;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
@@ -117,9 +114,6 @@
 .commandIcon {
   width: 48px;
   height: 48px;
-}
-
-.groupIcon {
   image-rendering: pixelated;
 }
 

@@ -2,6 +2,7 @@ import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogView } from './CommandDialogView';
 import { type LordMode, LordModeEvent } from './LordModeEvent';
@@ -14,9 +15,11 @@ export interface LordItem {
   readonly selected: boolean;
 }
 
-export interface MovableLord extends LordItem {
+export interface MovableLord {
   readonly provinceNumber: number;
+  readonly lord: string | undefined;
   readonly from: string;
+  readonly selected: boolean;
 }
 
 interface ChangeLordDialogContext {
@@ -25,7 +28,11 @@ interface ChangeLordDialogContext {
 
 export class ChangeLordDialogView extends CommandDialogView<ChangeLordDialogContext> {
   public showTarget(province: Province | undefined): void {
-    this.target.textContent = province ? `Change lord of ${province}` : '';
+    this.target.textContent = province
+      ? localization.text.commands.changeLord.title(
+          localization.province(province),
+        )
+      : '';
     this.question.classList.toggle(styles.hidden!, !province);
   }
 
@@ -34,36 +41,46 @@ export class ChangeLordDialogView extends CommandDialogView<ChangeLordDialogCont
   }
 
   public showMenu(ruler: LordItem | undefined): void {
+    const text = localization.text.commands.changeLord;
     const you = ruler
-      ? this.renderSelect(ruler.name, 'You', ruler.selected)
+      ? this.renderSelect(ruler.name, text.you, ruler.selected)
       : '';
 
     this.options.innerHTML = `
       ${you}
-      ${this.renderMode('vassals', 'Vassal')}
-      ${this.renderMode('lords', 'Lord')}
+      ${this.renderMode('vassals', text.vassal)}
+      ${this.renderMode('lords', text.lord)}
     `;
   }
 
   public showVassals(vassals: readonly LordItem[]): void {
     this.options.innerHTML = this.renderList(
       vassals.map((vassal) =>
-        this.renderSelect(vassal.name, vassal.name, vassal.selected),
+        this.renderSelect(
+          vassal.name,
+          localization.name(vassal.name),
+          vassal.selected,
+        ),
       ),
-      'No vassals.',
+      localization.text.commands.changeLord.noVassals,
     );
   }
 
   public showLords(lords: readonly MovableLord[]): void {
+    const text = localization.text.commands.changeLord;
+
     this.options.innerHTML = this.renderList(
       lords.map((lord) =>
         this.renderSelect(
           String(lord.provinceNumber),
-          `${lord.name} — ${lord.from}`,
+          text.lordFrom(
+            lord.lord ? localization.name(lord.lord) : text.noLord,
+            localization.name(lord.from),
+          ),
           lord.selected,
         ),
       ),
-      'No lords to move.',
+      text.noLords,
     );
   }
 
@@ -72,12 +89,14 @@ export class ChangeLordDialogView extends CommandDialogView<ChangeLordDialogCont
   }
 
   public askAboutMovingRuler(moving: boolean): void {
-    this.question.textContent = moving
-      ? 'OK to move yourself?'
-      : 'Who shall rule?';
+    const text = localization.text.commands.changeLord;
+
+    this.question.textContent = moving ? text.moveYourself : text.whoShallRule;
   }
 
   protected override onMount(): void {
+    super.onMount();
+
     this.element.addEventListener('click', (event) => this.onClick(event), {
       signal: this.lifetime.signal,
     });
@@ -90,7 +109,7 @@ export class ChangeLordDialogView extends CommandDialogView<ChangeLordDialogCont
         class="${styles.prompt} ${styles.section} ${styles.hidden}"
         data-question
       >
-        Who shall rule?
+        ${localization.text.commands.changeLord.whoShallRule}
       </p>
       <div class="${styles.lords} ${styles.section}" data-options></div>
       <div class="${styles.actions} ${styles.footer}">
@@ -101,21 +120,21 @@ export class ChangeLordDialogView extends CommandDialogView<ChangeLordDialogCont
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;
   }
 
   private renderList(items: readonly string[], empty: string): string {
-    const back = this.renderMode('you', '‹ Back');
+    const back = this.renderMode('you', localization.text.common.back);
     const body = items.length
       ? items.join('')
       : `<p class=${styles.prompt}>${empty}</p>`;

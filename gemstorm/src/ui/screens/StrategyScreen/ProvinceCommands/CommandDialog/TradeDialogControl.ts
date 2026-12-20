@@ -2,30 +2,33 @@ import type {
   TradeCommand,
   TradeDirection,
 } from '@/core/commands/province/TradeCommand';
-import type { MarketRateName } from '@/core/domain/MarketRate';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
+import { LedgerControl } from '@/ui/common/Ledger/LedgerControl';
+import type { LedgerIcon, LedgerRow } from '@/ui/common/Ledger/LedgerView';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
 import { CommandStep } from './CommandStep';
 import { TradeDialogView } from './TradeDialogView';
 
-const DIRECTIONS: readonly { value: TradeDirection; label: string }[] = [
-  { value: 'buy', label: 'Buy' },
-  { value: 'sell', label: 'Sell' },
-];
+const DIRECTIONS: readonly TradeDirection[] = ['buy', 'sell'];
 
-const FLAVOR: Record<MarketRateName, string> = {
-  low: 'The prices are low.',
-  average: 'The prices are average.',
-  high: 'The prices are high.',
+const PAID_WITH: Readonly<Record<TradeDirection, LedgerIcon>> = {
+  buy: 'gold',
+  sell: 'food',
+};
+
+const PAID_IN: Readonly<Record<TradeDirection, LedgerIcon>> = {
+  buy: 'food',
+  sell: 'gold',
 };
 
 export class TradeDialogControl extends CommandDialogControl<
   TradeDialogView,
   TradeCommand,
-  { amount: AmountFieldControl }
+  { amount: AmountFieldControl; ledger: LedgerControl }
 > {
   private readonly world: World;
   private direction: TradeDirection | undefined = undefined;
@@ -36,17 +39,23 @@ export class TradeDialogControl extends CommandDialogControl<
       { name },
       {
         amount: new AmountFieldControl({ name: 'amount' }),
+        ledger: new LedgerControl({ name: 'exchange' }),
       },
     );
     this.world = world;
   }
 
   public override get step(): CommandStep | undefined {
-    const prompt = FLAVOR[this.world.market.rate.name];
+    const text = localization.text.commands.trade;
+    const prompt = this.describeRate();
+    const choices = DIRECTIONS.map((value) => ({
+      value,
+      label: text.directions[value],
+    }));
 
     return isDefined(this.direction)
       ? undefined
-      : new CommandStep(prompt, DIRECTIONS);
+      : new CommandStep(prompt, choices);
   }
 
   public override open(command: TradeCommand): void {
@@ -65,10 +74,10 @@ export class TradeDialogControl extends CommandDialogControl<
   }
 
   protected override selectChoice(value: string): void {
-    const choice = DIRECTIONS.find((direction) => direction.value === value);
+    const choice = DIRECTIONS.find((direction) => direction === value);
 
     if (isDefined(choice)) {
-      this.direction = choice.value;
+      this.direction = choice;
       this.update();
     }
   }
@@ -85,12 +94,56 @@ export class TradeDialogControl extends CommandDialogControl<
     const minimum = hasTrade ? command.getMinimumAmount(direction) : 0;
     const maximum = hasTrade ? command.getMaximumAmount(direction) : 0;
 
-    this.view.showDirection(direction);
+    this.view.showDirection(direction, this.describeRate());
     amount.setMax(maximum);
     this.view.setRange(direction, minimum, maximum);
+    this.view.enableConfirm(
+      hasTrade && command.canTrade(direction, amount.value),
+    );
+    this.showExchange(command, direction, amount.value);
+  }
 
-    const canConfirm = hasTrade && command.canTrade(direction, amount.value);
+  private showExchange(
+    command: TradeCommand | undefined,
+    direction: TradeDirection | undefined,
+    paid: number,
+  ): void {
+    const { ledger } = this.controls;
+    const rows =
+      isDefined(command) && isDefined(direction)
+        ? this.describeExchange(command, direction, paid)
+        : [];
 
-    this.view.enableConfirm(canConfirm);
+    if (paid > 0) {
+      ledger.show(rows);
+    } else {
+      ledger.showPending(rows);
+    }
+  }
+
+  private describeExchange(
+    command: TradeCommand,
+    direction: TradeDirection,
+    paid: number,
+  ): readonly LedgerRow[] {
+    const labels = localization.text.commands.ledger;
+    const proceeds = command.getProceeds(direction, paid);
+
+    return [
+      {
+        label: labels.youPay,
+        icon: PAID_WITH[direction],
+        values: [{ amount: paid }],
+      },
+      {
+        label: labels.youGet,
+        icon: PAID_IN[direction],
+        values: [{ amount: proceeds, isGain: proceeds > 0 }],
+      },
+    ];
+  }
+
+  private describeRate(): string {
+    return localization.text.commands.trade.prices[this.world.market.rate.name];
   }
 }

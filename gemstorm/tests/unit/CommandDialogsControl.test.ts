@@ -65,7 +65,7 @@ describe('CommandDialogsControl', () => {
         dialogContainer.querySelectorAll('[data-prompt]'),
       ).map((element) => element.textContent);
 
-      expect(prompts).toContain('How many troops (0-100)?');
+      expect(prompts).toContain('How many troops (1–100)?');
       commands.unmount();
       dialogs.unmount();
     } finally {

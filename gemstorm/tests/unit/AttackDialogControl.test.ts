@@ -81,16 +81,16 @@ function setup(gold = 100) {
     bring: (name: string) =>
       root
         .querySelector<HTMLElement>(
-          `[data-dropdown="unit"] [data-value="${name}"]`,
+          `[data-unit-picker="unit"] [data-unit="${name}"]`,
         )!
         .click(),
     commander: () => root.querySelector('[data-commander]')!.textContent,
     slotOptions: () =>
       [
         ...root.querySelectorAll<HTMLElement>(
-          '[data-dropdown="unit"] [data-dropdown-option]',
+          '[data-unit-picker="unit"] [data-unit]',
         ),
-      ].map((option) => option.dataset.value),
+      ].map((option) => option.dataset.unit),
     figures: () => root.querySelector('[data-figures]')!.textContent,
     confirms: () =>
       !root.querySelector<HTMLButtonElement>('button[data-action="confirm"]')!
@@ -105,7 +105,7 @@ describe('AttackDialogControl', () => {
     const dialog = setup();
 
     expect(dialog.commander()).toContain('Avar');
-    expect(dialog.slotOptions()).toEqual(['', 'Voltryn', 'Grimhides']);
+    expect(dialog.slotOptions()).toEqual(['Voltryn', 'Grimhides']);
   });
 
   it('leaves out a Guardian whose gem is still resting', () => {
@@ -114,7 +114,7 @@ describe('AttackDialogControl', () => {
     dialog.gem.rest(dialog.world.date, 3);
     dialog.reopen();
 
-    expect(dialog.slotOptions()).toEqual(['', 'Grimhides']);
+    expect(dialog.slotOptions()).toEqual(['Grimhides']);
   });
 
   it('estimates supply days from the entered food, troops and Fifth Unit', () => {

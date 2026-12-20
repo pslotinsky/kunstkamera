@@ -1,14 +1,13 @@
 @use "@/ui/common/kit";
 
 .root {
-  @include kit.dialog(30rem);
+  @include kit.dialog(34rem);
 }
 
 .title {
-  margin: 0 0 0.75rem;
-  color: var(--gold-text);
-  font-size: 1.35em;
-  font-weight: 600;
+  @include kit.dialog-title;
+
+  margin-bottom: var(--space-group);
 }
 
 .title:empty {
@@ -16,9 +15,24 @@
 }
 
 .prompt {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-tight);
   color: var(--heading);
-  font-size: 1.05em;
+  font-size: var(--type-body);
+}
+
+.context {
+  @include kit.meta;
+
+  margin: calc(var(--space-tight) - var(--space-group)) 0 0;
+}
+
+.figures {
+  @include kit.figures;
+
+  margin: var(--space-group) 0 0;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .actions {
@@ -27,11 +41,23 @@
 }
 
 .section {
-  margin-top: 0.5rem;
+  margin-top: var(--space-group);
+}
+
+.prompt + .section {
+  margin-top: 0;
 }
 
 .footer {
-  margin-top: 1.25rem;
+  @include kit.dialog-footer;
+}
+
+.button {
+  @include kit.quiet-button;
+}
+
+.footer .button {
+  @include kit.dialog-action;
 }
 
 .options {
@@ -41,10 +67,10 @@
   gap: 0.35rem;
 }
 
-.options button {
+.options .button {
   flex: 1 1 0;
   min-width: 0;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.6rem;
 }
 
 .lords {
@@ -53,33 +79,41 @@
   gap: 0.35rem;
 }
 
-.lords button {
+.lords .button {
   width: 100%;
+  padding: 0.25rem 0.6rem;
   text-align: left;
-  padding: 0.25rem 0.5rem;
-}
-
-.button {
-  padding: 0.25rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  border-color: var(--edge-bright);
 }
 
 .selected {
   @include kit.selected;
 }
 
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.situation {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.portrait {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border: 1px solid var(--trim-dim);
+  border-radius: 2px;
+}
+
+.emblem {
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+}
+
+.situationText {
+  margin: 0;
+  font-size: var(--type-label);
+  line-height: var(--leading-snug);
 }
 
 .hidden {

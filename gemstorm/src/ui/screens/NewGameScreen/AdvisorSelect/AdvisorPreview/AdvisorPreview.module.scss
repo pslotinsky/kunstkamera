@@ -20,13 +20,13 @@
 
 .title {
   color: var(--ink-soft);
-  font-size: 1.35rem;
+  font-size: var(--type-body);
 }
 
 .saying {
   margin: 0;
   color: var(--ink);
-  font-size: 1.35rem;
+  font-size: var(--type-body);
   font-style: italic;
-  line-height: 1.35;
+  line-height: var(--leading-snug);
 }

@@ -10,6 +10,20 @@ export type TransportDirection = 'send' | 'receive';
 
 export type TransportedResource = Exclude<ResourceKey, 'troops'>;
 
+export type TransportCargo = Readonly<Record<TransportedResource, number>>;
+
+export interface StockChange {
+  readonly before: number;
+  readonly after: number;
+}
+
+export type StockForecast = Readonly<Record<TransportedResource, StockChange>>;
+
+export interface TransportForecast {
+  readonly current: StockForecast;
+  readonly other: StockForecast;
+}
+
 export class TransportCommand extends ProvinceCommand {
   public direction: TransportDirection = 'send';
   public destination: number | undefined = undefined;
@@ -43,6 +57,18 @@ export class TransportCommand extends ProvinceCommand {
       : 0;
   }
 
+  public foresee(cargo: TransportCargo): TransportForecast | undefined {
+    const { currentProvince, other } = this;
+    const outflow = this.direction === 'send' ? 1 : -1;
+
+    return isDefined(currentProvince) && isDefined(other)
+      ? {
+          current: this.foreseeStock(currentProvince, cargo, -outflow),
+          other: this.foreseeStock(other, cargo, outflow),
+        }
+      : undefined;
+  }
+
   public execute(): void {
     const { source, target } = this;
 
@@ -73,6 +99,19 @@ export class TransportCommand extends ProvinceCommand {
     const { map } = this.context.world;
 
     return this.destination ? map.getProvince(this.destination) : undefined;
+  }
+
+  private foreseeStock(
+    province: Province,
+    cargo: TransportCargo,
+    sign: number,
+  ): StockForecast {
+    const { gold, food } = province.resources;
+
+    return {
+      gold: { before: gold, after: gold + sign * cargo.gold },
+      food: { before: food, after: food + sign * cargo.food },
+    };
   }
 
   private canTransport(shipment: Shipment): boolean {

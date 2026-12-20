@@ -2,10 +2,7 @@ import type { Scenario } from './scenarios';
 
 export const SCENARIO_3: Scenario = {
   number: 3,
-  name: 'The Western Schism',
   year: 211,
-  description:
-    'Ten years of war have swallowed Greyfen and Thornvale. Power gathers around Alderwyn, Stormmere and Varrengard, while young Valecross fights to survive.',
   playableFamilies: ['Stormmere', 'Alderwyn', 'Duskerran', 'Valecross'],
   generals: [
     {

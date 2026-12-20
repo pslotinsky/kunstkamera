@@ -4,9 +4,8 @@ import type { Province } from '@/core/domain/Province';
 import type { ResourceKey } from '@/core/domain/Resources';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
-import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
-import { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
-import type { DropdownOption } from '@/ui/common/Dropdown/DropdownView';
+import { FifthUnitPickerControl } from '@/ui/common/FifthUnitPicker/FifthUnitPickerControl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -18,7 +17,7 @@ type MoveTroopsControls = {
   readonly troops: AmountFieldControl;
   readonly food: AmountFieldControl;
   readonly gold: AmountFieldControl;
-  readonly carry: DropdownControl;
+  readonly carry: FifthUnitPickerControl;
 };
 
 export class MoveTroopsDialogControl extends CommandDialogControl<
@@ -37,7 +36,7 @@ export class MoveTroopsDialogControl extends CommandDialogControl<
         troops: new AmountFieldControl({ name: 'troops' }),
         food: new AmountFieldControl({ name: 'food' }),
         gold: new AmountFieldControl({ name: 'gold' }),
-        carry: new DropdownControl({ name: 'carry' }),
+        carry: new FifthUnitPickerControl({ name: 'carry' }),
       },
     );
     this.world = world;
@@ -56,7 +55,7 @@ export class MoveTroopsDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Move troops where?';
+    return localization.text.commands.moveTroops.where;
   }
 
   public override pickTarget(province: Province): void {
@@ -92,7 +91,7 @@ export class MoveTroopsDialogControl extends CommandDialogControl<
     this.view.showTarget(this.target);
     this.view.showAmounts(isDefined(this.target));
     this.view.showCarry(units.length > 0);
-    this.controls.carry.setOptions(this.carryOptions(units));
+    this.controls.carry.setUnits(units);
 
     for (const resource of RESOURCES) {
       const max = this.getMax(resource);
@@ -114,26 +113,12 @@ export class MoveTroopsDialogControl extends CommandDialogControl<
     return canStation ? this.stationedUnits() : [];
   }
 
-  private carryOptions(units: readonly FifthUnit[]): DropdownOption[] {
-    return [
-      { value: '', label: 'None' },
-      ...units.map((unit) => ({
-        value: unit.name,
-        label: unit.name,
-        icon: getFifthUnitPortraitUrl(unit),
-        note: String(unit.strength),
-      })),
-    ];
-  }
-
   private stationedUnits(): readonly FifthUnit[] {
     return this.world.turnQueue.current?.fifthUnits.units ?? [];
   }
 
   private carriedUnit(): FifthUnit | undefined {
-    return this.stationedUnits().find(
-      (unit) => unit.name === this.controls.carry.value,
-    );
+    return this.controls.carry.value;
   }
 
   private committed(): number {

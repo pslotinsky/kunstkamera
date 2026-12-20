@@ -1,57 +1,158 @@
 @use "@/ui/common/kit";
 
 .root {
-  @include kit.dialog(28rem);
-
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  @include kit.dialog(30rem);
 }
 
 .title {
-  margin: 0;
-  font-size: 0.95em;
-  font-weight: 600;
+  @include kit.dialog-title;
+}
+
+.prisoner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-top: var(--space-group);
 }
 
 .portrait {
-  width: 4rem;
-  height: 4rem;
+  width: 5rem;
+  height: 5rem;
   object-fit: cover;
-  border: 1px solid var(--edge);
-  border-radius: 4px;
+  border: 1px solid var(--trim-dim);
+  border-radius: 2px;
 }
 
-.captive {
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.house {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: var(--type-label);
+}
+
+.crest {
+  width: 1.1rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.stats {
+  @include kit.figures;
+
+  display: flex;
+  gap: 1rem;
+  color: var(--ink-soft);
+  font-size: var(--type-label);
+
+  b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+.note {
   margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.85em;
+  font-size: var(--type-label);
+  line-height: var(--leading-snug);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  margin-top: var(--space-group);
 }
 
 .choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  display: grid;
+  gap: 0.5rem;
 }
 
 .choice {
-  padding: 0.35rem 0.6rem;
-  color: inherit;
-  font: inherit;
+  @include kit.quiet-button;
+
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
   text-align: left;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
 }
 
-.choice:hover:not(:disabled) {
-  background: var(--button-hover);
+.choiceName {
+  font-weight: 600;
 }
 
-.choice:disabled {
-  opacity: 0.45;
-  cursor: default;
+.effect {
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+}
+
+.blocked,
+.blocked:disabled {
+  color: var(--ink-muted);
+  opacity: 1;
+
+  .effect {
+    color: var(--loss);
+  }
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.price {
+  @include kit.quiet-button;
+
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.7rem 0.5rem 0.6rem;
+}
+
+.chosen,
+.chosen:hover {
+  @include kit.selected;
+}
+
+.amount {
+  @include kit.figures;
+
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.stock {
+  @include kit.figures;
+
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
+}
+
+.footer {
+  @include kit.dialog-footer;
+
+  margin-top: 0;
+}
+
+.action {
+  @include kit.dialog-action;
 }
 
 .hidden {

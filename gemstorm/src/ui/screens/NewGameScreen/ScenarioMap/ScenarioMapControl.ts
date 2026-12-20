@@ -3,6 +3,7 @@ import type { Province } from '@/core/domain/Province';
 import type { WorldMap } from '@/core/domain/WorldMap';
 import { WorldFactory } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
+import { localization } from '@/ui/common/i18n/i18n';
 import { PlaqueControl } from '@/ui/common/Plaque/PlaqueControl';
 import { MapPreviewControl } from '@/ui/screens/NewGameScreen/MapPreview/MapPreviewControl';
 
@@ -28,8 +29,11 @@ export class ScenarioMapControl extends Control<
     const startDate = new WorldFactory().getStartDate(scenario);
 
     this.controls.map.showMap(map);
-    this.controls.date.showTitle(String(startDate));
-    this.view.showTitle(scenario.name, caption);
+    this.controls.date.showTitle(localization.date(startDate));
+    this.view.showTitle(
+      localization.scenario(scenario.number)?.name ?? '',
+      localization.name(caption),
+    );
   }
 
   public highlight(provinces: readonly Province[]): void {

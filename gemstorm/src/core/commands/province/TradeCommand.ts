@@ -30,6 +30,12 @@ export class TradeCommand extends ProvinceCommand {
     return isDefined(province) ? this.measureCapacity(province, direction) : 0;
   }
 
+  public getProceeds(direction: TradeDirection, amount: number): number {
+    return direction === 'buy'
+      ? this.market.toFood(amount)
+      : this.market.toGold(amount);
+  }
+
   public canTrade(direction: TradeDirection, amount: number): boolean {
     return (
       Number.isInteger(amount) &&
@@ -62,17 +68,14 @@ export class TradeCommand extends ProvinceCommand {
 
   private exchange(province: Province): void {
     const { amount } = this;
+    const proceeds = this.getProceeds(this.direction, amount);
 
     if (this.direction === 'buy') {
-      const food = this.market.toFood(amount);
-
       province.reduceResources({ gold: amount });
-      province.addResources({ food });
+      province.addResources({ food: proceeds });
     } else {
-      const gold = this.market.toGold(amount);
-
       province.reduceResources({ food: amount });
-      province.addResources({ gold });
+      province.addResources({ gold: proceeds });
     }
   }
 

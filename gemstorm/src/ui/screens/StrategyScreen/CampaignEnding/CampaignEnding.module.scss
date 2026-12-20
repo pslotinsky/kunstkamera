@@ -23,19 +23,20 @@
 
 .date {
   color: var(--ink-muted);
-  font-size: 1rem;
+  font-size: var(--type-caption);
 }
 
 .title {
   @include kit.display-type;
 
   margin: 0.5rem 0 1rem;
-  font-size: 3rem;
+  color: var(--gold-text);
+  font-size: var(--type-display);
 }
 
 .account {
   margin: 0 0 2rem;
-  line-height: 1.6;
+  line-height: var(--leading-text);
 }
 
 .farewell {
@@ -67,25 +68,27 @@
   margin: 0;
   color: var(--ink);
   font-style: italic;
-  line-height: 1.5;
+  line-height: var(--leading-text);
 }
 
 .farewellName {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 0.95rem;
+  font-size: var(--type-caption);
 }
 
-.action,
-.reopen {
-  @include kit.button;
+.action {
+  @include kit.dialog-action;
 }
 
 .reopen {
+  @include kit.quiet-button;
+
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
-  font-size: 1.15rem;
+  font-size: var(--type-label);
+  pointer-events: auto;
 }
 
 .hidden {

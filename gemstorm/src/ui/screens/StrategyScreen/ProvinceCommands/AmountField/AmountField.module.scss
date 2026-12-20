@@ -1,3 +1,9 @@
+@use "@/ui/common/kit";
+
+.button {
+  @include kit.quiet-button($compact: true);
+}
+
 .options {
   display: flex;
   flex-wrap: wrap;
@@ -5,10 +11,10 @@
   gap: 0.35rem;
 }
 
-.options button {
+.options .button {
   flex: 1 1 0;
-  min-width: 0;
-  padding: 0.25rem 0.5rem;
+  padding-inline: 0.3rem;
+  white-space: nowrap;
 }
 
 .input {
@@ -24,23 +30,4 @@
 .options .input {
   flex-basis: 100%;
   width: auto;
-}
-
-.button {
-  padding: 0.25rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  border-color: var(--edge-bright);
-}
-
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }

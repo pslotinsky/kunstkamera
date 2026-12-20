@@ -3,15 +3,13 @@ import {
   type DevelopTarget,
 } from '@/core/commands/province/DevelopCommand';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogControl } from './CommandDialogControl';
 import { CommandStep } from './CommandStep';
 import { DevelopDialogView } from './DevelopDialogView';
 
-const TARGETS: readonly { value: DevelopTarget; label: string }[] = [
-  { value: 'cultivation', label: 'Cultivation' },
-  { value: 'protection', label: 'Protection' },
-];
+const TARGETS: readonly DevelopTarget[] = ['cultivation', 'protection'];
 
 export class DevelopDialogControl extends CommandDialogControl<
   DevelopDialogView,
@@ -24,10 +22,11 @@ export class DevelopDialogControl extends CommandDialogControl<
   }
 
   public override get step(): CommandStep {
-    const prompt = `Invest ${DevelopCommand.COST} gold in what?`;
-    const availableTargets = TARGETS.filter(({ value }) =>
+    const { develop, stats } = localization.text.commands;
+    const prompt = develop.prompt(DevelopCommand.COST);
+    const availableTargets = TARGETS.filter((value) =>
       this.command?.canDevelop(value),
-    );
+    ).map((value) => ({ value, label: stats[value] }));
 
     return new CommandStep(prompt, availableTargets, this.target);
   }
@@ -38,7 +37,7 @@ export class DevelopDialogControl extends CommandDialogControl<
   }
 
   protected override selectChoice(value: string): void {
-    const target = TARGETS.find((choice) => choice.value === value)?.value;
+    const target = TARGETS.find((choice) => choice === value);
 
     if (isDefined(target) && this.command?.canDevelop(target)) {
       this.target = target;

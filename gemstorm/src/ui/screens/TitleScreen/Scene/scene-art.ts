@@ -11,6 +11,23 @@ export interface SceneLayer {
   readonly hasRiver: boolean;
 }
 
+export interface StormCloud {
+  readonly image: number;
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly delay: number;
+}
+
+export const STORM_CLOUDS: readonly StormCloud[] = [
+  { image: 0, left: 52, top: -8, width: 52, delay: 0 },
+  { image: 2, left: 28, top: -4, width: 46, delay: 250 },
+  { image: 1, left: 66, top: 4, width: 40, delay: 450 },
+  { image: 3, left: 4, top: -10, width: 44, delay: 700 },
+  { image: 5, left: 40, top: 8, width: 38, delay: 900 },
+  { image: 4, left: -6, top: 6, width: 36, delay: 1100 },
+];
+
 export interface CloudDrift {
   readonly width: number;
   readonly top: number;

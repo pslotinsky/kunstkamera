@@ -43,7 +43,6 @@ function kindOf(range: RangePattern): Unit {
     defense: 29,
     move: 2,
     range,
-    description: 'a guardian',
     strength: 160,
   });
 }

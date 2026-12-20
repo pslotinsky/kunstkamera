@@ -1,36 +1,39 @@
 @use "@/ui/common/kit";
 
 .root {
-  @include kit.dialog(28rem);
+  @include kit.dialog(34rem);
 
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.title {
-  margin: 0;
-  font-size: 0.95em;
-  font-weight: 600;
-}
-
-.line {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.85em;
+  padding: 4px;
 }
 
 .part {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 0 2rem 2rem;
+}
+
+.unitChoice {
+  --picker-justify: center;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tight);
+}
+
+.unitPrompt {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--type-label);
+  text-align: center;
 }
 
 .field {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  font-size: 0.85em;
+  font-size: var(--type-label);
 }
 
 .label {
@@ -44,27 +47,16 @@
 
 .answers {
   display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
+  gap: 0.6rem;
+  justify-content: center;
 }
 
 .answer {
-  padding: 0.35rem 0.9rem;
-  color: inherit;
-  font: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
+  @include kit.dialog-action;
 
-.answer:hover:not(:disabled) {
-  background: var(--button-hover);
-}
-
-.answer:disabled {
-  opacity: 0.4;
-  cursor: default;
+  &[hidden] {
+    display: none;
+  }
 }
 
 .hidden {

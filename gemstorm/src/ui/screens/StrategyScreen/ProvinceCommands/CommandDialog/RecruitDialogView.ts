@@ -1,5 +1,8 @@
 import { html, type TemplateResult } from 'lit-html';
 
+import { localization } from '@/ui/common/i18n/i18n';
+import type { LedgerView } from '@/ui/common/Ledger/LedgerView';
+
 import type { AmountFieldView } from '../AmountField/AmountFieldView';
 import { CommandDialogView } from './CommandDialogView';
 
@@ -11,11 +14,13 @@ interface RecruitDialogContext {
 
 export class RecruitDialogView extends CommandDialogView<
   RecruitDialogContext,
-  { troops: AmountFieldView }
+  { troops: AmountFieldView; ledger: LedgerView }
 > {
   public setRange(max: number): void {
+    const { amounts, recruit } = localization.text.commands;
+
     this.prompt.textContent =
-      max > 0 ? `How many troops (0-${max})?` : 'Not enough gold to recruit';
+      max > 0 ? amounts.troops(1, max) : recruit.notEnoughGold;
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -24,8 +29,10 @@ export class RecruitDialogView extends CommandDialogView<
 
   protected renderBody(): TemplateResult {
     return html`
+      <h2 class=${styles.title}>${localization.text.commands.recruit.title}</h2>
       <p class=${styles.prompt} data-prompt></p>
       <div class=${styles.section}>${this.views.troops.template}</div>
+      ${this.views.ledger.template}
       <div class="${styles.actions} ${styles.footer}">
         <button
           class=${styles.button}
@@ -34,14 +41,14 @@ export class RecruitDialogView extends CommandDialogView<
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

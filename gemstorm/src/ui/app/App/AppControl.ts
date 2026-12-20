@@ -1,3 +1,4 @@
+import type { World } from '@/core/domain/World';
 import type { SlotNumber } from '@/core/saves/GameSaves';
 import type { CampaignStart } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
@@ -12,6 +13,10 @@ import type { AppContext, AppControls } from './types';
 
 export class AppControl extends Control<AppView, AppControls> {
   private campaign?: CampaignControl | undefined;
+
+  public get world(): World | undefined {
+    return this.campaign?.world;
+  }
 
   public constructor(context: AppContext) {
     super(AppView, context, {
@@ -29,6 +34,7 @@ export class AppControl extends Control<AppView, AppControls> {
     newGame.onBack(() => title.show());
     newGame.onBegin((start) => this.startCampaign(start));
     title.onLoad((slot) => this.loadCampaign(slot));
+    this.resumeCampaign();
   }
 
   protected override onUnmount(): void {
@@ -36,24 +42,32 @@ export class AppControl extends Control<AppView, AppControls> {
   }
 
   private startCampaign(start: CampaignStart): void {
-    const { sounds, saves } = this.context;
-    const campaign = CampaignControl.create(start, sounds, saves);
+    const { sounds, sprites, saves } = this.context;
+    const campaign = CampaignControl.create(start, sounds, sprites, saves);
 
     this.mountCampaign(campaign);
   }
 
   private loadCampaign(slot: SlotNumber): boolean {
-    const { sounds, saves } = this.context;
+    const { sounds, sprites, saves } = this.context;
     const world = saves.load(slot);
 
     if (isDefined(world)) {
-      const campaign = CampaignControl.resume(world, sounds, saves);
+      const campaign = CampaignControl.resume(world, sounds, sprites, saves);
 
       this.controls.titleScreen.hide();
       this.mountCampaign(campaign);
     }
 
     return isDefined(world);
+  }
+
+  private resumeCampaign(): void {
+    const { world, sounds, sprites, saves } = this.context;
+
+    if (isDefined(world)) {
+      this.mountCampaign(CampaignControl.resume(world, sounds, sprites, saves));
+    }
   }
 
   private mountCampaign(campaign: CampaignControl): void {
@@ -66,7 +80,6 @@ export class AppControl extends Control<AppView, AppControls> {
     this.campaign?.unmount();
     this.campaign = undefined;
     this.view.clearStage();
-    this.context.sounds.playMusic('title');
     this.controls.titleScreen.show();
   }
 }

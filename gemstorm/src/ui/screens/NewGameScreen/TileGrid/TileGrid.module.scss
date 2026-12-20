@@ -3,7 +3,7 @@
 
 .root {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: new-game-screen.$space;
   margin: 0;
   padding: 0;
@@ -12,6 +12,7 @@
 
 $emblem-size: 8rem;
 $portrait-size: 8.5rem;
+$label-size: 1.6rem;
 
 .tile {
   @include new-game-screen.choice;
@@ -47,9 +48,9 @@ $portrait-size: 8.5rem;
   @include kit.display-type;
 
   color: var(--gold-text);
-  font-size: 1.6rem;
+  font-size: $label-size;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--leading-snug);
   text-align: center;
   text-box: trim-both cap alphabetic;
 }

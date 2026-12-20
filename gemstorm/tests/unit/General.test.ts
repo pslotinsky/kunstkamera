@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Artifact } from '@/core/domain/Artifact';
 import { CalendarDate } from '@/core/domain/CalendarDate';
 
 import { makeGeneral } from './factories';
@@ -57,5 +58,20 @@ describe('General', () => {
     expect(general.getDeathRisk(NOW)).toBe(0);
     expect(general.getDeathRisk(new CalendarDate(1201, 1))).toBe(0.75);
     expect(general.getDeathRisk(new CalendarDate(1227, 1))).toBe(1);
+  });
+  it('foresees a stat with an artifact, capped as receiving it would be', () => {
+    const general = makeGeneral({ war: 185 });
+    const artifact = new Artifact({
+      name: 'Cinderbrand',
+      characteristic: 'war',
+      bonus: 30,
+    });
+
+    expect(general.getStatWith(artifact)).toBe(200);
+    expect(general.stats.war).toBe(185);
+
+    general.receive(artifact);
+
+    expect(general.stats.war).toBe(200);
   });
 });

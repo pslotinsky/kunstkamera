@@ -8,27 +8,23 @@
   @include kit.dialog(30rem);
 
   margin: 0;
-  padding: 2rem 2.5rem 2.25rem;
-  font-size: 1.5rem;
-  line-height: 1.45;
+  font-size: var(--type-body);
+  line-height: var(--leading-text);
 
   &::backdrop {
-    background: #020b1b99;
+    background: var(--scrim);
   }
 }
 
 .heading {
-  @include kit.display-type;
+  @include kit.dialog-title;
 
-  margin: 0 0 1.5rem;
-  color: var(--gold-text);
-  font-size: 2.5rem;
-  text-align: center;
+  margin: 0 0 var(--space-group);
 }
 
 .choices {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.6rem;
 }
 
 .choice {
@@ -38,27 +34,15 @@
 }
 
 .warning {
-  margin: 0 0 1.5rem;
-  text-align: center;
+  margin: 0;
 }
 
-.reason {
-  margin: -0.4rem 0 0;
-  font-size: 1.2rem;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1rem;
+.footer {
+  @include kit.dialog-footer;
 }
 
 .action {
-  @include kit.framed-button;
-
-  flex: 1;
-  min-height: 4.25rem;
+  @include kit.dialog-action;
 }
 
 .hidden {
@@ -75,7 +59,7 @@
   margin: 0;
   padding: 0.7rem 1.6rem;
   color: var(--gold-text);
-  font-size: 1.5rem;
+  font-size: var(--type-body);
   white-space: nowrap;
   pointer-events: none;
   background: var(--surface-800);

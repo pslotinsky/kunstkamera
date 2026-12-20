@@ -22,6 +22,17 @@ function createFixture(options: { readonly gold?: number } = {}) {
 }
 
 describe('RecruitCommand', () => {
+  it('offers as many troops as the gold pays for and the barracks hold', () => {
+    const { province, command } = createFixture({ gold: 999 });
+
+    expect(createFixture({ gold: 31 }).command.maximum).toBe(15);
+    expect(command.maximum).toBe(499);
+
+    province.addResources({ troops: 900 });
+
+    expect(command.maximum).toBe(49);
+  });
+
   it('spends two gold per troop and records the deed at goodwill -1', () => {
     const { province, command } = createFixture();
 

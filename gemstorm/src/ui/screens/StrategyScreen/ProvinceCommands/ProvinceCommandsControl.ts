@@ -54,16 +54,8 @@ export class ProvinceCommandsControl extends Control<ProvinceCommandsView> {
     this.view.hide();
   }
 
-  public get saveBlockReason(): string | undefined {
-    let reason: string | undefined;
-
-    if (this.pending) {
-      reason = 'Finish or close the current order before saving.';
-    } else if (this.isFinishingTurn) {
-      reason = 'Wait for the current order to finish before saving.';
-    }
-
-    return reason;
+  public get isSaveBlocked(): boolean {
+    return this.pending !== null || this.isFinishingTurn;
   }
 
   public pickTarget(province: Province): void {

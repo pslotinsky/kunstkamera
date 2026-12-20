@@ -12,6 +12,11 @@ type RansomDemand = {
   readonly currency: RansomCurrency;
 };
 
+type RansomWaiver = {
+  readonly kind: 'waive';
+  readonly captive: Captive;
+};
+
 type RansomAnswer = {
   readonly kind: 'answer';
   readonly captive: Captive;
@@ -22,7 +27,7 @@ export class RansomCommand extends WorldCommand {
   public outcome: 'paid' | 'declined' | undefined;
 
   private readonly captivity: Captivity;
-  private action: RansomDemand | RansomAnswer | undefined;
+  private action: RansomDemand | RansomWaiver | RansomAnswer | undefined;
 
   public constructor(context: WorldCommandContext) {
     super('Ransom', context);
@@ -31,6 +36,11 @@ export class RansomCommand extends WorldCommand {
 
   public demand(captive: Captive, currency: RansomCurrency): void {
     this.action = { kind: 'demand', captive, currency };
+    this.outcome = undefined;
+  }
+
+  public waive(captive: Captive): void {
+    this.action = { kind: 'waive', captive };
     this.outcome = undefined;
   }
 
@@ -61,6 +71,8 @@ export class RansomCommand extends WorldCommand {
     if (isDefined(action) && this.context.world.hasCaptive(action.captive)) {
       if (action.kind === 'demand') {
         this.makeDemand(action.captive, action.currency);
+      } else if (action.kind === 'waive') {
+        this.waiveRansom(action.captive);
       } else {
         this.settle(action.captive, action.accepted);
       }
@@ -80,6 +92,12 @@ export class RansomCommand extends WorldCommand {
 
         this.settle(captive, accepted);
       }
+    }
+  }
+
+  private waiveRansom(captive: Captive): void {
+    if (captive.canDemandRansom) {
+      captive.closeRansom();
     }
   }
 

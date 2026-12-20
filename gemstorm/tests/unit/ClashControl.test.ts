@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleSide } from '@/core/domain/BattleSide';
 import { BattleUnit } from '@/core/domain/BattleUnit';
@@ -9,9 +9,17 @@ import { Facing } from '@/core/domain/Facing';
 import { FifthUnit } from '@/core/domain/FifthUnit';
 import { StandardUnit } from '@/core/domain/StandardUnit';
 import type { Unit } from '@/core/domain/Unit';
+import {
+  AttackSheet,
+  type AttackSheetParams,
+} from '@/ui/common/AttackScene/sprites/AttackSheet';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
-import styles from '@/ui/screens/BattleScreen/Clash/Clash.module.scss';
 import { ClashControl } from '@/ui/screens/BattleScreen/Clash/ClashControl';
+import { ClashMuster } from '@/ui/screens/BattleScreen/Clash/ClashMuster';
+
+import { ReadySprites } from './factories';
+
+const knights = StandardUnit.ofName('Knights')!;
 
 function muster(unit: Unit, strength: number, side: BattleSide) {
   return new BattleUnit({
@@ -25,48 +33,63 @@ function muster(unit: Unit, strength: number, side: BattleSide) {
   });
 }
 
-function play(striker: BattleUnit, target: BattleUnit) {
-  const container = document.createElement('div');
-  const control = new ClashControl({ sounds: new SoundBoard() });
-
-  control.mount(container);
-  control.play(
-    new Clash({ striker, target, approach: 'front', losses: 0, backlash: 0 }),
-    () => {},
-  );
-
-  const figures = (corner: string) =>
-    container.querySelectorAll(`[data-rank="${corner}"] .${styles.figure}`)
-      .length;
-
-  return { striker: figures('striker'), target: figures('target') };
+function clashOf(striker: BattleUnit, target: BattleUnit, losses = 0) {
+  return new Clash({ striker, target, approach: 'front', losses, backlash: 0 });
 }
 
-describe('ClashControl', () => {
-  const knights = StandardUnit.ofName('Knights')!;
+function knightsClash() {
+  return clashOf(
+    muster(knights, 48, BattleSide.attacker),
+    muster(knights, 48, BattleSide.defender),
+  );
+}
 
+function spellSheet(): AttackSheet {
+  const params: AttackSheetParams = {
+    unit: 'knights',
+    atlas: 'units/knights.webp',
+    durationMs: 1275,
+    events: [
+      { name: 'cast', timeMs: 428 },
+      { name: 'hit', timeMs: 737 },
+    ],
+    front: 40,
+    layers: [{ anchor: 'striker' }, { anchor: 'target', atlas: 'x.webp' }],
+    frames: [{ ms: 1275, cells: [null, null] }],
+  };
+
+  return new AttackSheet(params, new Image(), new Image());
+}
+
+function mountClash(sprites = new ReadySprites()) {
+  const sounds = new SoundBoard();
+  const control = new ClashControl({ sounds, sprites });
+
+  control.mount(document.createElement('div'));
+
+  return {
+    control,
+    strike: vi.spyOn(sounds, 'playStrike'),
+    blow: vi.spyOn(sounds, 'playBlow'),
+  };
+}
+
+describe('ClashMuster', () => {
   it('never draws more figures than the unit has troops', () => {
-    expect(
-      play(
+    const counted = new ClashMuster(
+      clashOf(
         muster(knights, 5, BattleSide.attacker),
         muster(knights, 1, BattleSide.defender),
       ),
-    ).toEqual({
-      striker: 5,
-      target: 1,
-    });
+    );
+
+    expect([counted.strikers, counted.targets]).toEqual([5, 1]);
   });
 
   it('draws a full block for a body of troops that can fill one', () => {
-    expect(
-      play(
-        muster(knights, 48, BattleSide.attacker),
-        muster(knights, 48, BattleSide.defender),
-      ),
-    ).toEqual({
-      striker: 12,
-      target: 12,
-    });
+    const counted = new ClashMuster(knightsClash());
+
+    expect([counted.strikers, counted.targets]).toEqual([12, 12]);
   });
 
   it('draws a Guardian alone however strong it is', () => {
@@ -76,85 +99,110 @@ describe('ClashControl', () => {
       defense: 28,
       move: 3,
       range: 'circular',
-      description: 'the guardian of the Alderwyn gem',
       strength: 150,
     });
-
-    expect(
-      play(
+    const counted = new ClashMuster(
+      clashOf(
         muster(knights, 48, BattleSide.attacker),
         muster(voltryn, 150, BattleSide.defender),
       ),
-    ).toEqual({
-      striker: 12,
-      target: 1,
-    });
+    );
+
+    expect([counted.strikers, counted.targets]).toEqual([12, 1]);
   });
 
-  it('shows a new clash with no leftover animation', () => {
+  it('fells the figures the losses take from the block', () => {
+    const target = muster(knights, 48, BattleSide.defender);
+
+    target.strength = 24;
+
+    const clash = clashOf(muster(knights, 48, BattleSide.attacker), target, 24);
+    const counted = new ClashMuster(clash);
+
+    expect([counted.targets, counted.targetLosses]).toEqual([12, 6]);
+  });
+});
+
+describe('ClashControl', () => {
+  beforeEach(() => {
     vi.useFakeTimers();
+  });
 
-    const container = document.createElement('div');
-    const control = new ClashControl({ sounds: new SoundBoard() });
-    const freshClash = () =>
-      new Clash({
-        striker: muster(knights, 48, BattleSide.attacker),
-        target: muster(knights, 48, BattleSide.defender),
-        approach: 'front',
-        losses: 0,
-        backlash: 0,
-      });
-
-    control.mount(container);
-    control.play(freshClash(), () => {});
-    vi.advanceTimersByTime(800);
-
-    const striker = container.querySelector('[data-rank="striker"]')!;
-    const target = container.querySelector('[data-rank="target"]')!;
-
-    expect(striker.classList.contains(styles.striking!)).toBe(true);
-    expect(target.classList.contains(styles.struck!)).toBe(true);
-
-    control.stop();
-    control.play(freshClash(), () => {});
-
-    expect(striker.classList.contains(styles.striking!)).toBe(false);
-    expect(target.classList.contains(styles.struck!)).toBe(false);
-
+  afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('sounds the strike and the blow at the clash beats', () => {
-    vi.useFakeTimers();
+  it('keeps the plain beats when a unit has no attack sheet', () => {
+    const { control, strike, blow } = mountClash();
+    const done = vi.fn();
 
-    const sounds = new SoundBoard();
-    const strike = vi.spyOn(sounds, 'playStrike');
-    const blow = vi.spyOn(sounds, 'playBlow');
-    const container = document.createElement('div');
-    const control = new ClashControl({ sounds });
+    control.play(knightsClash(), done);
 
-    control.mount(container);
-    control.play(
-      new Clash({
-        striker: muster(knights, 48, BattleSide.attacker),
-        target: muster(knights, 48, BattleSide.defender),
-        approach: 'front',
-        losses: 0,
-        backlash: 0,
-      }),
-      () => {},
-    );
-
-    vi.advanceTimersByTime(800);
+    vi.advanceTimersByTime(1159);
     expect(strike).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(360);
-    expect(strike).toHaveBeenCalledExactlyOnceWith('short');
+    vi.advanceTimersByTime(1);
+    expect(strike).toHaveBeenCalledExactlyOnceWith('melee');
     expect(blow).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(540);
     expect(blow).toHaveBeenCalledOnce();
 
-    vi.useRealTimers();
+    vi.advanceTimersByTime(1600);
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  it('times the strike and the blow from the attack sheet', () => {
+    const sprites = new ReadySprites();
+
+    vi.spyOn(sprites, 'sheetOf').mockReturnValue(spellSheet());
+
+    const { control, strike, blow } = mountClash(sprites);
+    const done = vi.fn();
+
+    control.play(knightsClash(), done);
+
+    vi.advanceTimersByTime(800 + 428);
+    expect(strike).toHaveBeenCalledExactlyOnceWith('magic');
+    expect(blow).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(737 - 428);
+    expect(blow).toHaveBeenCalledOnce();
+    expect(done).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1600);
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  it('never lands a clash that was stopped', () => {
+    const { control, blow } = mountClash();
+    const done = vi.fn();
+
+    control.play(knightsClash(), done);
+    vi.advanceTimersByTime(800);
+    control.stop();
+    vi.advanceTimersByTime(5000);
+
+    expect(blow).not.toHaveBeenCalled();
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('waits for the attack sheets before it starts', () => {
+    const sprites = new ReadySprites();
+    let release = () => {};
+
+    vi.spyOn(sprites, 'whenReady').mockImplementation((_units, then) => {
+      release = then;
+    });
+
+    const { control, strike } = mountClash(sprites);
+
+    control.play(knightsClash(), () => {});
+    vi.advanceTimersByTime(5000);
+    expect(strike).not.toHaveBeenCalled();
+
+    release();
+    vi.advanceTimersByTime(1160);
+    expect(strike).toHaveBeenCalledOnce();
   });
 });

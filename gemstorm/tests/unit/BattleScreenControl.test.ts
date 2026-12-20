@@ -20,6 +20,7 @@ import {
   makeProvince,
   makeBattle as makeShared,
   makeWorld,
+  ReadySprites,
 } from './factories';
 
 const SKYREACH = 22;
@@ -63,6 +64,7 @@ function mountScreen() {
     world,
     events,
     sounds: new SoundBoard(),
+    sprites: new ReadySprites(),
   });
   const container = document.createElement('div');
 
@@ -590,7 +592,7 @@ describe('BattleScreenControl', () => {
 
     expect(battle.turn).toBe(BattleSide.defender);
     expect(root.querySelector('[data-prompt]')!.textContent).toBe(
-      'Choose a unit to order.',
+      'Choose a unit to order',
     );
 
     orderButton(root, 'done').click();

@@ -6,7 +6,11 @@ import type { World } from '@/core/domain/World';
 import type { ChildrenViews } from '@/lib/Control';
 import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
 import type { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
+import type { FaceOffControl } from '@/ui/common/FaceOff/FaceOffControl';
+import type { FifthUnitPickerControl } from '@/ui/common/FifthUnitPicker/FifthUnitPickerControl';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AnswerChosenEvent } from './AnswerChosenEvent';
 import { RefugeCancelledEvent } from './RefugeCancelledEvent';
@@ -14,11 +18,9 @@ import { RefugeConfirmedEvent } from './RefugeConfirmedEvent';
 
 import styles from './DefenseDialog.module.scss';
 
-const ANSWERS: readonly { answer: DefenderAnswer; label: string }[] = [
-  { answer: 'fight', label: 'Fight' },
-  { answer: 'retreat', label: 'Retreat' },
-  { answer: 'surrender', label: 'Surrender' },
-];
+export const DEFENSE_HEADING_ID = 'defense-heading';
+
+const ANSWERS: readonly DefenderAnswer[] = ['fight', 'retreat', 'surrender'];
 
 export interface DefenseDialogContext {
   readonly world: World;
@@ -26,7 +28,8 @@ export interface DefenseDialogContext {
 }
 
 export type DefenseDialogControls = {
-  readonly unit: DropdownControl;
+  readonly faceOff: FaceOffControl;
+  readonly unit: FifthUnitPickerControl;
   readonly refuge: DropdownControl;
 };
 
@@ -39,26 +42,27 @@ export class DefenseDialogView extends View<
   protected readonly rootClass = styles.root!;
 
   public get template(): TemplateResult {
+    const messages = localization.text.reports.defense;
+
     return html`
-      <section class="${styles.root} ${styles.hidden}" data-overlay>
-        <h2 class=${styles.title} data-title></h2>
-        <p class=${styles.line} data-attacker></p>
-        <p class=${styles.line} data-garrison></p>
+      <section class="${styles.root} ${styles.hidden}" data-overlay
+        role="dialog" aria-modal="true" aria-labelledby=${DEFENSE_HEADING_ID}>
+        ${this.views.faceOff.template}
         <div class=${styles.part} data-answering>
-          <label class=${styles.field}>
-            <span class=${styles.label}>Fifth Unit</span>
-            <span class=${styles.picker}>${this.views.unit.template}</span>
-          </label>
+          <div class=${styles.unitChoice} data-unit-choice>
+            <p class=${styles.unitPrompt}>${messages.unitPrompt}</p>
+            ${this.views.unit.template}
+          </div>
           <div class=${styles.answers}>
             ${ANSWERS.map(
-              ({ answer, label }) => html`
+              (answer) => html`
                 <button
                   class=${styles.answer}
                   type="button"
                   data-answer=${answer}
                   @click=${() => this.publish(new AnswerChosenEvent(answer))}
                 >
-                  ${label}
+                  ${messages[answer]}
                 </button>
               `,
             )}
@@ -66,7 +70,7 @@ export class DefenseDialogView extends View<
         </div>
         <div class="${styles.part} ${styles.hidden}" data-fleeing>
           <label class=${styles.field}>
-            <span class=${styles.label}>Flee to</span>
+            <span class=${styles.label}>${messages.fleeTo}</span>
             <span class=${styles.picker}>${this.views.refuge.template}</span>
           </label>
           <div class=${styles.answers}>
@@ -76,7 +80,7 @@ export class DefenseDialogView extends View<
               data-back
               @click=${() => this.publish(new RefugeCancelledEvent())}
             >
-              Back
+              ${localization.text.common.back}
             </button>
             <button
               class=${styles.answer}
@@ -84,7 +88,7 @@ export class DefenseDialogView extends View<
               data-flee
               @click=${() => this.publish(new RefugeConfirmedEvent())}
             >
-              Flee
+              ${messages.flee}
             </button>
           </div>
         </div>
@@ -93,26 +97,32 @@ export class DefenseDialogView extends View<
   }
 
   public askForAnswer(invasion: Invasion): void {
-    const { attacker, source, target } = invasion;
-    const { troops, food } = target.resources;
-    const house = source.family?.name ?? '';
-
-    this.title.textContent = `${target.name} is attacked`;
-    this.attacker.textContent = `${attacker.commander.name} of ${house} marches from ${source.name} with ${attacker.troops} troops.`;
-    this.garrison.textContent = `${target.name}: ${troops} troops, ${food} food.`;
-
     for (const button of this.answerButtons) {
       const answer = button.dataset.answer as DefenderAnswer;
 
-      button.disabled = !invasion.answers.includes(answer);
+      button.hidden = !invasion.answers.includes(answer);
     }
 
     this.showPart('answering');
     this.element.classList.remove(styles.hidden!);
+    this.answerButtons.find((button) => !button.hidden)?.focus();
+  }
+
+  public showUnitChoice(visible: boolean): void {
+    this.unitChoice.classList.toggle(styles.hidden!, !visible);
   }
 
   public askForRefuge(): void {
     this.showPart('fleeing');
+    this.fleeing.querySelector<HTMLButtonElement>('[data-back]')!.focus();
+  }
+
+  protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => this.isAskingForRefuge,
+      close: () => this.publish(new RefugeCancelledEvent()),
+      signal: this.lifetime.signal,
+    });
   }
 
   public hide(): void {
@@ -124,16 +134,15 @@ export class DefenseDialogView extends View<
     this.fleeing.classList.toggle(styles.hidden!, part !== 'fleeing');
   }
 
-  private get title(): HTMLElement {
-    return this.element.querySelector<HTMLElement>('[data-title]')!;
+  private get isAskingForRefuge(): boolean {
+    return (
+      !this.element.classList.contains(styles.hidden!) &&
+      !this.fleeing.classList.contains(styles.hidden!)
+    );
   }
 
-  private get attacker(): HTMLElement {
-    return this.element.querySelector<HTMLElement>('[data-attacker]')!;
-  }
-
-  private get garrison(): HTMLElement {
-    return this.element.querySelector<HTMLElement>('[data-garrison]')!;
+  private get unitChoice(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-unit-choice]')!;
   }
 
   private get answering(): HTMLElement {

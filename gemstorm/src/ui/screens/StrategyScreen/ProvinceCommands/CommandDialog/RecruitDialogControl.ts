@@ -1,16 +1,18 @@
 import { RecruitCommand } from '@/core/commands/province/RecruitCommand';
+import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
+import { localization } from '@/ui/common/i18n/i18n';
+import { LedgerControl } from '@/ui/common/Ledger/LedgerControl';
+import type { LedgerRow } from '@/ui/common/Ledger/LedgerView';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
 import { RecruitDialogView } from './RecruitDialogView';
 
-const TROOP_CEILING = 999;
-
 export class RecruitDialogControl extends CommandDialogControl<
   RecruitDialogView,
   RecruitCommand,
-  { troops: AmountFieldControl }
+  { troops: AmountFieldControl; ledger: LedgerControl }
 > {
   private readonly world: World;
 
@@ -18,15 +20,18 @@ export class RecruitDialogControl extends CommandDialogControl<
     super(
       RecruitDialogView,
       { name },
-      { troops: new AmountFieldControl({ name: 'troops' }) },
+      {
+        troops: new AmountFieldControl({ name: 'troops' }),
+        ledger: new LedgerControl({ name: 'outcome' }),
+      },
     );
     this.world = world;
   }
 
   public override open(command: RecruitCommand): void {
     this.controls.troops.reset();
-    this.update();
     super.open(command);
+    this.update();
   }
 
   protected override onMount(): void {
@@ -38,27 +43,47 @@ export class RecruitDialogControl extends CommandDialogControl<
   }
 
   private update(): void {
-    const max = this.getTroopsMax();
+    const max = this.command?.maximum ?? 0;
 
     this.controls.troops.setMax(max);
     this.view.setRange(max);
     this.view.enableConfirm(this.controls.troops.value > 0);
+    this.showOutcome();
   }
 
-  private getTroopsMax(): number {
+  private showOutcome(): void {
     const province = this.world.turnQueue.current;
+    const recruits = this.controls.troops.value;
 
-    let max = 0;
+    const rows = province ? this.describeOutcome(province, recruits) : [];
 
-    if (province) {
-      const affordable = Math.floor(
-        province.resources.gold / RecruitCommand.GOLD_PER_TROOP,
-      );
-      const headroom = TROOP_CEILING - province.resources.troops;
-
-      max = Math.min(affordable, headroom);
+    if (recruits > 0) {
+      this.controls.ledger.show(rows);
+    } else {
+      this.controls.ledger.showPending(rows);
     }
+  }
 
-    return max;
+  private describeOutcome(
+    province: Province,
+    recruits: number,
+  ): readonly LedgerRow[] {
+    const labels = localization.text.commands.ledger;
+    const { gold, troops } = province.resources;
+
+    return [
+      {
+        label: labels.cost,
+        icon: 'gold',
+        values: [
+          { amount: RecruitCommand.costOf(recruits), note: labels.of(gold) },
+        ],
+      },
+      {
+        label: labels.troops,
+        icon: 'troops',
+        values: [{ amount: troops, after: troops + recruits }],
+      },
+    ];
   }
 }

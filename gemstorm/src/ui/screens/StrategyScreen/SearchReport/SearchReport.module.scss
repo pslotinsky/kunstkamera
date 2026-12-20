@@ -1,38 +1,58 @@
 @use "@/ui/common/kit";
 
 .root {
-  @include kit.dialog(26rem);
+  @include kit.dialog(34rem);
 
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.header {
+.notice {
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  gap: 0.85rem;
+  align-items: center;
 }
 
-.title {
+.crest {
+  flex: 0 0 auto;
+  width: 52px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 0.15rem 0.2rem rgb(0 0 0 / 60%));
+}
+
+.crest[hidden] {
+  display: none;
+}
+
+.eyebrow {
+  margin: 0 0 0.15rem;
+  font-size: var(--type-caption);
+  color: var(--ink-muted);
+
+  @include kit.engraved;
+}
+
+.text {
   margin: 0;
-  font-size: 0.95em;
-  font-weight: 600;
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: var(--leading-text);
+}
+
+.footer {
+  @include kit.dialog-footer;
+
+  margin-top: 0.25rem;
 }
 
 .close {
-  margin-left: auto;
-  padding: 0.25rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
+  @include kit.dialog-action;
 }
 
-.close:hover {
-  border-color: var(--edge-bright);
+.body[hidden] {
+  display: none;
 }
 
 .body {
@@ -58,7 +78,7 @@
   width: 44px;
   aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 3px;
+  border-radius: 4px;
   image-rendering: pixelated;
 }
 
@@ -77,11 +97,7 @@
   width: 14px;
   height: 14px;
   object-fit: contain;
-}
-
-.empty {
-  margin: 0;
-  opacity: 0.7;
+  image-rendering: pixelated;
 }
 
 .hidden {

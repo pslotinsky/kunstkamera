@@ -51,8 +51,20 @@ export class InvasionReport {
     return this.answer === 'retreat' || this.outcome?.reason === 'retreat';
   }
 
+  public get isSurrender(): boolean {
+    return this.answer === 'surrender';
+  }
+
   public get isTaken(): boolean {
     return this.outcome?.isWonBy(BattleSide.attacker) ?? true;
+  }
+
+  public get attackerSurvivors(): number {
+    return this.outcome?.attackerSurvivors ?? this.attacker.committedTroops;
+  }
+
+  public get defenderSurvivors(): number {
+    return this.outcome?.defenderSurvivors ?? this.defender.committedTroops;
   }
 
   public get defenderRetreatDestination(): Province | undefined {

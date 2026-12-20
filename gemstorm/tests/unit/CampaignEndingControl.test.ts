@@ -9,6 +9,7 @@ import { CampaignEndedEvent } from '@/core/events/CampaignEndedEvent';
 import { WarReportedEvent } from '@/core/events/WarReportedEvent';
 import { TurnHold } from '@/core/TurnHold';
 import { WorldFactory } from '@/core/WorldFactory';
+import { localization } from '@/ui/common/i18n/i18n';
 import { SoundBoard } from '@/ui/common/sound/SoundBoard';
 import { AnnouncementsControl } from '@/ui/screens/StrategyScreen/Announcements/AnnouncementsControl';
 import { BattleReportClosedEvent } from '@/ui/screens/StrategyScreen/BattleReport/BattleReportClosedEvent';
@@ -295,7 +296,9 @@ describe('Campaign ending presentation', () => {
       await Promise.resolve();
 
       expect(fixture.farewell()).toBe(
-        speaks ? `“${fixture.advisor.farewell}”` : undefined,
+        speaks
+          ? `“${localization.advisor(fixture.advisor.name)?.farewell}”`
+          : undefined,
       );
     },
   );

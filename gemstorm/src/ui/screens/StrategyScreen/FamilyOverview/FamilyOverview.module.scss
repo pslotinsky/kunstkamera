@@ -16,20 +16,9 @@
 }
 
 .crest {
-  margin: 0 1rem 0 0.25rem;
-  color: var(--gold-text);
-  font-size: 1.6em;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
+  @include kit.dialog-title;
 
-.crest::after {
-  margin-left: 0.6rem;
-  color: var(--trim);
-  font-size: 0.8em;
-  vertical-align: middle;
-  content: "◇";
+  margin: 0 1rem 0 0.25rem;
 }
 
 .tabs {
@@ -38,18 +27,9 @@
 }
 
 .tab {
-  padding: 0.4rem 1.6rem;
-  font: inherit;
-  font-size: 1.1em;
-  color: var(--ink-cool);
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
+  @include kit.quiet-button;
 
-.tab:hover {
-  border-color: var(--edge-bright);
+  color: var(--ink-cool);
 }
 
 .active {
@@ -58,19 +38,9 @@
 }
 
 .close {
-  margin-left: auto;
-  padding: 0.4rem 1.4rem;
-  font: inherit;
-  font-size: 1.1em;
-  color: var(--gold-text);
-  background: var(--button);
-  border: 1px solid var(--trim);
-  border-radius: 4px;
-  cursor: pointer;
-}
+  @include kit.quiet-button;
 
-.close:hover {
-  border-color: var(--edge-bright);
+  margin-left: auto;
 }
 
 .body {
@@ -82,7 +52,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 1.05em;
+  font-size: var(--type-body);
   border: none;
 }
 
@@ -91,20 +61,20 @@
   top: 0;
   padding: 0.7rem 0.8rem;
   text-align: left;
-  font-size: 0.85em;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  @include kit.label;
+
+  font-size: var(--type-label);
   font-weight: 600;
   background: var(--surface-900);
   border-bottom: 1px solid var(--trim-dim);
-  color: #d8c7b4;
+  color: var(--heading);
 }
 
 .table td {
   padding: 0.55rem 0.8rem;
   vertical-align: middle;
   border-top: 1px solid var(--edge);
-  color: #fffbe6;
+  color: var(--ink);
 }
 
 .table tbody tr:hover {
@@ -122,30 +92,30 @@
   width: 52px;
   aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .identity {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  line-height: var(--leading-snug);
 }
 
 .title {
-  font-size: 0.8em;
+  @include kit.label;
+
+  font-size: var(--type-label);
   color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .name {
-  font-size: 1.15em;
+  font-size: var(--type-heading);
   font-weight: 600;
 }
 
 .age {
-  font-size: 0.9em;
-  color: #9da8ba;
+  font-size: var(--type-label);
+  color: var(--ink-muted);
 }
 
 .unitPortrait {
@@ -153,13 +123,13 @@
   width: 60px;
   aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 3px;
+  border-radius: 4px;
   image-rendering: pixelated;
 }
 
 .empty {
   margin: 0;
-  opacity: 0.6;
+  color: var(--ink-muted);
 }
 
 .hidden {

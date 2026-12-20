@@ -1,6 +1,7 @@
 import type { World } from '@/core/domain/World';
 import type { ChildrenViews } from '@/lib/Control';
 import type { EventBus } from '@/lib/EventBus';
+import type { AttackSprites } from '@/ui/common/AttackScene/sprites/AttackSprites';
 import type { DropdownControl } from '@/ui/common/Dropdown/DropdownControl';
 import type { SoundBoard } from '@/ui/common/sound/SoundBoard';
 
@@ -12,6 +13,7 @@ export interface BattleScreenContext {
   readonly world: World;
   readonly events: EventBus;
   readonly sounds: SoundBoard;
+  readonly sprites: AttackSprites;
 }
 
 export type BattleScreenControls = {

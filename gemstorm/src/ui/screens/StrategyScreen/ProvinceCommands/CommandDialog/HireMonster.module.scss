@@ -8,109 +8,106 @@
   gap: 0.75rem;
 }
 
-.header {
+.title {
+  @include kit.dialog-title;
+
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: calc(var(--space-group) - 0.75rem);
 }
 
-.title {
-  margin: 0;
+.footer {
+  @include kit.dialog-footer;
+
+  margin-top: 0;
 }
 
-.close {
-  margin-left: auto;
-  padding: 0.25rem 0.75rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
+.count {
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: var(--type-label);
+  font-weight: 400;
 }
 
-.close:hover {
-  border-color: var(--edge-bright);
-}
+.groupLabel {
+  @include kit.small-caps;
 
-.modes {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.mode {
-  padding: 0.3rem 1rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.mode:hover {
-  border-color: var(--edge-bright);
+  margin: 0 0 0.35rem;
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
 }
 
 .units {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  border-bottom: 1px solid var(--edge);
-  padding-bottom: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
 }
 
 .unit {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.6rem;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.6rem;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
   font: inherit;
-  color: inherit;
+  font-size: var(--type-label);
+  color: var(--ink);
   text-align: left;
   background: var(--button);
   border: 1px solid var(--edge);
-  border-radius: 4px 4px 0 0;
+  border-radius: 4px;
   cursor: pointer;
+
+  &:hover {
+    border-color: var(--edge-bright);
+  }
 }
 
-.unit:hover {
-  border-color: var(--edge-bright);
-}
-
-.selected {
+.selected,
+.selected:hover {
   @include kit.selected;
 }
 
 .thumb {
-  flex: 0 0 auto;
-  width: 32px;
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 3px;
-  image-rendering: pixelated;
+  grid-row: span 2;
+  width: 2.8rem;
+  height: 2.8rem;
+  object-fit: cover;
+  border-radius: 2px;
 }
 
 .unitName {
-  flex: 1 1 auto;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cost {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  opacity: 0.85;
+.cost,
+.here {
+  @include kit.figures;
+
+  color: var(--ink-muted);
+  font-size: var(--type-caption);
 }
 
-.costIcon {
-  width: 14px;
-  height: 14px;
-  object-fit: contain;
+.here {
+  color: var(--gold-text);
+}
+
+.short {
+  color: var(--loss);
 }
 
 .empty {
-  font-size: 0.85em;
-  opacity: 0.6;
+  margin: 0 0 0.6rem;
+  font-size: var(--type-label);
+  color: var(--ink-muted);
 }
 
 .detail {
@@ -124,7 +121,7 @@
   overflow-y: auto;
   background: var(--surface-900);
   border: 1px solid var(--edge);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .detail:empty {
@@ -158,34 +155,45 @@
 }
 
 .kind {
-  font-size: 0.75em;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.6;
+  @include kit.label;
+
+  font-size: var(--type-label);
+  color: var(--ink-muted);
 }
 
 .facts {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.9em;
+  @include kit.figures;
+
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0.15rem 1rem;
+  margin: 0.25rem 0 0;
+  font-size: var(--type-label);
 }
 
-.fact {
+.factLabel {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  color: var(--ink-muted);
+}
+
+.factValue {
+  margin: 0;
 }
 
 .factIcon {
   width: 18px;
   height: 18px;
   object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .description {
   margin: 0.25rem 0 0;
   font-style: italic;
-  opacity: 0.85;
+  color: var(--ink-soft);
 }
 
 .showcase {
@@ -213,10 +221,10 @@
 }
 
 .label {
-  font-size: 0.7em;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.6;
+  @include kit.label;
+
+  font-size: var(--type-label);
+  color: var(--ink-muted);
 }
 
 .previewBox {
@@ -247,22 +255,7 @@
 }
 
 .action {
-  padding: 0.4rem 1.25rem;
-  font: inherit;
-  color: inherit;
-  background: var(--button);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.action:hover:not(:disabled) {
-  border-color: var(--edge-bright);
-}
-
-.action:disabled {
-  opacity: 0.5;
-  cursor: default;
+  @include kit.dialog-action;
 }
 
 .hidden {

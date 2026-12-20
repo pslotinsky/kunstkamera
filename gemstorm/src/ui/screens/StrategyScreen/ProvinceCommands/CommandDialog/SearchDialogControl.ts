@@ -1,6 +1,7 @@
 import type { SearchCommand } from '@/core/commands/province/SearchCommand';
 import type { Province } from '@/core/domain/Province';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogControl } from './CommandDialogControl';
 import { SearchDialogView } from './SearchDialogView';
@@ -22,7 +23,7 @@ export class SearchDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Spy on whose land?';
+    return localization.text.commands.search.where;
   }
 
   public override pickTarget(province: Province): void {

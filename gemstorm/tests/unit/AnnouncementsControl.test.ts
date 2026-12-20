@@ -16,6 +16,7 @@ import { SuccessionReportedEvent } from '@/core/events/SuccessionReportedEvent';
 import { TurnEndedEvent } from '@/core/events/TurnEndedEvent';
 import { UnitDesertedEvent } from '@/core/events/UnitDesertedEvent';
 import { VassalOfferedEvent } from '@/core/events/VassalOfferedEvent';
+import { localization } from '@/ui/common/i18n/i18n';
 import styles from '@/ui/screens/StrategyScreen/Announcements/Announcements.module.scss';
 import { AnnouncementsControl } from '@/ui/screens/StrategyScreen/Announcements/AnnouncementsControl';
 import { CaptiveDialogToggledEvent } from '@/ui/screens/StrategyScreen/CaptiveDialog/CaptiveDialogToggledEvent';
@@ -76,7 +77,7 @@ function setup() {
 
       events.publish(new SuccessionReportedEvent(outcome, 'death'));
     },
-    offers: (name: string) => !!root.querySelector(`[data-value="${name}"]`),
+    offers: (name: string) => !!root.querySelector(`[data-general="${name}"]`),
     desert: (province: Province, name: string) =>
       events.publish(
         new UnitDesertedEvent(province, HiredUnit.ofName(name)!, 'faithless'),
@@ -88,7 +89,7 @@ function setup() {
     continue: () => click('[data-continue]'),
     confirm: () => click('[data-choose]'),
     reject: () => click('[data-decline]'),
-    choose: (name: string) => click(`[data-value="${name}"]`),
+    choose: (name: string) => click(`[data-general="${name}"]`),
     asks: () =>
       !root.querySelector('[data-ask]')!.classList.contains(styles.hidden!),
     offersContinue: () =>
@@ -96,8 +97,13 @@ function setup() {
         .querySelector('[data-continue]')!
         .classList.contains(styles.hidden!),
     shown: () => !root.classList.contains(styles.hidden!),
+    eyebrow: () => root.querySelector('[data-eyebrow]')!.textContent,
     text: () => root.querySelector('[data-text]')!.textContent,
+    change: () =>
+      root.querySelector('[data-change]')!.textContent!.replace(/\s+/g, ''),
     detail: () => root.querySelector('[data-detail]')!.textContent,
+    outcome: () =>
+      root.querySelector('[data-outcome]')!.textContent!.replace(/\s+/g, ' '),
     pending: () => root.querySelector('[data-pending]')!.textContent,
   };
 }
@@ -115,7 +121,7 @@ describe('AnnouncementsControl', () => {
     });
     screen.events.publish(new IncidentReportedEvent(incident));
 
-    expect(screen.text()).toBe('A unicorn empowered Avar.');
+    expect(screen.text()).toBe('A unicorn empowered Avar');
     expect(document.querySelector('[data-detail]')?.textContent).toBe('');
   });
 
@@ -136,7 +142,9 @@ describe('AnnouncementsControl', () => {
       expect(screen.shown()).toBe(false);
       announce(screen.myProvince);
       expect(screen.shown()).toBe(true);
-      expect(screen.text()).toContain(definition.description);
+      expect(screen.text()).toContain(
+        localization.event(definition.id)?.description,
+      );
     },
   );
 
@@ -180,7 +188,17 @@ describe('AnnouncementsControl', () => {
 
     screen.find(screen.myProvince);
 
-    expect(screen.text()).toContain('Cinderbrand');
+    expect(document.querySelector('[data-title]')?.textContent).toBe(
+      'Cinderbrand',
+    );
+    expect(screen.text()?.replace(/\s+/g, ' ').trim()).toBe(
+      'War +30 for whoever carries it',
+    );
+    expect(
+      document
+        .querySelector('[data-general="Rhovan"]')
+        ?.textContent?.replace(/\s+/g, ' '),
+    ).toContain('At court');
     expect(screen.asks()).toBe(true);
     expect(screen.offersContinue()).toBe(false);
 
@@ -212,6 +230,35 @@ describe('AnnouncementsControl', () => {
     expect(screen.myProvince.governor).toBe(nemer);
   });
 
+  it('tells what crowning the selected heir costs the house', () => {
+    const screen = setup();
+    const beran = makeGeneral({
+      name: 'Beran',
+      lineage: 'Alderwyn',
+      war: 60,
+      charisma: 50,
+    });
+    const nemer = makeGeneral({
+      name: 'Nemer',
+      lineage: 'Alderwyn',
+      charisma: 49,
+    });
+
+    screen.mine.enlist(beran);
+    screen.mine.enlist(nemer);
+    screen.mourn();
+
+    expect(screen.outcome()).toBe(
+      'With Beran on the throne, the house keeps Fame 100 and rules from 1: Lorraine',
+    );
+
+    screen.choose('Nemer');
+
+    expect(screen.outcome()).toBe(
+      "With Nemer on the throne, the house's Fame falls to 50, and it rules from 1: Lorraine",
+    );
+  });
+
   it('queues a displaced general’s offer until the prisoner dialog closes', () => {
     const screen = setup();
     const first = makeGeneral({ name: 'Halric', defectionClass: 0 });
@@ -228,12 +275,12 @@ describe('AnnouncementsControl', () => {
     expect(screen.shown()).toBe(false);
     screen.events.publish(new CaptiveDialogToggledEvent(false));
 
-    expect(screen.text()).toBe('Halric offers to join your court.');
+    expect(screen.text()).toBe('Halric offers to join your court');
     const firstRequest = screen.detail();
     screen.reject();
 
     expect(screen.theirs.members).toContain(first);
-    expect(screen.text()).toBe('Marven offers to join your court.');
+    expect(screen.text()).toBe('Marven offers to join your court');
     expect(screen.detail()).not.toBe(firstRequest);
     screen.confirm();
 
@@ -253,8 +300,23 @@ describe('AnnouncementsControl', () => {
       }),
     );
 
+    expect(screen.eyebrow()?.replace(/\s+/g, ' ')).toBe(
+      'Plunder · 1: Lorraine',
+    );
+    expect(screen.text()).toBe('Agents from Fitzroy looted the stores');
+    expect(screen.change()).toBe('\u221240');
+  });
+
+  it('names the house and its ruler when an alliance is offered', () => {
+    const screen = setup();
+
+    screen.events.publish(
+      new AllianceOfferedEvent(screen.theirProvince, screen.theirs),
+    );
+
+    expect(screen.eyebrow()).toBe(`Alliance · ${screen.theirs.name}`);
     expect(screen.text()).toBe(
-      'Agents from Fitzroy plundered Lorraine: 40 gold, 0 food.',
+      `${screen.theirs.ruler.name} proposes an alliance`,
     );
   });
 

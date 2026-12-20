@@ -16,6 +16,7 @@ import { TransportCommand } from '@/core/commands/province/TransportCommand';
 import { ViewCommand } from '@/core/commands/province/ViewCommand';
 import type { WorldCommand } from '@/core/commands/WorldCommand';
 import { Control } from '@/lib/Control';
+import { localization } from '@/ui/common/i18n/i18n';
 import { FamilyOverviewControl } from '@/ui/screens/StrategyScreen/FamilyOverview/FamilyOverviewControl';
 import { AllyDialogControl } from '@/ui/screens/StrategyScreen/ProvinceCommands/CommandDialog/AllyDialogControl';
 import { AttackDialogControl } from '@/ui/screens/StrategyScreen/ProvinceCommands/CommandDialog/AttackDialogControl';
@@ -49,7 +50,7 @@ export class CommandDialogsControl extends Control<
       attackDialog: new AttackDialogControl('attack', world),
       recruitDialog: new RecruitDialogControl('recruit', world),
       moveTroopsDialog: new MoveTroopsDialogControl('move-troops', world),
-      hireMonsterDialog: new HireMonsterDialogControl('hire-monster', world),
+      hireMonsterDialog: new HireMonsterDialogControl('hire-monster'),
       developDialog: new DevelopDialogControl('develop'),
       tradeDialog: new TradeDialogControl('trade', world),
       giveFoodDialog: new GiveFoodDialogControl('give-food'),
@@ -58,13 +59,15 @@ export class CommandDialogsControl extends Control<
       negotiateDialog: new NegotiateDialogControl('negotiate', world),
       sabotageDialog: new InfiltrationDialogControl({
         name: 'sabotage',
-        question: 'Sabotage whose land?',
-        aim: (target) => `Sabotage ${target}`,
+        question: () => localization.text.commands.infiltration.sabotageWhere,
+        aim: (target) =>
+          localization.text.commands.infiltration.sabotageTitle(target),
       }),
       plunderDialog: new InfiltrationDialogControl({
         name: 'plunder',
-        question: 'Plunder whose land?',
-        aim: (target) => `Plunder ${target}`,
+        question: () => localization.text.commands.infiltration.plunderWhere,
+        aim: (target) =>
+          localization.text.commands.infiltration.plunderTitle(target),
       }),
       familyOverview: new FamilyOverviewControl('view', world),
       changeLordDialog: new ChangeLordDialogControl('change-lord', world),

@@ -48,8 +48,8 @@ export class GamePanelControl extends Control<
     this.refreshAdvice();
   }
 
-  public get saveBlockReason(): string | undefined {
-    return this.controls.provinceCommands.saveBlockReason;
+  public get isSaveBlocked(): boolean {
+    return this.controls.provinceCommands.isSaveBlocked;
   }
 
   public showProvinceInfo(province: Province): void {

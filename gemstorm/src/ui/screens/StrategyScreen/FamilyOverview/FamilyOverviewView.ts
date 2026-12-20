@@ -5,9 +5,10 @@ import type { FifthUnit } from '@/core/domain/FifthUnit';
 import type { Gem } from '@/core/domain/Gem';
 import type { General, GeneralRank } from '@/core/domain/General';
 import { HiredUnit } from '@/core/domain/HiredUnit';
-import type { Province, ProvinceStatus } from '@/core/domain/Province';
+import type { Province } from '@/core/domain/Province';
 import { getFifthUnitPortraitUrl } from '@/ui/common/art/getFifthUnitPortraitUrl';
 import { getGeneralPortraitUrl } from '@/ui/common/art/getGeneralPortraitUrl';
+import { localization } from '@/ui/common/i18n/i18n';
 import { CommandDialogView } from '@/ui/screens/StrategyScreen/ProvinceCommands/CommandDialog/CommandDialogView';
 
 import { FamilyOverviewTabSelectedEvent } from './FamilyOverviewTabSelectedEvent';
@@ -30,25 +31,12 @@ export interface FifthUnitRow {
   readonly province: Province | undefined;
 }
 
-const TABS: Tab[] = [
-  { mode: 'general', label: 'General' },
-  { mode: 'land', label: 'Land' },
-  { mode: 'units', label: 'Fifth Units' },
-  { mode: 'gems', label: 'Gems' },
+const TABS: readonly FamilyOverviewMode[] = [
+  'general',
+  'land',
+  'units',
+  'gems',
 ];
-
-interface Tab {
-  readonly mode: FamilyOverviewMode;
-  readonly label: string;
-}
-
-const STATUS_LABELS: Record<ProvinceStatus, string> = {
-  capital: 'Capital',
-  remote: 'Ruled remotely',
-  lorded: 'Lord',
-  entrusted: 'Entrusted',
-  unruled: '—',
-};
 
 export class FamilyOverviewView extends CommandDialogView {
   protected override readonly rootClass = styles.root!;
@@ -59,19 +47,21 @@ export class FamilyOverviewView extends CommandDialogView {
   }
 
   protected renderBody(): TemplateResult {
+    const { tabs } = localization.text.reports.family;
+
     return html`
       <header class=${styles.header}>
         <h2 class=${styles.crest} data-family></h2>
         <div data-tabs>
           <div class=${styles.tabs}>
             ${TABS.map(
-              ({ mode, label }) => html`<button
+              (mode) => html`<button
                 class=${styles.tab}
                 type="button"
                 data-mode=${mode}
                 @click=${() => this.publish(new FamilyOverviewTabSelectedEvent(mode))}
               >
-                ${label}
+                ${tabs[mode]}
               </button>`,
             )}
           </div>
@@ -81,7 +71,7 @@ export class FamilyOverviewView extends CommandDialogView {
           type="button"
           @click=${() => this.cancel()}
         >
-          Close
+          ${localization.text.common.close}
         </button>
       </header>
       <div class=${styles.body} data-body></div>
@@ -90,12 +80,15 @@ export class FamilyOverviewView extends CommandDialogView {
 
   public showFamily(family: Family): void {
     this.tabs.hidden = false;
-    this.familyName.textContent = family.name;
+    this.familyName.textContent = localization.name(family.name);
   }
 
   public showNeutralProvince(province: Province): void {
     this.tabs.hidden = true;
-    this.familyName.textContent = `${province.name} · Neutral`;
+    this.familyName.textContent =
+      localization.text.reports.family.neutralProvince(
+        localization.name(province.name),
+      );
     this.showLand([province]);
   }
 
@@ -106,52 +99,66 @@ export class FamilyOverviewView extends CommandDialogView {
   }
 
   public showGeneral(rows: readonly GeneralRow[]): void {
+    const messages = localization.text.reports.family;
+
     this.body.innerHTML = this.renderTable(
-      ['', 'INT', 'WAR', 'CHA', 'Kin', 'Fame', 'Province'],
+      [
+        '',
+        messages.intelligence,
+        messages.war,
+        messages.charisma,
+        messages.kin,
+        messages.fame,
+        messages.province,
+      ],
       rows.map((row) => [
         this.renderGeneralCard(row),
         String(row.general.stats.intelligence),
         String(row.general.stats.war),
         String(row.general.stats.charisma),
-        row.kin ? 'Yes' : '—',
+        row.kin ? messages.yes : '—',
         row.fame === undefined ? '' : String(row.fame),
-        String(row.province),
+        localization.province(row.province),
       ]),
     );
   }
 
   private renderGeneralCard(row: GeneralRow): string {
     const { general } = row;
+    const messages = localization.text.reports.family;
+    const name = localization.name(general.name);
 
     return `
       <div class="${styles.card}">
-        <img class="${styles.portrait}" src="${getGeneralPortraitUrl(general)}" alt="${general.name}" />
+        <img class="${styles.portrait}" src="${getGeneralPortraitUrl(general)}" alt="${name}" />
         <div class="${styles.identity}">
-          <span class="${styles.title}">${row.rank}</span>
-          <span class="${styles.name}">${general.name}</span>
-          <span class="${styles.age}">Age ${row.age}</span>
+          <span class="${styles.title}">${messages.ranks[row.rank]}</span>
+          <span class="${styles.name}">${name}</span>
+          <span class="${styles.age}">${messages.age(row.age)}</span>
         </div>
       </div>
     `;
   }
 
   public showLand(provinces: readonly Province[]): void {
+    const messages = localization.text.reports.family;
+
     this.body.innerHTML = this.renderTable(
       [
-        'Status',
-        'Province',
-        'Governor',
-        'Gold',
-        'Food',
-        'Troops',
-        'Cultivation',
-        'Protection',
-        'Loyalty',
+        messages.status,
+        messages.province,
+        messages.governor,
+        messages.gold,
+        messages.food,
+        messages.troops,
+        messages.cultivation,
+        messages.protection,
+        messages.loyalty,
       ],
       provinces.map((province) => [
-        province.isEntrusted ? 'Entrusted' : STATUS_LABELS[province.status],
-        String(province),
-        province.governor?.name ?? '—',
+        messages.statuses[province.isEntrusted ? 'entrusted' : province.status],
+        localization.province(province),
+        province.governor ? localization.name(province.governor.name) : '—',
         String(province.resources.gold),
         String(province.resources.food),
         String(province.resources.troops),
@@ -163,48 +170,54 @@ export class FamilyOverviewView extends CommandDialogView {
   }
 
   public showFifthUnits(rows: readonly FifthUnitRow[], own: boolean): void {
+    const messages = localization.text.reports.family;
+
     if (!own) {
-      this.body.innerHTML = `<p class="${styles.empty}">Only a spy can count another house's Fifth Units. Send one with Search.</p>`;
+      this.body.innerHTML = `<p class="${styles.empty}">${messages.foreignUnits}</p>`;
     } else if (rows.length > 0) {
       this.body.innerHTML = this.renderTable(
-        ['', 'Strength', 'Province'],
+        ['', messages.strength, messages.province],
         rows.map((row) => [
           this.renderUnitCard(
             row.unit,
             row.unit instanceof HiredUnit
-              ? row.unit.category
-              : row.unit.description,
+              ? messages.categories[row.unit.category]
+              : localization.description(row.unit.name),
           ),
           String(row.unit.strength),
-          row.province ? String(row.province) : 'House',
+          row.province ? localization.province(row.province) : messages.house,
         ]),
       );
     } else {
-      this.body.innerHTML = `<p class=${styles.empty}>No Fifth Units stationed.</p>`;
+      this.body.innerHTML = `<p class=${styles.empty}>${messages.noUnits}</p>`;
     }
   }
 
   public showGems(gems: readonly Gem[]): void {
+    const messages = localization.text.reports.family;
+
     if (gems.length > 0) {
       this.body.innerHTML = this.renderTable(
-        ['', 'Strength'],
+        ['', messages.strength],
         gems.map((gem) => [
-          this.renderUnitCard(gem.guardian, gem.gemstone),
+          this.renderUnitCard(gem.guardian, localization.name(gem.gemstone)),
           String(gem.guardian.strength),
         ]),
       );
     } else {
-      this.body.innerHTML = `<p class="${styles.empty}">No gems held.</p>`;
+      this.body.innerHTML = `<p class="${styles.empty}">${messages.noGems}</p>`;
     }
   }
 
   private renderUnitCard(unit: FifthUnit, kind: string): string {
+    const name = localization.name(unit.name);
+
     return `
       <div class="${styles.card}">
-        <img class="${styles.unitPortrait}" src="${getFifthUnitPortraitUrl(unit)}" alt="${unit.name}" />
+        <img class="${styles.unitPortrait}" src="${getFifthUnitPortraitUrl(unit)}" alt="${name}" />
         <div class="${styles.identity}">
           <span class="${styles.title}">${kind}</span>
-          <span class="${styles.name}">${unit.name}</span>
+          <span class="${styles.name}">${name}</span>
         </div>
       </div>
     `;

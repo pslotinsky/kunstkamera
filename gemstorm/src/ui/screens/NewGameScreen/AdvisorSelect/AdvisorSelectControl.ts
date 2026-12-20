@@ -3,6 +3,7 @@ import type { Advisor } from '@/core/domain/Advisor';
 import { WorldFactory } from '@/core/WorldFactory';
 import { Control } from '@/lib/Control';
 import { getAdvisorPortraitUrl } from '@/ui/common/art/getAdvisorPortraitUrl';
+import { localization } from '@/ui/common/i18n/i18n';
 import { ScenarioMapControl } from '@/ui/screens/NewGameScreen/ScenarioMap/ScenarioMapControl';
 import { TileSelectedEvent } from '@/ui/screens/NewGameScreen/TileGrid/events/TileSelectedEvent';
 import { TileGridControl } from '@/ui/screens/NewGameScreen/TileGrid/TileGridControl';
@@ -81,7 +82,7 @@ export class AdvisorSelectControl extends Control<
     return {
       key: advisor.name,
       image: getAdvisorPortraitUrl(advisor),
-      label: advisor.name,
+      label: localization.name(advisor.name),
     };
   }
 }

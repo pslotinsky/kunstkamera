@@ -6,6 +6,7 @@ import type { General } from '@/core/domain/General';
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CandidateSelectedEvent } from './CandidateSelectedEvent';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -35,7 +36,7 @@ export class NegotiateDialogControl extends CommandDialogControl<
   }
 
   public override get targetPrompt(): string {
-    return 'Send an envoy where?';
+    return localization.text.commands.negotiate.where;
   }
 
   public override pickTarget(province: Province): void {
@@ -108,6 +109,10 @@ export class NegotiateDialogControl extends CommandDialogControl<
   private describePosting(general: General): string {
     const governed = this.world.getRuledProvince(general);
 
-    return governed ? `lord of ${governed.name}` : 'no province';
+    const text = localization.text.commands.negotiate;
+
+    return governed
+      ? text.lordOf(localization.name(governed.name))
+      : text.noProvince;
   }
 }

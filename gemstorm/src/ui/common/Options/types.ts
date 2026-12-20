@@ -5,6 +5,7 @@ import type { ChannelStripControl } from './ChannelStrip/ChannelStripControl';
 
 export interface OptionsContext {
   readonly sounds: SoundBoard;
+  readonly languageBlocked?: (() => boolean) | undefined;
 }
 
 export type OptionsControls = {

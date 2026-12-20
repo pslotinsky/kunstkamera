@@ -34,6 +34,22 @@ export class HireMonsterCommand extends ProvinceCommand {
     return this.currentProvince?.fifthUnits.hiredUnits ?? [];
   }
 
+  public get stationedCount(): number {
+    return this.currentProvince?.fifthUnits.units.length ?? 0;
+  }
+
+  public get isGarrisonFull(): boolean {
+    const province = this.currentProvince;
+
+    return province !== undefined && !province.fifthUnits.hasRoomForUnit;
+  }
+
+  public canAfford(unit: HiredUnit): boolean {
+    const gold = this.currentProvince?.resources.gold ?? 0;
+
+    return gold >= unit.cost;
+  }
+
   public execute(): void {
     if (this.mode === 'dismiss') {
       this.runDismiss();
@@ -57,7 +73,7 @@ export class HireMonsterCommand extends ProvinceCommand {
       (offered) => offered.name === this.chosen,
     );
 
-    if (province && unit && province.resources.gold >= unit.cost) {
+    if (province && unit && this.canAfford(unit)) {
       province.reduceResources({ gold: unit.cost });
       province.fifthUnits.hireUnit(unit);
       this.complete(province);

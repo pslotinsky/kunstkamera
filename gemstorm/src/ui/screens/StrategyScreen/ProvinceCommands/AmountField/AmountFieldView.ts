@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import { View } from '@/lib/View';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { AmountChangedEvent } from './AmountChangedEvent';
 import { FRACTIONS } from './fractions';
@@ -19,6 +20,8 @@ export class AmountFieldView extends View<AmountFieldContext> {
   }
 
   public get template(): TemplateResult {
+    const labels = localization.text.commands.fractions;
+
     return html`
       <div class=${styles.options} data-amount-field=${this.context.name}>
         ${FRACTIONS.map(
@@ -28,7 +31,7 @@ export class AmountFieldView extends View<AmountFieldContext> {
             data-fraction
             @click=${(event: Event) => this.handleFractionClick(event)}
           >
-            ${fraction.label}
+            ${labels[fraction.key]}
           </button>`,
         )}
         <input

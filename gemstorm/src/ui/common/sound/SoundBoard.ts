@@ -1,12 +1,15 @@
 import type { ZZFX } from 'zzfx';
 
-import type { RangePattern } from '@/core/domain/Unit';
 import { getPublicAssetUrl } from '@/ui/common/art/getPublicAssetUrl';
 
 import { SoundChannel } from './SoundChannel';
 
-const MASTER_LEVEL = 0.4;
-const SFX_LEVEL = 0.35;
+const SCATTER_NOTES = 7;
+const SCATTER_TOP = 1480;
+const SCATTER_STEP = 110;
+const SCATTER_STAGGER = 0.14;
+const MASTER_LEVEL = 1;
+const SFX_LEVEL = 0.14;
 const DEFAULT_ATTACK = 0.005;
 const SILENCE = 0.001;
 
@@ -19,10 +22,15 @@ function prefers(engine: string): boolean {
 
 const PREFERS_ZZFX = prefers('zzfx');
 
-const MUSIC_LEVEL = 0.25;
+const MUSIC_LEVEL = 0.5;
+const MUSIC_VOLUME = 0.6;
 const MUSIC_FADE = 0.6;
+const INTRO_FADE_OUT = 1;
+const INTRO_GAP = 1.5;
+const TITLE_FADE_IN = 1.2;
 
 const MUSIC_TRACKS = {
+  intro: getPublicAssetUrl('music/intro.mp3'),
   title: getPublicAssetUrl('music/title.mp3'),
   map: getPublicAssetUrl('music/strategic-map.mp3'),
   battle: getPublicAssetUrl('music/battle.mp3'),
@@ -30,10 +38,11 @@ const MUSIC_TRACKS = {
 
 export type MusicTrack = keyof typeof MUSIC_TRACKS;
 
-interface MusicPlayer {
+interface MusicDeck {
   readonly element: HTMLAudioElement;
-  readonly gain: GainNode;
-  track?: MusicTrack;
+  readonly fade: GainNode;
+  track?: MusicTrack | undefined;
+  stopping?: ReturnType<typeof setTimeout> | undefined;
 }
 
 function spread(name: string, count: number): readonly string[] {
@@ -62,12 +71,7 @@ const SAMPLE_BANK: Readonly<Record<string, SampleCue>> = {
   glitter: { files: spread('glitter', 2), volume: 0.5 },
 };
 
-const STRIKE_CUES: Readonly<Record<RangePattern, string>> = {
-  short: 'melee',
-  long: 'ranged',
-  circular: 'magic',
-  largest: 'magic',
-};
+export type StrikeSound = 'melee' | 'ranged' | 'magic';
 
 interface ZzfxNote {
   readonly params: readonly number[];
@@ -147,6 +151,7 @@ const ZZFX_ALARM: readonly ZzfxNote[] = [
 interface Output {
   readonly context: AudioContext;
   readonly master: GainNode;
+  readonly music: GainNode;
   readonly sfx: GainNode;
 }
 
@@ -170,18 +175,25 @@ interface NoiseParams extends EnvelopeParams {
 
 export class SoundBoard {
   public readonly master = new SoundChannel(MASTER_LEVEL);
-  public readonly music = new SoundChannel(MUSIC_LEVEL, this.master);
+  public readonly music = new SoundChannel(
+    MUSIC_LEVEL,
+    this.master,
+    MUSIC_VOLUME,
+  );
   public readonly sfx = new SoundChannel(SFX_LEVEL, this.master);
 
   private context?: AudioContext;
   private masterNode?: GainNode;
+  private musicNode?: GainNode;
   private sfxNode?: GainNode;
   private noiseBuffer?: AudioBuffer;
   private zzfx?: typeof ZZFX;
   private samples?: Map<string, AudioBuffer[]>;
   private track?: MusicTrack;
-  private musicPlayer?: MusicPlayer;
-  private switching?: ReturnType<typeof setTimeout> | undefined;
+  private nextTrack?: MusicTrack | undefined;
+  private readonly decks: MusicDeck[] = [];
+  private liveDeck?: MusicDeck;
+  private starting?: ReturnType<typeof setTimeout> | undefined;
 
   public unlock(): void {
     const context = this.ensureContext();
@@ -195,7 +207,9 @@ export class SoundBoard {
     this.startMusic();
   }
 
-  public playMusic(track: MusicTrack): void {
+  public playMusic(track: MusicTrack, then?: MusicTrack): void {
+    this.nextTrack = then;
+
     if (this.track !== track) {
       this.track = track;
       this.startMusic();
@@ -222,11 +236,9 @@ export class SoundBoard {
     }
   }
 
-  public playStrike(range: RangePattern): void {
-    const cue = STRIKE_CUES[range];
-
-    if (this.hasSample(cue)) {
-      this.playSample(cue);
+  public playStrike(sound: StrikeSound): void {
+    if (this.hasSample(sound)) {
+      this.playSample(sound);
     } else if (this.hasSample('strike')) {
       this.playSample('strike');
     } else if (this.zzfx) {
@@ -327,6 +339,83 @@ export class SoundBoard {
       peak: 0.035,
       attack: 0.4,
     });
+  }
+
+  public playThunder(): void {
+    this.noise({
+      filter: 'highpass',
+      frequency: 1800,
+      duration: 0.25,
+      peak: 0.22,
+      attack: 0.005,
+    });
+    this.noise({
+      filter: 'lowpass',
+      frequency: 160,
+      duration: 0.95,
+      peak: 0.5,
+      attack: 0.03,
+      delay: 0.05,
+    });
+    this.noise({
+      filter: 'lowpass',
+      frequency: 110,
+      duration: 0.95,
+      peak: 0.35,
+      attack: 0.2,
+      delay: 0.7,
+    });
+    this.tone({
+      type: 'sine',
+      frequency: 58,
+      glideTo: 36,
+      duration: 2.2,
+      peak: 0.18,
+      attack: 0.08,
+    });
+  }
+
+  public playDistantThunder(): void {
+    this.noise({
+      filter: 'lowpass',
+      frequency: 120,
+      duration: 1.6,
+      peak: 0.22,
+      attack: 0.25,
+    });
+  }
+
+  public playStormWind(duration: number): void {
+    this.noise({
+      filter: 'bandpass',
+      frequency: 420,
+      duration,
+      peak: 0.07,
+      attack: duration / 3,
+    });
+    this.noise({
+      filter: 'highpass',
+      frequency: 3200,
+      duration,
+      peak: 0.025,
+      attack: duration / 4,
+    });
+  }
+
+  public playScatter(): void {
+    for (let index = 0; index < SCATTER_NOTES; index += 1) {
+      const frequency = SCATTER_TOP - index * SCATTER_STEP;
+
+      this.tone({
+        type: 'sine',
+        frequency,
+        glideTo: frequency / 2,
+        duration: 1.4,
+        peak: 0.035,
+        attack: 0.02,
+        delay: index * SCATTER_STAGGER,
+      });
+    }
   }
 
   public playGlitter(): void {
@@ -579,63 +668,94 @@ export class SoundBoard {
     const output = this.findOutput();
     const track = this.track;
 
-    if (output && track) {
-      const music = this.ensureMusic(output);
-      const url = MUSIC_TRACKS[track];
+    if (output && track && this.liveDeck?.track !== track) {
+      this.crossfadeTo(output, track);
+    }
+  }
 
-      if (music.track !== track) {
-        music.track = track;
-        this.fadeTo(output, music, url);
+  private crossfadeTo(output: Output, track: MusicTrack): void {
+    const from = this.liveDeck;
+    const to = this.idleDeck(output);
+
+    clearTimeout(this.starting);
+    clearTimeout(to.stopping);
+    to.track = track;
+    this.liveDeck = to;
+
+    if (from?.track === 'intro') {
+      const fadeOut = from.element.ended ? 0 : INTRO_FADE_OUT;
+
+      this.fadeOut(output, from, fadeOut);
+      this.starting = setTimeout(
+        () => this.startDeck(output, to, TITLE_FADE_IN),
+        (fadeOut + INTRO_GAP) * 1000,
+      );
+    } else {
+      this.startDeck(output, to, MUSIC_FADE);
+
+      if (from) {
+        this.fadeOut(output, from, MUSIC_FADE);
       }
     }
   }
 
-  private ensureMusic(output: Output): MusicPlayer {
-    if (!this.musicPlayer) {
-      const element = new Audio();
-      const gain = this.music.connect(output.context, output.master);
-      const source = output.context.createMediaElementSource(element);
+  private startDeck(output: Output, deck: MusicDeck, fadeIn: number): void {
+    const track = deck.track;
+    const now = output.context.currentTime;
 
-      element.loop = true;
-      source.connect(gain);
-      this.musicPlayer = { element, gain };
-    }
+    this.starting = undefined;
 
-    return this.musicPlayer;
-  }
-
-  private fadeTo(output: Output, music: MusicPlayer, url: string): void {
-    if (this.switching !== undefined) {
-      clearTimeout(this.switching);
-      this.switching = undefined;
-    }
-
-    if (music.element.src) {
-      const start = output.context.currentTime;
-
-      music.gain.gain.cancelScheduledValues(start);
-      music.gain.gain.setValueAtTime(music.gain.gain.value, start);
-      music.gain.gain.linearRampToValueAtTime(0, start + MUSIC_FADE);
-      this.switching = setTimeout(() => {
-        this.switching = undefined;
-        this.swapTrack(output, music, url);
-      }, MUSIC_FADE * 1000);
-    } else {
-      this.swapTrack(output, music, url);
+    if (track) {
+      deck.element.src = MUSIC_TRACKS[track];
+      deck.element.loop = track !== 'intro';
+      void deck.element.play().catch(() => undefined);
+      deck.fade.gain.cancelScheduledValues(now);
+      deck.fade.gain.setValueAtTime(0, now);
+      deck.fade.gain.linearRampToValueAtTime(1, now + fadeIn);
     }
   }
 
-  private swapTrack(output: Output, music: MusicPlayer, url: string): void {
-    const start = output.context.currentTime;
+  private fadeOut(output: Output, deck: MusicDeck, duration: number): void {
+    const now = output.context.currentTime;
 
-    music.element.src = url;
-    void music.element.play().catch(() => undefined);
-    music.gain.gain.cancelScheduledValues(start);
-    music.gain.gain.setValueAtTime(0, start);
-    music.gain.gain.linearRampToValueAtTime(
-      this.music.level,
-      start + MUSIC_FADE,
-    );
+    deck.fade.gain.cancelScheduledValues(now);
+    deck.fade.gain.setValueAtTime(deck.fade.gain.value, now);
+    deck.fade.gain.linearRampToValueAtTime(0, now + duration);
+    deck.stopping = setTimeout(() => {
+      deck.stopping = undefined;
+      deck.track = undefined;
+      deck.element.pause();
+    }, duration * 1000);
+  }
+
+  private idleDeck(output: Output): MusicDeck {
+    const idle = this.decks.find((deck) => deck !== this.liveDeck);
+
+    return idle ?? this.addDeck(output);
+  }
+
+  private addDeck(output: Output): MusicDeck {
+    const element = new Audio();
+    const fade = new GainNode(output.context, { gain: 0 });
+    const source = output.context.createMediaElementSource(element);
+    const deck: MusicDeck = { element, fade };
+
+    source.connect(fade);
+    fade.connect(output.music);
+    element.addEventListener('ended', () => this.handOverFrom(deck));
+    this.decks.push(deck);
+
+    return deck;
+  }
+
+  private handOverFrom(deck: MusicDeck): void {
+    const next = this.nextTrack;
+
+    if (deck === this.liveDeck && next) {
+      this.nextTrack = undefined;
+      this.track = next;
+      this.startMusic();
+    }
   }
 
   private loadSamples(): void {
@@ -769,6 +889,7 @@ export class SoundBoard {
       const end = start + params.duration;
       const source = new AudioBufferSourceNode(output.context, {
         buffer: this.getNoiseBuffer(output.context),
+        loop: true,
       });
       const filter = new BiquadFilterNode(output.context, {
         type: params.filter,
@@ -822,10 +943,11 @@ export class SoundBoard {
   private findOutput(): Output | undefined {
     const context = this.ensureContext();
     const master = this.masterNode;
+    const music = this.musicNode;
     const sfx = this.sfxNode;
 
-    return context && master && sfx && context.state === 'running'
-      ? { context, master, sfx }
+    return context && master && music && sfx && context.state === 'running'
+      ? { context, master, music, sfx }
       : undefined;
   }
 
@@ -833,10 +955,12 @@ export class SoundBoard {
     if (!this.context && typeof AudioContext !== 'undefined') {
       const context = new AudioContext();
       const master = this.master.connect(context, context.destination);
+      const music = this.music.connect(context, master);
       const sfx = this.sfx.connect(context, master);
 
       this.context = context;
       this.masterNode = master;
+      this.musicNode = music;
       this.sfxNode = sfx;
     }
 

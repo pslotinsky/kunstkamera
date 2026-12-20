@@ -6,6 +6,8 @@ import type { EventBus } from '@/lib/EventBus';
 import { View } from '@/lib/View';
 import { getAdvisorPortraitUrl } from '@/ui/common/art/getAdvisorPortraitUrl';
 import { getFamilyCrestUrl } from '@/ui/common/art/getFamilyCrestUrl';
+import { closeOnEscape } from '@/ui/common/closeOnEscape';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { EndingInspectedEvent } from './EndingInspectedEvent';
 import { EndingOpenedEvent } from './EndingOpenedEvent';
@@ -21,6 +23,8 @@ export class CampaignEndingView extends View<CampaignEndingContext> {
   protected readonly rootClass = styles.root!;
 
   public get template(): TemplateResult {
+    const messages = localization.text.reports.ending;
+
     return html`
       <div class=${styles.root}>
         <section class="${styles.panel} ${styles.hidden}" data-ending data-overlay
@@ -38,22 +42,25 @@ export class CampaignEndingView extends View<CampaignEndingContext> {
           </figure>
           <button type="button" class=${styles.action} data-inspect
             @click=${() => this.publish(new EndingInspectedEvent())}>
-            Inspect the final map
+            ${messages.inspect}
           </button>
         </section>
         <button type="button" class="${styles.reopen} ${styles.hidden}" data-reopen-ending
-          @click=${() => this.publish(new EndingOpenedEvent())}>View ending</button>
+          @click=${() => this.publish(new EndingOpenedEvent())}>${messages.reopen}</button>
       </div>
     `;
   }
 
   protected override onMount(): void {
+    closeOnEscape({
+      isOpen: () => !this.panel.classList.contains(styles.hidden!),
+      close: () => this.publish(new EndingInspectedEvent()),
+      signal: this.lifetime.signal,
+    });
     this.panel.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape') {
-          this.publish(new EndingInspectedEvent());
-        } else if (event.key === 'Tab') {
+        if (event.key === 'Tab') {
           event.preventDefault();
           this.element
             .querySelector<HTMLButtonElement>('[data-inspect]')!
@@ -65,11 +72,12 @@ export class CampaignEndingView extends View<CampaignEndingContext> {
   }
 
   public show(outcome: CampaignOutcome): void {
+    const messages = localization.text.reports.ending;
+
     this.element.querySelector('[data-ending-title]')!.textContent =
-      outcome.isVictory ? 'Victory' : 'Defeat';
-    this.element.querySelector('[data-ending-date]')!.textContent = String(
-      outcome.date,
-    );
+      outcome.isVictory ? messages.victory : messages.defeat;
+    this.element.querySelector('[data-ending-date]')!.textContent =
+      localization.date(outcome.date);
     this.element.querySelector('[data-ending-account]')!.textContent =
       this.describe(outcome);
     this.showFarewell(outcome);
@@ -92,28 +100,42 @@ export class CampaignEndingView extends View<CampaignEndingContext> {
     farewell.classList.toggle(styles.hidden!, !advisor || !outcome.isVictory);
 
     if (advisor) {
+      const text = localization.advisor(advisor.name);
+
       this.element.querySelector<HTMLImageElement>(
         '[data-farewell-portrait]',
       )!.src = getAdvisorPortraitUrl(advisor);
       this.element.querySelector('[data-farewell-line]')!.textContent =
-        `“${advisor.farewell}”`;
+        localization.text.reports.quote(text?.farewell ?? '');
       this.element.querySelector('[data-farewell-name]')!.textContent =
-        `${advisor.name} ${advisor.title}`;
+        localization.text.reports.ending.advisor(
+          localization.name(advisor.name),
+          text?.title ?? '',
+        );
     }
   }
 
   private describe(outcome: CampaignOutcome): string {
-    const { house, ruler, rival, reason } = outcome;
+    const messages = localization.text.reports.ending;
+    const house = localization.name(outcome.house);
+    const ruler = localization.name(outcome.ruler);
+    const rival = outcome.rival ? localization.name(outcome.rival) : undefined;
 
-    switch (reason) {
+    switch (outcome.reason) {
       case 'unification':
-        return `${house} has united Aureth under ${ruler}. The island is yours.`;
+        return messages.unification(house, ruler);
       case 'last-province-lost':
-        return `${house} has lost its last province${rival ? ` to ${rival}` : ''}. ${ruler}'s campaign has ended.`;
+        return rival
+          ? messages.lastProvinceLostTo(house, ruler, rival)
+          : messages.lastProvinceLost(house, ruler);
       case 'absorption':
-        return `${house} has been absorbed${rival ? ` into ${rival}` : ''}. ${ruler} no longer leads an independent house.`;
+        return rival
+          ? messages.absorbedInto(house, ruler, rival)
+          : messages.absorbed(house, ruler);
       case 'no-heir':
-        return `${rival ? `${rival} banished ${ruler}, who` : `${ruler} died and`} left no eligible heir. ${house} has disbanded.`;
+        return rival
+          ? messages.banishedWithoutHeir(house, ruler, rival)
+          : messages.diedWithoutHeir(house, ruler);
     }
   }
 

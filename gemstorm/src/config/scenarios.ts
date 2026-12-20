@@ -41,9 +41,7 @@ export interface ProvinceDefinition {
 
 export interface Scenario {
   readonly number: number;
-  readonly name: string;
   readonly year: number;
-  readonly description: string;
   readonly playableFamilies: readonly string[];
   readonly generals: readonly GeneralDefinition[];
   readonly families: readonly FamilyDefinition[];

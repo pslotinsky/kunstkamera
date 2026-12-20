@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html';
 
 import type { Province } from '@/core/domain/Province';
+import { localization } from '@/ui/common/i18n/i18n';
 
 import { CommandDialogView } from './CommandDialogView';
 
@@ -8,7 +9,9 @@ import styles from './CommandDialog.module.scss';
 
 export class SearchDialogView extends CommandDialogView {
   public showTarget(target: Province | undefined): void {
-    this.targetPrompt.textContent = target ? `Spy on ${target}` : '';
+    this.targetPrompt.textContent = target
+      ? localization.text.commands.search.title(localization.province(target))
+      : '';
   }
 
   public enableConfirm(enabled: boolean): void {
@@ -19,7 +22,7 @@ export class SearchDialogView extends CommandDialogView {
     return html`
       <h2 class=${styles.title} data-target></h2>
       <p class="${styles.prompt} ${styles.section}">
-        A spy takes 5 gold and the rest of the month.
+        ${localization.text.commands.search.cost}
       </p>
       <div class="${styles.actions} ${styles.footer}">
         <button
@@ -29,14 +32,14 @@ export class SearchDialogView extends CommandDialogView {
           disabled
           @click=${() => this.confirm()}
         >
-          Yea
+          ${localization.text.common.yea}
         </button>
         <button
           class=${styles.button}
           type="button"
           @click=${() => this.cancel()}
         >
-          Nay
+          ${localization.text.common.nay}
         </button>
       </div>
     `;

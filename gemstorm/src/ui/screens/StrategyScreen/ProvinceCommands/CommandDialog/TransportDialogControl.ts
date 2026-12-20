@@ -1,4 +1,6 @@
 import type {
+  StockForecast,
+  TransportCargo,
   TransportCommand,
   TransportDirection,
   TransportedResource,
@@ -6,6 +8,9 @@ import type {
 import type { Province } from '@/core/domain/Province';
 import type { World } from '@/core/domain/World';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
+import { LedgerControl } from '@/ui/common/Ledger/LedgerControl';
+import type { LedgerRow } from '@/ui/common/Ledger/LedgerView';
 
 import { AmountFieldControl } from '../AmountField/AmountFieldControl';
 import { CommandDialogControl } from './CommandDialogControl';
@@ -15,22 +20,23 @@ import {
   type TransportTarget,
 } from './TransportDialogView';
 
+interface ProvinceBalance {
+  readonly name: string;
+  readonly stock: StockForecast;
+}
+
 const RESOURCES: readonly TransportedResource[] = ['gold', 'food'];
 
-const DIRECTIONS: readonly { value: TransportDirection; label: string }[] = [
-  { value: 'send', label: 'Send' },
-  { value: 'receive', label: 'Receive' },
-];
-
-const QUESTIONS: Record<TransportDirection, string> = {
-  send: 'Transport to where?',
-  receive: 'Transport from where?',
-};
+const DIRECTIONS: readonly TransportDirection[] = ['send', 'receive'];
 
 export class TransportDialogControl extends CommandDialogControl<
   TransportDialogView,
   TransportCommand,
-  { gold: AmountFieldControl; food: AmountFieldControl }
+  {
+    gold: AmountFieldControl;
+    food: AmountFieldControl;
+    ledger: LedgerControl;
+  }
 > {
   private readonly world: World;
   private direction: TransportDirection | undefined = undefined;
@@ -43,21 +49,14 @@ export class TransportDialogControl extends CommandDialogControl<
       {
         gold: new AmountFieldControl({ name: 'gold' }),
         food: new AmountFieldControl({ name: 'food' }),
+        ledger: new LedgerControl({ name: 'balances' }),
       },
     );
     this.world = world;
   }
 
   public override get step(): CommandStep | undefined {
-    if (this.direction && this.target) {
-      return undefined;
-    }
-
-    return new CommandStep(
-      this.direction ? QUESTIONS[this.direction] : 'Send or receive?',
-      DIRECTIONS,
-      this.direction,
-    );
+    return this.direction && this.target ? undefined : this.askForRoute();
   }
 
   public override open(command: TransportCommand): void {
@@ -109,6 +108,20 @@ export class TransportDialogControl extends CommandDialogControl<
     }
   }
 
+  private askForRoute(): CommandStep {
+    const text = localization.text.commands.transport;
+    const choices = DIRECTIONS.map((value) => ({
+      value,
+      label: text.directions[value],
+    }));
+
+    return new CommandStep(
+      this.direction ? text.questions[this.direction] : text.sendOrReceive,
+      choices,
+      this.direction,
+    );
+  }
+
   private aimCommand(): void {
     if (isDefined(this.command)) {
       this.command.direction = this.direction ?? 'send';
@@ -126,10 +139,52 @@ export class TransportDialogControl extends CommandDialogControl<
       this.view.setRange(resource, max);
     }
 
-    this.view.enableConfirm(
-      this.target !== undefined &&
-        this.controls.gold.value + this.controls.food.value > 0,
-    );
+    this.view.enableConfirm(this.target !== undefined && this.hasCargo);
+    this.showBalances(this.describeBalances());
+  }
+
+  private showBalances(balances: readonly ProvinceBalance[]): void {
+    const labels = localization.text.commands.ledger;
+    const rows: readonly LedgerRow[] = RESOURCES.map((resource) => ({
+      label: labels[resource],
+      icon: resource,
+      values: balances.map(({ stock }) => ({
+        amount: stock[resource].before,
+        after: stock[resource].after,
+      })),
+    }));
+
+    const headings = balances.map((balance) => localization.name(balance.name));
+
+    if (this.hasCargo) {
+      this.controls.ledger.show(rows, headings);
+    } else {
+      this.controls.ledger.showPending(rows, headings);
+    }
+  }
+
+  private describeBalances(): readonly ProvinceBalance[] {
+    const here = this.world.turnQueue.current;
+    const { target } = this;
+    const forecast = this.command?.foresee(this.cargo);
+
+    return here && target && forecast
+      ? [
+          { name: here.name, stock: forecast.current },
+          { name: target.name, stock: forecast.other },
+        ]
+      : [];
+  }
+
+  private get cargo(): TransportCargo {
+    return {
+      gold: this.controls.gold.value,
+      food: this.controls.food.value,
+    };
+  }
+
+  private get hasCargo(): boolean {
+    return this.cargo.gold + this.cargo.food > 0;
   }
 
   private getMax(resource: TransportedResource): number {

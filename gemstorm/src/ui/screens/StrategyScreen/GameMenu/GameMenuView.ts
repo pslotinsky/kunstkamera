@@ -3,6 +3,7 @@ import { html, type TemplateResult } from 'lit-html';
 import type { SaveSlot, SlotNumber } from '@/core/saves/GameSaves';
 import { View } from '@/lib/View';
 import { isDefined } from '@/lib/value/isDefined';
+import { localization } from '@/ui/common/i18n/i18n';
 import { OptionsChosenEvent } from '@/ui/common/Options/events/OptionsChosenEvent';
 
 import { MenuBackEvent } from './events/MenuBackEvent';
@@ -12,17 +13,11 @@ import { QuitConfirmedEvent } from './events/QuitConfirmedEvent';
 import { ReplaceConfirmedEvent } from './events/ReplaceConfirmedEvent';
 import { SaveGameChosenEvent } from './events/SaveGameChosenEvent';
 import type { GameMenuContext, GameMenuViews } from './types';
+import type { UnsavedProgress } from './UnsavedProgress';
 
 import styles from './GameMenu.module.scss';
 
-const PAGE_HEADINGS = {
-  choices: 'Menu',
-  slots: 'Save Game',
-  replace: 'Replace saved game?',
-  confirm: 'Quit to Title',
-};
-
-export type MenuPage = keyof typeof PAGE_HEADINGS;
+export type MenuPage = 'choices' | 'slots' | 'replace' | 'confirm';
 
 const SAVED_TOAST_MS = 2600;
 
@@ -35,68 +30,67 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
   private savedToastTimer: ReturnType<typeof setTimeout> | undefined;
 
   public get template(): TemplateResult {
+    const messages = localization.text.reports.menu;
+    const { back } = localization.text.common;
+
     return html`
       <div class=${styles.root}>
         <dialog class=${styles.dialog} aria-labelledby="game-menu-heading"
           @cancel=${(event: Event) => this.handleCancel(event)}
           @close=${() => this.publish(new MenuClosedEvent())}>
-          <h2 id="game-menu-heading" class=${styles.heading}>Menu</h2>
-          <nav class=${styles.choices} aria-label="Game menu" data-choices data-menu-page="choices">
+          <h2 id="game-menu-heading" class=${styles.heading}>${messages.headings.choices}</h2>
+          <nav class=${styles.choices} aria-label=${messages.gameMenu} data-choices data-menu-page="choices">
             <button class=${styles.choice} type="button" data-resume
               @click=${() => this.close()}>
-              Resume
+              ${messages.resume}
             </button>
             <button class=${styles.choice} type="button" data-save disabled
-              aria-describedby="save-block-reason"
               @click=${() => this.publish(new SaveGameChosenEvent())}>
-              Save Game
+              ${messages.saveGame}
             </button>
-            <p class=${styles.reason} id="save-block-reason" hidden></p>
             <button class=${styles.choice} type="button"
               @click=${() => this.publish(new OptionsChosenEvent())}>
-              Options
+              ${messages.options}
             </button>
             <button class=${styles.choice} type="button"
               @click=${() => this.publish(new QuitChosenEvent())}>
-              Quit to Title
+              ${messages.quitToTitle}
             </button>
           </nav>
           <section class=${styles.hidden} data-menu-page="slots">
             ${this.views.saveSlots.template}
-            <div class=${styles.actions}>
+            <footer class=${styles.footer}>
               <button class=${styles.action} type="button" data-back
                 @click=${() => this.publish(new MenuBackEvent())}>
-                Back
+                ${back}
               </button>
-            </div>
+            </footer>
           </section>
           <section class=${styles.hidden} data-menu-page="replace">
             ${this.views.saveDetails.template}
-            <div class=${styles.actions}>
-              <button class=${styles.action} type="button" data-cancel
-                @click=${() => this.publish(new MenuBackEvent())}>
-                Cancel
-              </button>
+            <footer class=${styles.footer}>
               <button class=${styles.action} type="button"
                 @click=${() => this.publish(new ReplaceConfirmedEvent())}>
-                Replace
+                ${messages.replace}
               </button>
-            </div>
+              <button class=${styles.action} type="button" data-cancel
+                @click=${() => this.publish(new MenuBackEvent())}>
+                ${back}
+              </button>
+            </footer>
           </section>
           <section class=${styles.hidden} data-confirm data-menu-page="confirm">
-            <p class=${styles.warning}>
-              Return to the title? Unsaved progress will be lost.
-            </p>
-            <div class=${styles.actions}>
-              <button class=${styles.action} type="button" data-stay
-                @click=${() => this.publish(new MenuBackEvent())}>
-                Stay
-              </button>
+            <p class=${styles.warning} data-quit-warning></p>
+            <footer class=${styles.footer}>
               <button class=${styles.action} type="button"
                 @click=${() => this.publish(new QuitConfirmedEvent())}>
-                Quit
+                ${messages.quit}
               </button>
-            </div>
+              <button class=${styles.action} type="button" data-stay
+                @click=${() => this.publish(new MenuBackEvent())}>
+                ${back}
+              </button>
+            </footer>
           </section>
           <p class=${styles.message} role="status" data-save-message></p>
         </dialog>
@@ -114,12 +108,8 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
     return this.shown;
   }
 
-  public open(saveBlockReason?: string): void {
-    const reason = this.find('#save-block-reason');
-
-    reason.hidden = !isDefined(saveBlockReason);
-    reason.textContent = saveBlockReason ?? '';
-    this.button('[data-save]').disabled = isDefined(saveBlockReason);
+  public open(saveBlocked: boolean): void {
+    this.button('[data-save]').disabled = saveBlocked;
     this.dialog.showModal();
     this.showChoices('resume');
   }
@@ -132,7 +122,8 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
     this.showPage('choices', `[data-${focus}]`);
   }
 
-  public askToConfirm(): void {
+  public askToConfirm(progress: UnsavedProgress): void {
+    this.find('[data-quit-warning]').textContent = this.describeLoss(progress);
     this.showPage('confirm', '[data-stay]');
   }
 
@@ -152,7 +143,7 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
 
   public finishSave(slot: SlotNumber): void {
     this.close();
-    this.showToast(`Game saved to Slot ${slot}`);
+    this.showToast(localization.text.reports.menu.saved(slot));
   }
 
   protected override onUnmount(): void {
@@ -185,12 +176,22 @@ export class GameMenuView extends View<GameMenuContext, GameMenuViews> {
     this.find('[data-save-message]').textContent = message;
   }
 
+  private describeLoss({ turns, hasChanges }: UnsavedProgress): string {
+    const messages = localization.text.reports.menu;
+    const changes = hasChanges
+      ? messages.unsavedChanges
+      : messages.nothingUnsaved;
+
+    return turns > 0 ? messages.unsavedTurns(turns) : changes;
+  }
+
   private showPage(page: MenuPage, focus?: string): void {
     const sections =
       this.element.querySelectorAll<HTMLElement>('[data-menu-page]');
 
     this.shown = page;
-    this.find('#game-menu-heading').textContent = PAGE_HEADINGS[page];
+    this.find('#game-menu-heading').textContent =
+      localization.text.reports.menu.headings[page];
 
     for (const section of sections) {
       section.classList.toggle(

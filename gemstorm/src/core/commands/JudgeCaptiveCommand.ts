@@ -3,6 +3,7 @@ import {
   Captivity,
   type Disposal,
   type DisposalOutcome,
+  type RecruitObstacle,
 } from '@/core/domain/Captivity';
 import { CaptiveJudgedEvent } from '@/core/events/CaptiveJudgedEvent';
 import { SuccessionReportedEvent } from '@/core/events/SuccessionReportedEvent';
@@ -31,6 +32,14 @@ export class JudgeCaptiveCommand extends WorldCommand {
 
   public canRecruit(captive: Captive): boolean {
     return this.captivity.canRecruit(captive);
+  }
+
+  public getRecruitObstacle(captive: Captive): RecruitObstacle | undefined {
+    return this.captivity.getRecruitObstacle(captive);
+  }
+
+  public getRequiredFame(captive: Captive): number {
+    return this.captivity.getRequiredFame(captive);
   }
 
   public override consumesTurn(): boolean {

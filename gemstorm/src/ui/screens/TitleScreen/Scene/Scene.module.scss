@@ -20,6 +20,93 @@ $painting-height: 941;
   background: #558fb5;
 }
 
+.nightSky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 75% 65%, #1a3253, #060e23 72%);
+  opacity: 0;
+  transition: opacity 2.2s ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stormSky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 72% 20%,
+    #3a2a6b,
+    #120c2ccc 55%,
+    transparent 85%
+  );
+  opacity: 0;
+  transition: opacity 900ms ease-in;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.stormCloud {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: var(--width);
+  filter: brightness(0.24) saturate(0.35) hue-rotate(200deg);
+  opacity: 0;
+  translate: 70cqw 0;
+  transition:
+    translate 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay),
+    opacity 1.4s ease-out var(--delay);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 2.2s ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #e8e2ff;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.beacon {
+  position: absolute;
+  top: 40.5%;
+  left: 75%;
+  width: 1.7%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #ffe3a2, #ffc55b50 24%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
 .layer {
   position: absolute;
   top: 50%;
@@ -27,7 +114,170 @@ $painting-height: 941;
   left: -2%;
   aspect-ratio: math.div($painting-width, $painting-height);
   translate: 0 -50%;
+  transition: filter 2.2s ease-in-out;
   will-change: transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.night {
+  .nightSky,
+  .overlay {
+    opacity: 1;
+  }
+
+  .layer {
+    filter: brightness(0.42) saturate(0.65);
+  }
+}
+
+.dawn {
+  .nightSky {
+    opacity: 0.25;
+  }
+
+  .stormCloud {
+    opacity: 0;
+    translate: -90cqw 0;
+    transition:
+      translate 9s ease-in var(--delay),
+      opacity 6s ease-in-out var(--delay);
+  }
+
+  .overlay {
+    opacity: 0;
+  }
+
+  .layer {
+    filter: brightness(0.85) saturate(0.9);
+  }
+
+  .nightSky,
+  .overlay,
+  .layer {
+    transition-duration: 8s;
+    transition-timing-function: ease-in-out;
+  }
+}
+
+.gathering .beacon {
+  opacity: 0.85;
+  transition: opacity 700ms 1.2s ease-in;
+  animation: beacon-pulse 2.4s 1.9s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    animation: none;
+  }
+}
+
+.storm {
+  .stormSky {
+    opacity: 1;
+  }
+
+  .stormCloud {
+    opacity: 0.95;
+    translate: 0 0;
+  }
+
+  .layer {
+    filter: brightness(0.32) saturate(0.5);
+    animation: quake 600ms var(--bolt-at) ease-out both;
+  }
+
+  .beacon {
+    animation: beacon-flare 900ms calc(var(--bolt-at) - 100ms) ease-out both;
+  }
+
+  .flash {
+    animation: lightning 900ms var(--bolt-at) ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layer,
+    .beacon,
+    .flash {
+      animation: none;
+    }
+  }
+}
+
+@keyframes beacon-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    scale: 1;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.5;
+  }
+}
+
+@keyframes beacon-flare {
+  0% {
+    opacity: 0.85;
+    scale: 1;
+  }
+
+  25% {
+    opacity: 1;
+    scale: 6;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 2;
+  }
+}
+
+@keyframes lightning {
+  0% {
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.8;
+  }
+
+  18% {
+    opacity: 0.05;
+  }
+
+  26% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes quake {
+  0%,
+  100% {
+    translate: 0 -50%;
+  }
+
+  15% {
+    translate: -0.6% calc(-50% + 0.4%);
+  }
+
+  30% {
+    translate: 0.5% calc(-50% - 0.3%);
+  }
+
+  45% {
+    translate: -0.35% calc(-50% + 0.2%);
+  }
+
+  60% {
+    translate: 0.2% -50%;
+  }
 }
 
 .painting {
@@ -107,6 +357,15 @@ $painting-height: 941;
   }
 }
 
+.storm .flag {
+  animation-duration: 0.45s;
+  animation-play-state: running;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @keyframes flutter {
   from {
     transform: skewY(-3deg) scaleX(0.9);
@@ -154,4 +413,15 @@ $painting-height: 941;
 
 .paused {
   --motion: paused;
+}
+
+.instant {
+  .nightSky,
+  .stormSky,
+  .stormCloud,
+  .overlay,
+  .beacon,
+  .layer {
+    transition: none;
+  }
 }
